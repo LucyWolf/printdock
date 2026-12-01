@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.58"
+APP_VERSION = "1.0.59"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -1881,6 +1881,122 @@ SAVE_FORMATS = [("PDF", "pdf"), ("JPG", "jpg"), ("PNG", "png"), ("BMP", "bmp"), 
 ID_CARD_MM = (85.6, 54.0)   # Scheckkartenformat (ID-1): Personalausweis, Fuehrerschein, Bankkarte
 
 
+def _edge_profile(gray, vertical):
+    """Kantenstaerke je Spalte (vertical=True: senkrechte Kanten) bzw. je Zeile, als Liste."""
+    from PIL import ImageChops, ImageFilter
+    k = (-1, 0, 1, -2, 0, 2, -1, 0, 1) if vertical else (-1, -2, -1, 0, 0, 0, 1, 2, 1)
+    a = gray.filter(ImageFilter.Kernel((3, 3), k, 1, 0))
+    b = gray.filter(ImageFilter.Kernel((3, 3), tuple(-x for x in k), 1, 0))
+    e = ImageChops.lighter(a, b)   # Betrag: hell->dunkel und dunkel->hell
+    # Deckeln: eine harte Kante (z. B. Schatten) zaehlt nicht mehr als ein blasser, aber durchgehender Kartenrand
+    e = e.point(lambda v: min(v, 40))
+    line = e.resize((e.width, 1) if vertical else (1, e.height), Image.BOX)
+    return list(line.getdata())
+
+
+def _best_pair(profile, span, tol, border):
+    """Zwei Kanten im Abstand span (± tol), weg vom Bildrand; (Anfang, Ende, Staerke)."""
+    best = (0, span, -1.0)
+    n = len(profile)
+    for a in range(border, n - span - border + tol):
+        lo, hi = a + span - tol, min(n - border, a + span + tol + 1)
+        if lo >= hi:
+            continue
+        b = max(range(lo, hi), key=lambda i: profile[i])
+        score = profile[a] + profile[b]
+        if score > best[2]:
+            best = (a, b, score)
+    return best
+
+
+def _hide_dark_border(g):
+    """Dunkle Streifen am Bildrand (Glasrand, nicht erfasster Bereich) wie Hintergrund behandeln – sonst waeren sie
+    die kraeftigsten geraden Kanten im Bild. Ist fast alles dunkel (Deckel offen), bleibt das Bild, wie es ist."""
+    from PIL import ImageStat
+    if ImageStat.Stat(g).median[0] < 80:
+        return g
+    bgc = int(ImageStat.Stat(g).median[0])
+    g = g.copy()
+    w, h = g.size
+
+    def dark(box):
+        return ImageStat.Stat(g.crop(box)).mean[0] < 70
+    for side in ("top", "bottom", "left", "right"):
+        limit = (h if side in ("top", "bottom") else w) // 12
+        n = 0
+        while n < limit:
+            box = {"top": (0, n, w, n + 1), "bottom": (0, h - n - 1, w, h - n),
+                   "left": (n, 0, n + 1, h), "right": (w - n - 1, 0, w - n, h)}[side]
+            if not dark(box):
+                break
+            n += 1
+        if n:
+            n += 2   # Uebergang mitnehmen
+            g.paste(bgc, {"top": (0, 0, w, n), "bottom": (0, h - n, w, h),
+                          "left": (0, 0, n, h), "right": (w - n, 0, w, h)}[side])
+    return g
+
+
+def find_card(path, dpi):
+    """Wo liegt die Karte (85,6 × 54 mm) auf dem Scan? Sucht zwei gerade Kanten im Abstand der Kartenbreite und
+    zwei im Abstand der Kartenhoehe – unabhaengig davon, ob der Hintergrund weiss oder schwarz und der Kartenrand
+    blass ist. Gibt (links, oben, rechts, unten, hochkant) in Pixeln des Scans zurueck oder None."""
+    im = Image.open(path).convert("L")
+    small_dpi = 100
+    f = small_dpi / float(dpi)
+    g = im.resize((max(1, int(im.width * f)), max(1, int(im.height * f))), Image.BILINEAR)
+    back = lambda v: round(v / f)
+    from PIL import ImageStat
+    if ImageStat.Stat(g).median[0] < 80:
+        # Dunkler Hintergrund (Deckel offen): die helle Karte hebt sich deutlich ab – ihre Flaeche nehmen
+        box = g.point(lambda v: 255 if v > 110 else 0).getbbox()
+        if not box:
+            return None
+        return back(box[0]), back(box[1]), back(box[2]), back(box[3]), (box[3] - box[1]) > (box[2] - box[0])
+    g = _hide_dark_border(g)
+    mm = lambda v: round(v / 25.4 * small_dpi)
+    tol, border = mm(2.5), mm(1.5)
+    results = []
+    for portrait in (False, True):
+        w_mm, h_mm = (ID_CARD_MM[1], ID_CARD_MM[0]) if portrait else ID_CARD_MM
+        if mm(w_mm) >= g.width or mm(h_mm) >= g.height:
+            continue
+        # Erst die waagerechten Kanten, dann die senkrechten nur auf Hoehe der Karte suchen (und umgekehrt
+        # nachschaerfen) – sonst gewaennen Linien, die ueber das ganze Glas laufen
+        y0, y1, sy = _best_pair(_edge_profile(g, False), mm(h_mm), tol, border)
+        band = g.crop((0, y0, g.width, max(y0 + 1, y1)))
+        x0, x1, sx = _best_pair(_edge_profile(band, True), mm(w_mm), tol, border)
+        band = g.crop((x0, 0, max(x0 + 1, x1), g.height))
+        y0, y1, sy = _best_pair(_edge_profile(band, False), mm(h_mm), tol, border)
+        results.append((sx + sy, portrait, x0, y0, x1, y1))
+    if not results:
+        return None
+    score, portrait, x0, y0, x1, y1 = max(results)
+    if score <= 0:
+        return None
+    return back(x0), back(y0), back(x1), back(y1), portrait
+
+
+def crop_card(path, dpi, out):
+    """Die Karte aus dem Scan ausschneiden (echte Groesse, 1,5 mm Luft); hochkant gelegte wird gedreht."""
+    px = lambda v: round(v / 25.4 * dpi)
+    box = find_card(path, dpi)
+    im = Image.open(path).convert("RGB")
+    if box is None:
+        im.save(out)
+        return out
+    x0, y0, x1, y1, portrait = box
+    m = px(1.5)
+    w, h = (px(ID_CARD_MM[1]), px(ID_CARD_MM[0])) if portrait else (px(ID_CARD_MM[0]), px(ID_CARD_MM[1]))
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2   # Mitte zwischen den gefundenen Kanten, Groesse fest
+    left, top = round(cx - w / 2) - m, round(cy - h / 2) - m
+    card = im.crop((left, top, left + w + 2 * m, top + h + 2 * m))   # immer genau Kartengroesse + Luft
+    if portrait:
+        card = card.rotate(90, expand=True)
+    card.save(out)
+    return out
+
+
 def compose_id_card(front, back, dpi, out):
     """Vorder- und Rueckseite einer Karte nebeneinander oben auf eine A4-Seite, in echter Groesse."""
     px = lambda mm: round(mm / 25.4 * dpi)
@@ -1889,7 +2005,7 @@ def compose_id_card(front, back, dpi, out):
     for f in (front, back):
         im = Image.open(f).convert("RGB")
         # Nie verkleinern (sonst stimmt die Groesse nicht mehr) – hoechstens auf Karte + Luft zuschneiden
-        im = im.crop((0, 0, min(im.width, px(ID_CARD_MM[0] + 4)), min(im.height, px(ID_CARD_MM[1] + 4))))
+        im = im.crop((0, 0, min(im.width, px(ID_CARD_MM[0] + 3)), min(im.height, px(ID_CARD_MM[1] + 3))))
         page.paste(im, (x, top))
         x += im.width + gap
     page.save(out, dpi=(dpi, dpi))
@@ -4295,21 +4411,6 @@ class MainWindow(QtWidgets.QMainWindow):
         id_hint.setObjectName("dim")
         id_hint.setWordWrap(True)
         al.addWidget(id_hint)
-        off_lab = QtWidgets.QLabel(tr("Abstand der Karte zur Ecke, z. B. durch eine Anlegehilfe:"))
-        off_lab.setWordWrap(True)
-        al.addWidget(off_lab)
-        off_row = QtWidgets.QHBoxLayout()
-        for key, sign in (("id_offset_x", "↔"), ("id_offset_y", "↕")):
-            sb = QtWidgets.QDoubleSpinBox()
-            sb.setRange(0, 60)
-            sb.setSingleStep(0.5)
-            sb.setDecimals(1)
-            sb.setSuffix(" mm")
-            sb.setValue(float(self.settings.value(key, 0) or 0))
-            sb.valueChanged.connect(lambda v, k=key: self.settings.setValue(k, v))
-            off_row.addWidget(QtWidgets.QLabel(sign))
-            off_row.addWidget(sb, 1)
-        al.addLayout(off_row)
         self.adv_box.hide()
         rl.addWidget(self.adv_box)
         self.adv_toggle.toggled.connect(lambda on: (self.adv_box.setVisible(on), self.adv_toggle.setArrowType(
@@ -4640,19 +4741,18 @@ class MainWindow(QtWidgets.QMainWindow):
                     self.status.showMessage(tr("Scan fehlgeschlagen: {0}", files))
                     return
                 then(files[0])
-            # Genau die Karte (85,6 × 54 mm) mit 2 mm Luft, ab dem eingestellten Abstand zur Ecke. Keine
-            # Kanten-Erkennung: Ausweise sind am Rand oft so hell, dass sie mit abgeschnitten wuerden.
-            ox = float(self.settings.value("id_offset_x", 0) or 0)
-            oy = float(self.settings.value("id_offset_y", 0) or 0)
-            region = (max(0.0, ox - 2), max(0.0, oy - 2), ID_CARD_MM[0] + 4, ID_CARD_MM[1] + 4)
-            bg(lambda: scan(dev, mode, res, flat, region, False), done)
+            # Ganzes Glas scannen und die Karte darauf suchen – sie darf liegen, wo sie will
+            def work():
+                f = scan(dev, mode, res, flat, None, False)[0]
+                return [crop_card(f, int(res), os.path.splitext(f)[0] + "-karte.png")]
+            bg(work, done)
 
-        if not ask(tr("Lege die Karte mit der Vorderseite nach unten in die Ecke mit der Markierung am "
-                      "Scannerglas und schließe den Deckel."), tr("Vorderseite scannen")):
+        if not ask(tr("Lege die Karte mit der Vorderseite nach unten auf das Scannerglas – nicht ganz an den Rand – "
+                      "und schließe den Deckel."), tr("Vorderseite scannen")):
             return
 
         def got_front(front):
-            if not ask(tr("Jetzt die Karte umdrehen und wieder in dieselbe Ecke legen."), tr("Rückseite scannen")):
+            if not ask(tr("Jetzt die Karte umdrehen und wieder auflegen."), tr("Rückseite scannen")):
                 return
 
             def got_back(back):

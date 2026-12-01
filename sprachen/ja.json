@@ -500,5 +500,7 @@
  "Jetzt die Karte umdrehen und wieder in dieselbe Ecke legen.": "カードを裏返して、同じ角に置き直してください。",
  "Rückseite scannen": "裏面をスキャン",
  "Ausweis gescannt – beide Seiten auf einer Seite.": "身分証をスキャンしました – 両面が 1 ページにあります。",
- "Abstand der Karte zur Ecke, z. B. durch eine Anlegehilfe:": "カードと角の距離（位置合わせガイドを使う場合など）："
+ "Abstand der Karte zur Ecke, z. B. durch eine Anlegehilfe:": "カードと角の距離（位置合わせガイドを使う場合など）：",
+ "Lege die Karte mit der Vorderseite nach unten auf das Scannerglas – nicht ganz an den Rand – und schließe den Deckel.": "カードを表を下にして原稿台ガラスに置き（端ぎりぎりは避けて）、カバーを閉じてください。",
+ "Jetzt die Karte umdrehen und wieder auflegen.": "カードを裏返して、もう一度置いてください。"
 }
