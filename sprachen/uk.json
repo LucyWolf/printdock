@@ -502,5 +502,11 @@
  "Ausweis gescannt – beide Seiten auf einer Seite.": "Картку відскановано – обидва боки на одній сторінці.",
  "Abstand der Karte zur Ecke, z. B. durch eine Anlegehilfe:": "Відстань картки від кута, наприклад через упор:",
  "Lege die Karte mit der Vorderseite nach unten auf das Scannerglas – nicht ganz an den Rand – und schließe den Deckel.": "Покладіть картку лицьовим боком донизу на скло – не біля самого краю – і закрийте кришку.",
- "Jetzt die Karte umdrehen und wieder auflegen.": "Тепер переверніть картку й покладіть знову."
+ "Jetzt die Karte umdrehen und wieder auflegen.": "Тепер переверніть картку й покладіть знову.",
+ "Karte {0} von {1}:": "Картка {0} з {1}:",
+ "Karten": "Картки",
+ "Schwärzen": "Затемнити",
+ "Bereich in der großen Ansicht mit der Maus aufziehen – er wird schwarz übermalt, z. B. Zugangsnummer oder Foto auf einer Ausweiskopie.": "Виділіть мишею ділянку у великому перегляді – її буде зафарбовано чорним, наприклад номер доступу або фото на копії посвідчення.",
+ "Rückgängig": "Скасувати",
+ "300 dpi (empfohlen)": "300 dpi (рекомендовано)"
 }

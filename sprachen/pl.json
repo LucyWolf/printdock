@@ -502,5 +502,11 @@
  "Ausweis gescannt – beide Seiten auf einer Seite.": "Zeskanowano kartę – obie strony na jednej stronie.",
  "Abstand der Karte zur Ecke, z. B. durch eine Anlegehilfe:": "Odległość karty od rogu, np. przez prowadnicę:",
  "Lege die Karte mit der Vorderseite nach unten auf das Scannerglas – nicht ganz an den Rand – und schließe den Deckel.": "Połóż kartę przodem do dołu na szybie – nie przy samej krawędzi – i zamknij pokrywę.",
- "Jetzt die Karte umdrehen und wieder auflegen.": "Teraz odwróć kartę i połóż ją ponownie."
+ "Jetzt die Karte umdrehen und wieder auflegen.": "Teraz odwróć kartę i połóż ją ponownie.",
+ "Karte {0} von {1}:": "Karta {0} z {1}:",
+ "Karten": "Karty",
+ "Schwärzen": "Zaczernij",
+ "Bereich in der großen Ansicht mit der Maus aufziehen – er wird schwarz übermalt, z. B. Zugangsnummer oder Foto auf einer Ausweiskopie.": "Zaznacz myszą obszar w dużym podglądzie – zostanie zamalowany na czarno, np. numer dostępu lub zdjęcie na kopii dowodu.",
+ "Rückgängig": "Cofnij",
+ "300 dpi (empfohlen)": "300 dpi (zalecane)"
 }

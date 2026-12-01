@@ -502,5 +502,11 @@
  "Ausweis gescannt – beide Seiten auf einer Seite.": "Carte numérisée – les deux faces sur une page.",
  "Abstand der Karte zur Ecke, z. B. durch eine Anlegehilfe:": "Distance de la carte au coin, p. ex. à cause d'un guide de placement :",
  "Lege die Karte mit der Vorderseite nach unten auf das Scannerglas – nicht ganz an den Rand – und schließe den Deckel.": "Posez la carte face vers le bas sur la vitre – pas tout au bord – et fermez le capot.",
- "Jetzt die Karte umdrehen und wieder auflegen.": "Retournez maintenant la carte et reposez-la."
+ "Jetzt die Karte umdrehen und wieder auflegen.": "Retournez maintenant la carte et reposez-la.",
+ "Karte {0} von {1}:": "Carte {0} sur {1} :",
+ "Karten": "Cartes",
+ "Schwärzen": "Noircir",
+ "Bereich in der großen Ansicht mit der Maus aufziehen – er wird schwarz übermalt, z. B. Zugangsnummer oder Foto auf einer Ausweiskopie.": "Tracez une zone à la souris dans la grande vue – elle est recouverte de noir, p. ex. le numéro d'accès ou la photo sur une copie de pièce d'identité.",
+ "Rückgängig": "Annuler",
+ "300 dpi (empfohlen)": "300 ppp (recommandé)"
 }

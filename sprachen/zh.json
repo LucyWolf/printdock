@@ -502,5 +502,11 @@
  "Ausweis gescannt – beide Seiten auf einer Seite.": "证件已扫描 – 两面在同一页上。",
  "Abstand der Karte zur Ecke, z. B. durch eine Anlegehilfe:": "卡片到角落的距离（例如使用定位辅助件时）：",
  "Lege die Karte mit der Vorderseite nach unten auf das Scannerglas – nicht ganz an den Rand – und schließe den Deckel.": "将卡片正面朝下放在扫描玻璃板上 – 不要紧贴边缘 – 然后合上盖板。",
- "Jetzt die Karte umdrehen und wieder auflegen.": "现在把卡片翻过来，重新放好。"
+ "Jetzt die Karte umdrehen und wieder auflegen.": "现在把卡片翻过来，重新放好。",
+ "Karte {0} von {1}:": "第 {0} 张卡片，共 {1} 张：",
+ "Karten": "卡片数量",
+ "Schwärzen": "涂黑",
+ "Bereich in der großen Ansicht mit der Maus aufziehen – er wird schwarz übermalt, z. B. Zugangsnummer oder Foto auf einer Ausweiskopie.": "在大图中用鼠标框选一个区域 – 它会被涂成黑色，例如证件复印件上的访问号码或照片。",
+ "Rückgängig": "撤销",
+ "300 dpi (empfohlen)": "300 dpi（推荐）"
 }

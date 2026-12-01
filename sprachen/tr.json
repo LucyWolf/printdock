@@ -502,5 +502,11 @@
  "Ausweis gescannt – beide Seiten auf einer Seite.": "Kimlik tarandı – iki yüz tek sayfada.",
  "Abstand der Karte zur Ecke, z. B. durch eine Anlegehilfe:": "Kartın köşeye uzaklığı, ör. bir yerleştirme kılavuzu nedeniyle:",
  "Lege die Karte mit der Vorderseite nach unten auf das Scannerglas – nicht ganz an den Rand – und schließe den Deckel.": "Kartı ön yüzü aşağı bakacak şekilde cama koyun – tam kenara değil – ve kapağı kapatın.",
- "Jetzt die Karte umdrehen und wieder auflegen.": "Şimdi kartı çevirin ve yeniden koyun."
+ "Jetzt die Karte umdrehen und wieder auflegen.": "Şimdi kartı çevirin ve yeniden koyun.",
+ "Karte {0} von {1}:": "Kart {0} / {1}:",
+ "Karten": "Kartlar",
+ "Schwärzen": "Karart",
+ "Bereich in der großen Ansicht mit der Maus aufziehen – er wird schwarz übermalt, z. B. Zugangsnummer oder Foto auf einer Ausweiskopie.": "Büyük görünümde fareyle bir alan seçin – siyaha boyanır, ör. kimlik kopyasındaki erişim numarası veya fotoğraf.",
+ "Rückgängig": "Geri al",
+ "300 dpi (empfohlen)": "300 dpi (önerilen)"
 }

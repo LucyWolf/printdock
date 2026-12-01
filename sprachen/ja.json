@@ -502,5 +502,11 @@
  "Ausweis gescannt – beide Seiten auf einer Seite.": "身分証をスキャンしました – 両面が 1 ページにあります。",
  "Abstand der Karte zur Ecke, z. B. durch eine Anlegehilfe:": "カードと角の距離（位置合わせガイドを使う場合など）：",
  "Lege die Karte mit der Vorderseite nach unten auf das Scannerglas – nicht ganz an den Rand – und schließe den Deckel.": "カードを表を下にして原稿台ガラスに置き（端ぎりぎりは避けて）、カバーを閉じてください。",
- "Jetzt die Karte umdrehen und wieder auflegen.": "カードを裏返して、もう一度置いてください。"
+ "Jetzt die Karte umdrehen und wieder auflegen.": "カードを裏返して、もう一度置いてください。",
+ "Karte {0} von {1}:": "カード {0} / {1}：",
+ "Karten": "カード枚数",
+ "Schwärzen": "黒塗り",
+ "Bereich in der großen Ansicht mit der Maus aufziehen – er wird schwarz übermalt, z. B. Zugangsnummer oder Foto auf einer Ausweiskopie.": "大きな表示でマウスを使って範囲を選ぶと黒く塗りつぶされます（身分証コピーのアクセス番号や写真など）。",
+ "Rückgängig": "元に戻す",
+ "300 dpi (empfohlen)": "300 dpi（推奨）"
 }

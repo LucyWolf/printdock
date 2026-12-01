@@ -502,5 +502,11 @@
  "Ausweis gescannt – beide Seiten auf einer Seite.": "ID scanned – both sides on one page.",
  "Abstand der Karte zur Ecke, z. B. durch eine Anlegehilfe:": "Distance of the card from the corner, e.g. because of a placement guide:",
  "Lege die Karte mit der Vorderseite nach unten auf das Scannerglas – nicht ganz an den Rand – und schließe den Deckel.": "Place the card face down on the scanner glass – not right at the edge – and close the lid.",
- "Jetzt die Karte umdrehen und wieder auflegen.": "Now turn the card over and put it back on the glass."
+ "Jetzt die Karte umdrehen und wieder auflegen.": "Now turn the card over and put it back on the glass.",
+ "Karte {0} von {1}:": "Card {0} of {1}:",
+ "Karten": "Cards",
+ "Schwärzen": "Redact",
+ "Bereich in der großen Ansicht mit der Maus aufziehen – er wird schwarz übermalt, z. B. Zugangsnummer oder Foto auf einer Ausweiskopie.": "Drag over an area in the large view with the mouse – it is painted black, e.g. the access number or photo on an ID copy.",
+ "Rückgängig": "Undo",
+ "300 dpi (empfohlen)": "300 dpi (recommended)"
 }

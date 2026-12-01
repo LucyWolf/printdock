@@ -502,5 +502,11 @@
  "Ausweis gescannt – beide Seiten auf einer Seite.": "Kaart gescand – beide kanten op één pagina.",
  "Abstand der Karte zur Ecke, z. B. durch eine Anlegehilfe:": "Afstand van de kaart tot de hoek, bijv. door een aanleghulp:",
  "Lege die Karte mit der Vorderseite nach unten auf das Scannerglas – nicht ganz an den Rand – und schließe den Deckel.": "Leg de kaart met de voorkant naar beneden op de glasplaat – niet helemaal aan de rand – en sluit de klep.",
- "Jetzt die Karte umdrehen und wieder auflegen.": "Draai de kaart nu om en leg hem weer neer."
+ "Jetzt die Karte umdrehen und wieder auflegen.": "Draai de kaart nu om en leg hem weer neer.",
+ "Karte {0} von {1}:": "Kaart {0} van {1}:",
+ "Karten": "Kaarten",
+ "Schwärzen": "Zwartmaken",
+ "Bereich in der großen Ansicht mit der Maus aufziehen – er wird schwarz übermalt, z. B. Zugangsnummer oder Foto auf einer Ausweiskopie.": "Sleep met de muis over een gebied in de grote weergave – het wordt zwart gemaakt, bijv. het toegangsnummer of de foto op een ID-kopie.",
+ "Rückgängig": "Ongedaan maken",
+ "300 dpi (empfohlen)": "300 dpi (aanbevolen)"
 }

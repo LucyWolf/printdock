@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.59"
+APP_VERSION = "1.0.61"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -1997,17 +1997,21 @@ def crop_card(path, dpi, out):
     return out
 
 
-def compose_id_card(front, back, dpi, out):
-    """Vorder- und Rueckseite einer Karte nebeneinander oben auf eine A4-Seite, in echter Groesse."""
+def compose_id_card(pairs, dpi, out):
+    """Je Karte Vorder- und Rueckseite nebeneinander, mehrere Karten untereinander – nur so gross wie noetig.
+    Die Aufloesung wird mitgespeichert: gedruckt oder als PDF hat jede Karte ihre echte Groesse."""
     px = lambda mm: round(mm / 25.4 * dpi)
-    page = Image.new("RGB", (px(210), px(297)), "white")
-    x, top, gap = px(10), px(15), px(6)
-    for f in (front, back):
-        im = Image.open(f).convert("RGB")
-        # Nie verkleinern (sonst stimmt die Groesse nicht mehr) – hoechstens auf Karte + Luft zuschneiden
-        im = im.crop((0, 0, min(im.width, px(ID_CARD_MM[0] + 3)), min(im.height, px(ID_CARD_MM[1] + 3))))
-        page.paste(im, (x, top))
-        x += im.width + gap
+    margin, gap = px(3), px(4)
+    cw, ch = px(ID_CARD_MM[0] + 3), px(ID_CARD_MM[1] + 3)   # Karte + 1,5 mm Luft je Seite
+    page = Image.new("RGB", (2 * cw + gap + 2 * margin, len(pairs) * ch + (len(pairs) - 1) * gap + 2 * margin), "white")
+    for row, pair in enumerate(pairs):
+        x, y = margin, margin + row * (ch + gap)
+        for f in pair:
+            im = Image.open(f).convert("RGB")
+            # Nie verkleinern (sonst stimmt die Groesse nicht mehr) – hoechstens auf Karte + Luft zuschneiden
+            im = im.crop((0, 0, min(im.width, cw), min(im.height, ch)))
+            page.paste(im, (x, y))
+            x += cw + gap
     page.save(out, dpi=(dpi, dpi))
     return out
 
@@ -2387,6 +2391,49 @@ class ScaledImage(QtWidgets.QLabel):
     def resizeEvent(self, e):
         super().resizeEvent(e)
         self._rescale()
+
+    # --- Rechteck aufziehen (Schwaerzen) ---
+    marked = QtCore.Signal(QtCore.QRect)   # Rechteck in Pixeln des Originalbilds
+
+    def set_marking(self, on):
+        self._marking = on
+        self.setCursor(QtCore.Qt.CrossCursor if on else QtCore.Qt.ArrowCursor)
+
+    def _shown_rect(self):
+        pm = self.pixmap()
+        if pm is None or pm.isNull():
+            return None
+        return QtCore.QRect((self.width() - pm.width()) // 2, (self.height() - pm.height()) // 2, pm.width(), pm.height())
+
+    def mousePressEvent(self, e):
+        if getattr(self, "_marking", False) and e.button() == QtCore.Qt.LeftButton and self._shown_rect():
+            self._origin = e.position().toPoint()
+            if not hasattr(self, "_band"):
+                self._band = QtWidgets.QRubberBand(QtWidgets.QRubberBand.Rectangle, self)
+            self._band.setGeometry(QtCore.QRect(self._origin, QtCore.QSize()))
+            self._band.show()
+        else:
+            super().mousePressEvent(e)
+
+    def mouseMoveEvent(self, e):
+        if getattr(self, "_origin", None) is not None:
+            self._band.setGeometry(QtCore.QRect(self._origin, e.position().toPoint()).normalized())
+        else:
+            super().mouseMoveEvent(e)
+
+    def mouseReleaseEvent(self, e):
+        if getattr(self, "_origin", None) is None:
+            return super().mouseReleaseEvent(e)
+        self._band.hide()
+        sel = QtCore.QRect(self._origin, e.position().toPoint()).normalized()
+        self._origin = None
+        shown = self._shown_rect()
+        sel = sel.intersected(shown) if shown else QtCore.QRect()
+        if sel.width() < 3 or sel.height() < 3:
+            return
+        f = self._pix.width() / shown.width()   # Anzeige -> Originalpixel
+        self.marked.emit(QtCore.QRect(round((sel.x() - shown.x()) * f), round((sel.y() - shown.y()) * f),
+                                      round(sel.width() * f), round(sel.height() * f)))
 
 
 class Clickable(QtWidgets.QFrame):
@@ -4297,6 +4344,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.page_view.currentItemChanged.connect(self.show_page)
         split.addWidget(self.page_view)
         self.page_big = ScaledImage()
+        self.page_big.marked.connect(self.redact)
         self.page_big.setObjectName("group")
         split.addWidget(self.page_big, 1)
         pl.addLayout(split, 1)
@@ -4319,7 +4367,15 @@ class MainWindow(QtWidgets.QMainWindow):
         rot_r = QtWidgets.QPushButton("↻")
         rot_r.setToolTip(tr("Ausgewählte Seiten nach rechts drehen"))
         rot_r.clicked.connect(lambda: self.rotate_pages(-90))
-        for w in (more, rot_l, rot_r, delete, clear):
+        self.redact_btn = QtWidgets.QPushButton(tr("Schwärzen"))
+        self.redact_btn.setCheckable(True)
+        self.redact_btn.setToolTip(tr("Bereich in der großen Ansicht mit der Maus aufziehen – er wird schwarz übermalt, "
+                                      "z. B. Zugangsnummer oder Foto auf einer Ausweiskopie."))
+        self.redact_btn.toggled.connect(lambda on: self.page_big.set_marking(on))
+        self.undo_btn = QtWidgets.QPushButton(tr("Rückgängig"))
+        self.undo_btn.setEnabled(False)
+        self.undo_btn.clicked.connect(self.undo_page_edit)
+        for w in (more, rot_l, rot_r, self.redact_btn, self.undo_btn, delete, clear):
             row.addWidget(w)
         row.addStretch(1)
         row.addWidget(self.save_fmt)
@@ -4411,6 +4467,24 @@ class MainWindow(QtWidgets.QMainWindow):
         id_hint.setObjectName("dim")
         id_hint.setWordWrap(True)
         al.addWidget(id_hint)
+        cnt_row = QtWidgets.QHBoxLayout()
+        cnt_row.addWidget(QtWidgets.QLabel(tr("Karten")))
+        self.id_count = QtWidgets.QComboBox()
+        for n in (1, 2):
+            self.id_count.addItem(str(n), n)
+        self.id_count.setCurrentIndex(max(0, self.id_count.findData(int(self.settings.value("id_count", 1) or 1))))
+        self.id_count.currentIndexChanged.connect(lambda _i: self.settings.setValue("id_count", self.id_count.currentData()))
+        cnt_row.addWidget(self.id_count, 1)
+        al.addLayout(cnt_row)
+        dpi_row = QtWidgets.QHBoxLayout()
+        dpi_row.addWidget(QtWidgets.QLabel(tr("Auflösung")))
+        self.id_dpi = QtWidgets.QComboBox()
+        for n in (200, 300, 600):
+            self.id_dpi.addItem(tr("300 dpi (empfohlen)") if n == 300 else tr("{0} dpi", n), n)
+        self.id_dpi.setCurrentIndex(max(0, self.id_dpi.findData(int(self.settings.value("id_dpi", 300) or 300))))
+        self.id_dpi.currentIndexChanged.connect(lambda _i: self.settings.setValue("id_dpi", self.id_dpi.currentData()))
+        dpi_row.addWidget(self.id_dpi, 1)
+        al.addLayout(dpi_row)
         self.adv_box.hide()
         rl.addWidget(self.adv_box)
         self.adv_toggle.toggled.connect(lambda on: (self.adv_box.setVisible(on), self.adv_toggle.setArrowType(
@@ -4551,6 +4625,52 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def show_page(self, item, _prev=None):
         self.page_big.set_image(item.data(QtCore.Qt.UserRole) if item else None)
+        if getattr(self, "undo_btn", None) is not None:
+            self.undo_btn.setEnabled(bool(item and item.data(QtCore.Qt.UserRole + 1)))
+
+    def page_edited(self, item, new_path):
+        """Seite durch bearbeitete Fassung ersetzen; die vorige bleibt fuer „Rueckgaengig“ gemerkt."""
+        history = list(item.data(QtCore.Qt.UserRole + 1) or [])
+        history.append(item.data(QtCore.Qt.UserRole))
+        item.setData(QtCore.Qt.UserRole + 1, history)
+        item.setData(QtCore.Qt.UserRole, new_path)
+        item.setIcon(QtGui.QIcon(QtGui.QPixmap(new_path).scaled(260, 360, QtCore.Qt.KeepAspectRatio,
+                                                                 QtCore.Qt.SmoothTransformation)))
+        self.scan_saved = False
+        self.show_page(item)
+
+    def edit_path(self):
+        if not getattr(self, "_rot_dir", None):
+            self._rot_dir = tempfile.mkdtemp(prefix="dz-gedreht-")   # nur fuer diesen Benutzer lesbar
+        self._rot_n = getattr(self, "_rot_n", 0) + 1
+        return os.path.join(self._rot_dir, f"seite-{self._rot_n}.png")
+
+    def redact(self, rect):
+        """Bereich der angezeigten Seite schwarz uebermalen (Schwaerzen)."""
+        item = self.page_view.currentItem()
+        if item is None:
+            return
+        src = item.data(QtCore.Qt.UserRole)
+        im = Image.open(src)
+        dpi = im.info.get("dpi")
+        im = im.convert("RGB")
+        from PIL import ImageDraw
+        ImageDraw.Draw(im).rectangle([rect.x(), rect.y(), rect.x() + rect.width(), rect.y() + rect.height()], fill="black")
+        target = self.edit_path()
+        im.save(target, **({"dpi": dpi} if dpi else {}))
+        self.page_edited(item, target)
+
+    def undo_page_edit(self):
+        item = self.page_view.currentItem()
+        history = list(item.data(QtCore.Qt.UserRole + 1) or []) if item else []
+        if not history:
+            return
+        prev = history.pop()
+        item.setData(QtCore.Qt.UserRole + 1, history)
+        item.setData(QtCore.Qt.UserRole, prev)
+        item.setIcon(QtGui.QIcon(QtGui.QPixmap(prev).scaled(260, 360, QtCore.Qt.KeepAspectRatio,
+                                                             QtCore.Qt.SmoothTransformation)))
+        self.show_page(item)
 
     def renumber_pages(self):
         for i in range(self.page_view.count()):
@@ -4718,7 +4838,7 @@ class MainWindow(QtWidgets.QMainWindow):
             return
         flat = next((self.scan_source.itemData(i) for i in range(self.scan_source.count())
                      if not self.is_feeder(self.scan_source.itemData(i))), None)
-        res = res or "300"
+        res = str(self.settings.value("id_dpi", 300) or 300)   # eigene Aufloesung, empfohlen 300 dpi
 
         def ask(text, button):
             box = QtWidgets.QMessageBox(self.top_parent())
@@ -4747,37 +4867,45 @@ class MainWindow(QtWidgets.QMainWindow):
                 return [crop_card(f, int(res), os.path.splitext(f)[0] + "-karte.png")]
             bg(work, done)
 
-        if not ask(tr("Lege die Karte mit der Vorderseite nach unten auf das Scannerglas – nicht ganz an den Rand – "
-                      "und schließe den Deckel."), tr("Vorderseite scannen")):
-            return
+        count = max(1, min(2, int(self.settings.value("id_count", 1) or 1)))
+        pairs = []
 
-        def got_front(front):
-            if not ask(tr("Jetzt die Karte umdrehen und wieder auflegen."), tr("Rückseite scannen")):
+        def card(n):
+            # eine Karte nach der anderen: vorne, umdrehen, hinten
+            prefix = tr("Karte {0} von {1}:", n + 1, count) + " " if count > 1 else ""
+            if not ask(prefix + tr("Lege die Karte mit der Vorderseite nach unten auf das Scannerglas – nicht ganz "
+                                   "an den Rand – und schließe den Deckel."), tr("Vorderseite scannen")):
                 return
 
-            def got_back(back):
-                out = os.path.join(tempfile.mkdtemp(prefix="dz-scan-"), "ausweis.png")
-                compose_id_card(front, back, int(res), out)
-                self.scan_dpi = res
-                self.add_page_files([out])
-                self.status.showMessage(tr("Ausweis gescannt – beide Seiten auf einer Seite."))
-            one_side(got_back)
-        one_side(got_front)
+            def got_front(front):
+                if not ask(prefix + tr("Jetzt die Karte umdrehen und wieder auflegen."), tr("Rückseite scannen")):
+                    return
+
+                def got_back(back):
+                    pairs.append((front, back))
+                    if len(pairs) < count:
+                        card(len(pairs))
+                        return
+                    out = os.path.join(tempfile.mkdtemp(prefix="dz-scan-"), "ausweis.png")
+                    compose_id_card(pairs, int(res), out)
+                    self.scan_dpi = res
+                    self.add_page_files([out])
+                    self.status.showMessage(tr("Ausweis gescannt – beide Seiten auf einer Seite."))
+                one_side(got_back)
+            one_side(got_front)
+        card(0)
 
     def rotate_pages(self, angle):
         """Ausgewaehlte Seiten (sonst die angezeigte) um 90° drehen; positiv = nach links."""
         items = self.page_view.selectedItems() or [x for x in [self.page_view.currentItem()] if x]
         for item in items:
             f = item.data(QtCore.Qt.UserRole)
-            self._rot_n = getattr(self, "_rot_n", 0) + 1
             # neue Datei statt ueberschreiben: importierte Bilder gehoeren dem Benutzer
-            if not getattr(self, "_rot_dir", None):
-                self._rot_dir = tempfile.mkdtemp(prefix="dz-gedreht-")   # nur fuer diesen Benutzer lesbar
-            target = os.path.join(self._rot_dir, f"seite-{self._rot_n}.png")
-            Image.open(f).rotate(angle, expand=True).save(target)
-            item.setData(QtCore.Qt.UserRole, target)
-            item.setIcon(QtGui.QIcon(QtGui.QPixmap(target).scaled(260, 360, QtCore.Qt.KeepAspectRatio,
-                                                                   QtCore.Qt.SmoothTransformation)))
+            target = self.edit_path()
+            src = Image.open(f)
+            dpi = src.info.get("dpi")
+            src.rotate(angle, expand=True).save(target, **({"dpi": dpi} if dpi else {}))
+            self.page_edited(item, target)
         if items:
             self.scan_saved = False
             self.show_page(self.page_view.currentItem())

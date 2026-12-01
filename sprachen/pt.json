@@ -502,5 +502,11 @@
  "Ausweis gescannt – beide Seiten auf einer Seite.": "Cartão digitalizado – ambas as faces numa página.",
  "Abstand der Karte zur Ecke, z. B. durch eine Anlegehilfe:": "Distância do cartão ao canto, p. ex. por causa de uma guia de posicionamento:",
  "Lege die Karte mit der Vorderseite nach unten auf das Scannerglas – nicht ganz an den Rand – und schließe den Deckel.": "Coloque o cartão virado para baixo no vidro – não mesmo na borda – e feche a tampa.",
- "Jetzt die Karte umdrehen und wieder auflegen.": "Agora vire o cartão e volte a colocá-lo."
+ "Jetzt die Karte umdrehen und wieder auflegen.": "Agora vire o cartão e volte a colocá-lo.",
+ "Karte {0} von {1}:": "Cartão {0} de {1}:",
+ "Karten": "Cartões",
+ "Schwärzen": "Tapar",
+ "Bereich in der großen Ansicht mit der Maus aufziehen – er wird schwarz übermalt, z. B. Zugangsnummer oder Foto auf einer Ausweiskopie.": "Arraste com o rato sobre uma área na vista grande – fica pintada de preto, p. ex. o número de acesso ou a foto numa cópia do cartão.",
+ "Rückgängig": "Anular",
+ "300 dpi (empfohlen)": "300 ppp (recomendado)"
 }
