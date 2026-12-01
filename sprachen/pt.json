@@ -489,5 +489,15 @@
  "Die Windows-Druckbefehle fehlen. Drucker richtest du dann über die Windows-Einstellungen ein; Füllstände und Scannen gehen trotzdem.": "Faltam os comandos de impressão do Windows. Configure então as impressoras nas definições do Windows; níveis e digitalização funcionam na mesma.",
  "Einschalten": "Ligar",
  "Windows fragt gleich nach Administratorrechten …": "O Windows vai pedir direitos de administrador …",
- "Druckwarteschlange läuft.": "O spooler de impressão está a funcionar."
+ "Druckwarteschlange läuft.": "O spooler de impressão está a funcionar.",
+ "Blatt zu kurz zum Wenden – bitte einseitig scannen.": "Folha demasiado curta para virar – digitalize só uma face.",
+ "Blatt zu lang zum Wenden – bitte einseitig scannen.": "Folha demasiado longa para virar – digitalize só uma face.",
+ "Erweitert": "Avançado",
+ "Ausweis / Karte scannen": "Digitalizar cartão / documento",
+ "Vorder- und Rückseite nebeneinander auf einer Seite, in echter Größe – wie die Ausweiskopie am Kopierer.": "Frente e verso lado a lado numa página, em tamanho real – como a cópia do cartão na fotocopiadora.",
+ "Lege die Karte mit der Vorderseite nach unten in die Ecke mit der Markierung am Scannerglas und schließe den Deckel.": "Coloque o cartão virado para baixo no canto marcado do vidro e feche a tampa.",
+ "Vorderseite scannen": "Digitalizar frente",
+ "Jetzt die Karte umdrehen und wieder in dieselbe Ecke legen.": "Agora vire o cartão e volte a colocá-lo no mesmo canto.",
+ "Rückseite scannen": "Digitalizar verso",
+ "Ausweis gescannt – beide Seiten auf einer Seite.": "Cartão digitalizado – ambas as faces numa página."
 }

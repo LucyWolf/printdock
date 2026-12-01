@@ -489,5 +489,15 @@
  "Die Windows-Druckbefehle fehlen. Drucker richtest du dann über die Windows-Einstellungen ein; Füllstände und Scannen gehen trotzdem.": "Mancano i comandi di stampa di Windows. Configura allora le stampanti dalle impostazioni di Windows; livelli e scansione funzionano comunque.",
  "Einschalten": "Attiva",
  "Windows fragt gleich nach Administratorrechten …": "Tra poco Windows chiederà i diritti di amministratore …",
- "Druckwarteschlange läuft.": "Lo spooler di stampa è in funzione."
+ "Druckwarteschlange läuft.": "Lo spooler di stampa è in funzione.",
+ "Blatt zu kurz zum Wenden – bitte einseitig scannen.": "Foglio troppo corto per essere girato – scansiona solo fronte.",
+ "Blatt zu lang zum Wenden – bitte einseitig scannen.": "Foglio troppo lungo per essere girato – scansiona solo fronte.",
+ "Erweitert": "Avanzate",
+ "Ausweis / Karte scannen": "Scansiona documento / tessera",
+ "Vorder- und Rückseite nebeneinander auf einer Seite, in echter Größe – wie die Ausweiskopie am Kopierer.": "Fronte e retro affiancati su una pagina, a grandezza reale – come la copia del documento sulla fotocopiatrice.",
+ "Lege die Karte mit der Vorderseite nach unten in die Ecke mit der Markierung am Scannerglas und schließe den Deckel.": "Appoggia la tessera a faccia in giù nell'angolo segnato del vetro e chiudi il coperchio.",
+ "Vorderseite scannen": "Scansiona fronte",
+ "Jetzt die Karte umdrehen und wieder in dieselbe Ecke legen.": "Ora gira la tessera e rimettila nello stesso angolo.",
+ "Rückseite scannen": "Scansiona retro",
+ "Ausweis gescannt – beide Seiten auf einer Seite.": "Documento scansionato – entrambi i lati su una pagina."
 }

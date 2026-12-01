@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.55"
+APP_VERSION = "1.0.56"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -1809,8 +1809,8 @@ ADF_PROBLEMS = {
     "ScannerAdfHatchOpen": tr("Die Klappe des Vorlageneinzugs ist offen."),
     "ScannerAdfMispick": tr("Der Einzug hat kein Blatt gegriffen – Stapel neu einlegen."),
     "ScannerAdfMultipickDetected": tr("Mehrere Blätter auf einmal eingezogen – Stapel auffächern und neu einlegen."),
-    "ScannerAdfDuplexPageTooShort": tr("Blatt zu kurz zum Wenden – „Beidseitig von Hand“ benutzen."),
-    "ScannerAdfDuplexPageTooLong": tr("Blatt zu lang zum Wenden – „Beidseitig von Hand“ benutzen."),
+    "ScannerAdfDuplexPageTooShort": tr("Blatt zu kurz zum Wenden – bitte einseitig scannen."),
+    "ScannerAdfDuplexPageTooLong": tr("Blatt zu lang zum Wenden – bitte einseitig scannen."),
     "ScannerAdfInputTrayFailed": tr("Der Vorlageneinzug meldet einen Defekt."),
     "ScannerAdfInputTrayOverloaded": tr("Zu viele Blätter im Vorlageneinzug."),
 }
@@ -1871,6 +1871,22 @@ def scanner_ip(dev, desc):
 
 
 SAVE_FORMATS = [("PDF", "pdf"), ("JPG", "jpg"), ("PNG", "png"), ("BMP", "bmp"), ("TIFF", "tiff"), ("WEBP", "webp")]
+
+
+def compose_id_card(front, back, dpi, out):
+    """Vorder- und Rueckseite einer Karte nebeneinander oben auf eine A4-Seite, in echter Groesse."""
+    px = lambda mm: round(mm / 25.4 * dpi)
+    page = Image.new("RGB", (px(210), px(297)), "white")
+    x, top, gap = px(15), px(15), px(10)
+    for f in (front, back):
+        im = Image.open(f).convert("RGB")
+        # Hat die Kanten-Erkennung nichts gefunden, waere es der ganze Ausschnitt: dann auf Kartenbreite begrenzen
+        if im.width > px(90) or im.height > px(62):
+            im.thumbnail((px(90), px(62)))
+        page.paste(im, (x, top))
+        x += im.width + gap
+    page.save(out, dpi=(dpi, dpi))
+    return out
 
 
 def save_pages(files, path, fmt, dpi):
@@ -4140,19 +4156,6 @@ class MainWindow(QtWidgets.QMainWindow):
         pl.setContentsMargins(0, 0, 0, 0)
         # Seiten untereinander in einer schmalen Spalte (mit gedrueckter linker Maustaste verschieben),
         # daneben gross die gewaehlte Seite bzw. die Vorschau – wie bei der Scan-Software unter Windows
-        self.md_bar = QtWidgets.QFrame()
-        self.md_bar.setObjectName("group")
-        mb = QtWidgets.QHBoxLayout(self.md_bar)
-        mb.setContentsMargins(12, 6, 12, 6)
-        mb.addWidget(QtWidgets.QLabel(tr("Rückseiten falsch einsortiert?")), 1)
-        b = QtWidgets.QPushButton(tr("Reihenfolge umkehren"))
-        b.clicked.connect(lambda: self.manual_toggle("reverse"))
-        mb.addWidget(b)
-        b = QtWidgets.QPushButton(tr("Um 180° drehen"))
-        b.clicked.connect(lambda: self.manual_toggle("rotate"))
-        mb.addWidget(b)
-        self.md_bar.hide()
-        pl.addWidget(self.md_bar)
         split = QtWidgets.QHBoxLayout()
         split.setSpacing(12)
         self.page_view = QtWidgets.QListWidget()
@@ -4227,15 +4230,6 @@ class MainWindow(QtWidgets.QMainWindow):
         self.scan_duplex.hide()
         self.scan_duplex.toggled.connect(self.source_changed)
         rl.addWidget(self.scan_duplex)
-        # Beidseitig ohne Wenden im Geraet: erst alle Vorderseiten, dann den Stapel umdrehen und die
-        # Rueckseiten – das Papier laeuft nur einfach durch, das schont die Einzugsrollen
-        self.scan_manual = QtWidgets.QCheckBox(tr("Beidseitig von Hand (Stapel wenden)"))
-        self.scan_manual.setToolTip(tr("Erst alle Vorderseiten, dann den Stapel umdrehen und die Rückseiten scannen.\n"
-                                    "Schont den Einzug – nichts wird im Gerät gewendet."))
-        self.scan_manual.hide()
-        rl.addWidget(self.scan_manual)
-        self.scan_manual.toggled.connect(lambda on: on and self.scan_duplex.setChecked(False))
-        self.scan_duplex.toggled.connect(lambda on: on and self.scan_manual.setChecked(False))
         self.scan_source.currentIndexChanged.connect(self.source_changed)
         self.scan_crop = QtWidgets.QCheckBox(tr("Kanten erkennen"))
         rl.addWidget(self.scan_crop)
@@ -4262,6 +4256,29 @@ class MainWindow(QtWidgets.QMainWindow):
         self.adf_alert.setStyleSheet(f"color: {STATE_COLORS['err']}; font-weight: 600;")
         self.adf_alert.hide()
         rl.addWidget(self.adf_alert)
+        # Erweitert: Sonderfunktionen, die man selten braucht – eingeklappt, damit die Einstellungen schlicht bleiben
+        self.adv_toggle = QtWidgets.QToolButton()
+        self.adv_toggle.setText(tr("Erweitert"))
+        self.adv_toggle.setCheckable(True)
+        self.adv_toggle.setToolButtonStyle(QtCore.Qt.ToolButtonTextBesideIcon)
+        self.adv_toggle.setArrowType(QtCore.Qt.RightArrow)
+        self.adv_toggle.setStyleSheet("QToolButton { border: none; background: transparent; }")
+        rl.addWidget(self.adv_toggle)
+        self.adv_box = QtWidgets.QWidget()
+        al = QtWidgets.QVBoxLayout(self.adv_box)
+        al.setContentsMargins(0, 0, 0, 0)
+        id_btn = QtWidgets.QPushButton(tr("Ausweis / Karte scannen"))
+        id_btn.clicked.connect(self.do_id_scan)
+        al.addWidget(id_btn)
+        id_hint = QtWidgets.QLabel(tr("Vorder- und Rückseite nebeneinander auf einer Seite, in echter Größe – "
+                                      "wie die Ausweiskopie am Kopierer."))
+        id_hint.setObjectName("dim")
+        id_hint.setWordWrap(True)
+        al.addWidget(id_hint)
+        self.adv_box.hide()
+        rl.addWidget(self.adv_box)
+        self.adv_toggle.toggled.connect(lambda on: (self.adv_box.setVisible(on), self.adv_toggle.setArrowType(
+            QtCore.Qt.DownArrow if on else QtCore.Qt.RightArrow)))
         self.preview_btn = QtWidgets.QPushButton(tr("Vorschau"))
         self.preview_btn.setMinimumHeight(34)
         self.preview_btn.clicked.connect(self.do_preview)
@@ -4288,7 +4305,6 @@ class MainWindow(QtWidgets.QMainWindow):
     def source_changed(self, *_):
         feeder = self.is_feeder(self.scan_source.currentData())
         self.scan_duplex.setVisible(feeder and bool(getattr(self, "duplex_value", None)))
-        self.scan_manual.setVisible(feeder)
         # Aufloesungen und Scanbereiche nur, soweit die gewaehlte Quelle sie kann
         caps = getattr(self, "scan_caps", {}) or {}
         key = ("adf-duplex" if self.scan_duplex.isChecked() and self.scan_duplex.isVisible() else "adf") if feeder else "platen"
@@ -4412,8 +4428,6 @@ class MainWindow(QtWidgets.QMainWindow):
         self.scan_saved = True
         self.page_view.clear()
         self.page_big.set_image(None)
-        self.md_bar.hide()
-        self.md_last = None
         self.pages.clear()
         self.scan_area_stack.setCurrentIndex(0)
 
@@ -4539,7 +4553,6 @@ class MainWindow(QtWidgets.QMainWindow):
         dev, mode, res, src, area, crop = self.scan_args()
         if not dev:
             return
-        manual = self.is_feeder(src) and self.scan_manual.isChecked() and self.scan_manual.isVisible()
         self.scan_btn.setEnabled(False)
         self.scan_btn.setText(tr("Scanne…"))
 
@@ -4552,85 +4565,60 @@ class MainWindow(QtWidgets.QMainWindow):
                 QtCore.QTimer.singleShot(0, self.poll_adf)   # Grund sofort nachsehen statt erst in 3 s
                 return
             self.scan_dpi = res or "300"
-            if manual:
-                self.manual_backs(dev, mode, res, src, area, crop, files)
-                return
             self.add_page_files(files)
             self.status.showMessage(tr("{0} Seite(n) gescannt.", len(files)))
         bg(lambda: scan(dev, mode, res, src, area, crop), done)
 
-    # ----- Beidseitig von Hand -----
-    def manual_merge(self, fronts, backs):
-        """Vorder- und Rueckseiten verzahnen; Reihenfolge/Drehung wie zuletzt eingestellt."""
-        rev = self.settings.value("manual_duplex/reverse", True, type=bool)
-        rot = self.settings.value("manual_duplex/rotate", False, type=bool)
-        backs = list(reversed(backs)) if rev else list(backs)
-        if rot:
-            backs = [self.rotated(f) for f in backs]
-        out = []
-        for i in range(max(len(fronts), len(backs))):
-            out += ([fronts[i]] if i < len(fronts) else []) + ([backs[i]] if i < len(backs) else [])
-        return out
-
-    @staticmethod
-    def rotated_name(f):
-        return re.sub(r"(\.\w+)$", r"-180\1", f)
-
-    def rotated(self, f):
-        target = self.rotated_name(f)
-        if not os.path.exists(target):
-            Image.open(f).rotate(180).save(target)
-        return target
-
-    def manual_toggle(self, key):
-        """Rueckseiten neu einsortieren und die Wahl fuer das naechste Mal merken."""
-        last = getattr(self, "md_last", None)
-        if not last:
+    # ----- Erweitert: Ausweis / Karte -----
+    def do_id_scan(self):
+        """Ausweis wie am Kopierer: Vorderseite, umdrehen, Rueckseite – beide nebeneinander auf einer A4-Seite in
+        echter Groesse (Scheckkartenformat 85,6 × 54 mm). Immer vom Scannerglas, nur die Ecke mit der Karte."""
+        dev, mode, res, src, area, crop = self.scan_args()
+        if not dev:
             return
-        fronts, backs = last
-        k = f"manual_duplex/{key}"
-        self.settings.setValue(k, not self.settings.value(k, key == "reverse", type=bool))
-        old = set(fronts) | set(backs) | {self.rotated_name(b) for b in backs}
-        rows = [i for i in range(self.page_view.count()) if self.page_view.item(i).data(QtCore.Qt.UserRole) in old]
-        at = rows[0] if rows else self.page_view.count()
-        for i in reversed(rows):
-            self.page_view.takeItem(i)
-        tail = [self.page_view.takeItem(at).data(QtCore.Qt.UserRole) for _ in range(self.page_view.count() - at)]
-        self.add_page_files(self.manual_merge(fronts, backs) + tail)
-        self.page_view.setCurrentRow(at + (1 if len(fronts) > 0 and backs else 0))
+        flat = next((self.scan_source.itemData(i) for i in range(self.scan_source.count())
+                     if not self.is_feeder(self.scan_source.itemData(i))), None)
+        res = res or "300"
 
-    def manual_backs(self, dev, mode, res, src, area, crop, fronts):
-        box = QtWidgets.QMessageBox(self)
-        box.setWindowTitle(tr("Rückseiten scannen"))
-        box.setIcon(QtWidgets.QMessageBox.Information)
-        box.setText(tr("{0} Vorderseite(n) gescannt.", len(fronts)))
-        box.setInformativeText(tr("Nimm den Stapel aus der Ablage, dreh ihn um, ohne ihn neu zu sortieren, "
-                               "und leg ihn wieder in den Einzug."))
-        go = box.addButton(tr("Rückseiten scannen"), QtWidgets.QMessageBox.AcceptRole)
-        box.addButton(tr("Nur Vorderseiten behalten"), QtWidgets.QMessageBox.RejectRole)
-        box.exec()
-        if box.clickedButton() is not go:
-            self.add_page_files(fronts)
-            self.status.showMessage(tr("{0} Seite(n) gescannt.", len(fronts)))
+        def ask(text, button):
+            box = QtWidgets.QMessageBox(self.top_parent())
+            box.setWindowTitle(tr("Ausweis / Karte scannen"))
+            box.setIcon(QtWidgets.QMessageBox.Information)
+            box.setText(text)
+            go = box.addButton(button, QtWidgets.QMessageBox.AcceptRole)
+            box.addButton(tr("Abbrechen"), QtWidgets.QMessageBox.RejectRole)
+            box.exec()
+            return box.clickedButton() is go
+
+        def one_side(then):
+            self.scan_btn.setEnabled(False)
+            self.scan_btn.setText(tr("Scanne…"))
+
+            def done(ok, files):
+                self.scan_btn.setEnabled(True)
+                self.scan_btn.setText(tr("Scannen"))
+                if not ok:
+                    self.status.showMessage(tr("Scan fehlgeschlagen: {0}", files))
+                    return
+                then(files[0])
+            bg(lambda: scan(dev, mode, res, flat, (105, 75), True), done)   # nur die Ecke, Rand weg
+
+        if not ask(tr("Lege die Karte mit der Vorderseite nach unten in die Ecke mit der Markierung am "
+                      "Scannerglas und schließe den Deckel."), tr("Vorderseite scannen")):
             return
-        self.scan_btn.setEnabled(False)
-        self.scan_btn.setText(tr("Scanne Rückseiten…"))
 
-        def done(ok, backs):
-            self.scan_btn.setEnabled(True)
-            self.scan_btn.setText(tr("Scannen"))
-            if not ok:
-                self.add_page_files(fronts)
-                self.status.showMessage(tr("Rückseiten fehlgeschlagen: {0} – Vorderseiten sind übernommen.", backs))
+        def got_front(front):
+            if not ask(tr("Jetzt die Karte umdrehen und wieder in dieselbe Ecke legen."), tr("Rückseite scannen")):
                 return
-            self.md_last = (fronts, backs)
-            self.add_page_files(self.manual_merge(fronts, backs))
-            self.md_bar.show()
-            msg = tr("{0} Blatt beidseitig gescannt.", len(fronts))
-            if len(backs) != len(fronts):
-                msg = tr("Achtung: {0} Vorderseiten, aber {1} Rückseiten – bitte prüfen.", len(fronts), len(backs))
-            self.status.showMessage(msg)
-        bg(lambda: scan(dev, mode, res, src, area, crop), done)
+
+            def got_back(back):
+                out = os.path.join(tempfile.mkdtemp(prefix="dz-scan-"), "ausweis.png")
+                compose_id_card(front, back, int(res), out)
+                self.scan_dpi = res
+                self.add_page_files([out])
+                self.status.showMessage(tr("Ausweis gescannt – beide Seiten auf einer Seite."))
+            one_side(got_back)
+        one_side(got_front)
 
     def rotate_pages(self, angle):
         """Ausgewaehlte Seiten (sonst die angezeigte) um 90° drehen; positiv = nach links."""
@@ -4648,15 +4636,11 @@ class MainWindow(QtWidgets.QMainWindow):
                                                                    QtCore.Qt.SmoothTransformation)))
         if items:
             self.scan_saved = False
-            self.md_bar.hide()   # Zuordnung Vorder-/Rueckseite gilt nach dem Drehen nicht mehr
-            self.md_last = None
             self.show_page(self.page_view.currentItem())
 
     def delete_pages(self):
         for item in self.page_view.selectedItems():
             self.page_view.takeItem(self.page_view.row(item))
-        self.md_bar.hide()   # nach dem Loeschen passt die Zuordnung Vorder-/Rueckseite nicht mehr sicher
-        self.md_last = None
         self.renumber_pages()
         self.show_page(self.page_view.currentItem())
         if not self.page_view.count():

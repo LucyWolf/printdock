@@ -489,5 +489,15 @@
  "Die Windows-Druckbefehle fehlen. Drucker richtest du dann über die Windows-Einstellungen ein; Füllstände und Scannen gehen trotzdem.": "De Windows-afdrukopdrachten ontbreken. Stel printers dan in via de Windows-instellingen; niveaus en scannen werken toch.",
  "Einschalten": "Inschakelen",
  "Windows fragt gleich nach Administratorrechten …": "Windows vraagt zo om beheerdersrechten …",
- "Druckwarteschlange läuft.": "Afdrukwachtrij draait."
+ "Druckwarteschlange läuft.": "Afdrukwachtrij draait.",
+ "Blatt zu kurz zum Wenden – bitte einseitig scannen.": "Vel te kort om te keren – scan enkelzijdig.",
+ "Blatt zu lang zum Wenden – bitte einseitig scannen.": "Vel te lang om te keren – scan enkelzijdig.",
+ "Erweitert": "Geavanceerd",
+ "Ausweis / Karte scannen": "Identiteitsbewijs / kaart scannen",
+ "Vorder- und Rückseite nebeneinander auf einer Seite, in echter Größe – wie die Ausweiskopie am Kopierer.": "Voor- en achterkant naast elkaar op één pagina, op ware grootte – zoals de ID-kopie op een kopieerapparaat.",
+ "Lege die Karte mit der Vorderseite nach unten in die Ecke mit der Markierung am Scannerglas und schließe den Deckel.": "Leg de kaart met de voorkant naar beneden in de gemarkeerde hoek van de glasplaat en sluit de klep.",
+ "Vorderseite scannen": "Voorkant scannen",
+ "Jetzt die Karte umdrehen und wieder in dieselbe Ecke legen.": "Draai de kaart nu om en leg hem terug in dezelfde hoek.",
+ "Rückseite scannen": "Achterkant scannen",
+ "Ausweis gescannt – beide Seiten auf einer Seite.": "Kaart gescand – beide kanten op één pagina."
 }

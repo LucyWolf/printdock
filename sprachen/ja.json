@@ -489,5 +489,15 @@
  "Die Windows-Druckbefehle fehlen. Drucker richtest du dann über die Windows-Einstellungen ein; Füllstände und Scannen gehen trotzdem.": "Windows の印刷コマンドがありません。プリンターは Windows の設定から追加してください。残量表示とスキャンは使えます。",
  "Einschalten": "オンにする",
  "Windows fragt gleich nach Administratorrechten …": "まもなく Windows が管理者権限を求めます …",
- "Druckwarteschlange läuft.": "印刷スプーラーが動作しています。"
+ "Druckwarteschlange läuft.": "印刷スプーラーが動作しています。",
+ "Blatt zu kurz zum Wenden – bitte einseitig scannen.": "用紙が短すぎて反転できません – 片面でスキャンしてください。",
+ "Blatt zu lang zum Wenden – bitte einseitig scannen.": "用紙が長すぎて反転できません – 片面でスキャンしてください。",
+ "Erweitert": "詳細",
+ "Ausweis / Karte scannen": "身分証 / カードをスキャン",
+ "Vorder- und Rückseite nebeneinander auf einer Seite, in echter Größe – wie die Ausweiskopie am Kopierer.": "表と裏を 1 ページに並べて実寸で – コピー機の身分証コピーと同じです。",
+ "Lege die Karte mit der Vorderseite nach unten in die Ecke mit der Markierung am Scannerglas und schließe den Deckel.": "カードを表を下にして原稿台ガラスの印のある角に置き、カバーを閉じてください。",
+ "Vorderseite scannen": "表面をスキャン",
+ "Jetzt die Karte umdrehen und wieder in dieselbe Ecke legen.": "カードを裏返して、同じ角に置き直してください。",
+ "Rückseite scannen": "裏面をスキャン",
+ "Ausweis gescannt – beide Seiten auf einer Seite.": "身分証をスキャンしました – 両面が 1 ページにあります。"
 }

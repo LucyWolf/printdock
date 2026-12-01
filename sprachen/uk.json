@@ -489,5 +489,15 @@
  "Die Windows-Druckbefehle fehlen. Drucker richtest du dann über die Windows-Einstellungen ein; Füllstände und Scannen gehen trotzdem.": "Немає команд друку Windows. Налаштовуйте принтери через параметри Windows; рівні й сканування працюють і так.",
  "Einschalten": "Увімкнути",
  "Windows fragt gleich nach Administratorrechten …": "Зараз Windows запитає права адміністратора …",
- "Druckwarteschlange läuft.": "Диспетчер друку працює."
+ "Druckwarteschlange läuft.": "Диспетчер друку працює.",
+ "Blatt zu kurz zum Wenden – bitte einseitig scannen.": "Аркуш закороткий для перевертання – скануйте з одного боку.",
+ "Blatt zu lang zum Wenden – bitte einseitig scannen.": "Аркуш задовгий для перевертання – скануйте з одного боку.",
+ "Erweitert": "Додатково",
+ "Ausweis / Karte scannen": "Сканувати посвідчення / картку",
+ "Vorder- und Rückseite nebeneinander auf einer Seite, in echter Größe – wie die Ausweiskopie am Kopierer.": "Лицьовий і зворотний бік поруч на одній сторінці, у натуральну величину – як копія посвідчення на копіювальному апараті.",
+ "Lege die Karte mit der Vorderseite nach unten in die Ecke mit der Markierung am Scannerglas und schließe den Deckel.": "Покладіть картку лицьовим боком донизу в позначений кут скла й закрийте кришку.",
+ "Vorderseite scannen": "Сканувати лицьовий бік",
+ "Jetzt die Karte umdrehen und wieder in dieselbe Ecke legen.": "Тепер переверніть картку й покладіть у той самий кут.",
+ "Rückseite scannen": "Сканувати зворотний бік",
+ "Ausweis gescannt – beide Seiten auf einer Seite.": "Картку відскановано – обидва боки на одній сторінці."
 }

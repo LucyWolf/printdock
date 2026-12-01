@@ -489,5 +489,15 @@
  "Die Windows-Druckbefehle fehlen. Drucker richtest du dann über die Windows-Einstellungen ein; Füllstände und Scannen gehen trotzdem.": "Windows yazdırma komutları eksik. Yazıcıları o zaman Windows ayarlarından kurun; seviyeler ve tarama yine çalışır.",
  "Einschalten": "Aç",
  "Windows fragt gleich nach Administratorrechten …": "Windows birazdan yönetici izni isteyecek …",
- "Druckwarteschlange läuft.": "Yazdırma biriktiricisi çalışıyor."
+ "Druckwarteschlange läuft.": "Yazdırma biriktiricisi çalışıyor.",
+ "Blatt zu kurz zum Wenden – bitte einseitig scannen.": "Sayfa çevirmek için çok kısa – lütfen tek taraflı tarayın.",
+ "Blatt zu lang zum Wenden – bitte einseitig scannen.": "Sayfa çevirmek için çok uzun – lütfen tek taraflı tarayın.",
+ "Erweitert": "Gelişmiş",
+ "Ausweis / Karte scannen": "Kimlik / kart tara",
+ "Vorder- und Rückseite nebeneinander auf einer Seite, in echter Größe – wie die Ausweiskopie am Kopierer.": "Ön ve arka yüz tek sayfada yan yana, gerçek boyutta – fotokopi makinesindeki kimlik kopyası gibi.",
+ "Lege die Karte mit der Vorderseite nach unten in die Ecke mit der Markierung am Scannerglas und schließe den Deckel.": "Kartı ön yüzü aşağı bakacak şekilde camdaki işaretli köşeye koyun ve kapağı kapatın.",
+ "Vorderseite scannen": "Ön yüzü tara",
+ "Jetzt die Karte umdrehen und wieder in dieselbe Ecke legen.": "Şimdi kartı çevirin ve aynı köşeye geri koyun.",
+ "Rückseite scannen": "Arka yüzü tara",
+ "Ausweis gescannt – beide Seiten auf einer Seite.": "Kimlik tarandı – iki yüz tek sayfada."
 }

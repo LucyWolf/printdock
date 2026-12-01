@@ -489,5 +489,15 @@
  "Die Windows-Druckbefehle fehlen. Drucker richtest du dann über die Windows-Einstellungen ein; Füllstände und Scannen gehen trotzdem.": "The Windows print commands are missing. Set up printers through the Windows settings then; levels and scanning still work.",
  "Einschalten": "Switch on",
  "Windows fragt gleich nach Administratorrechten …": "Windows will ask for administrator rights in a moment …",
- "Druckwarteschlange läuft.": "Print spooler is running."
+ "Druckwarteschlange läuft.": "Print spooler is running.",
+ "Blatt zu kurz zum Wenden – bitte einseitig scannen.": "Sheet too short to turn over – please scan one-sided.",
+ "Blatt zu lang zum Wenden – bitte einseitig scannen.": "Sheet too long to turn over – please scan one-sided.",
+ "Erweitert": "Advanced",
+ "Ausweis / Karte scannen": "Scan ID / card",
+ "Vorder- und Rückseite nebeneinander auf einer Seite, in echter Größe – wie die Ausweiskopie am Kopierer.": "Front and back side by side on one page, at real size – like the ID copy on a copier.",
+ "Lege die Karte mit der Vorderseite nach unten in die Ecke mit der Markierung am Scannerglas und schließe den Deckel.": "Place the card face down in the corner with the mark on the scanner glass and close the lid.",
+ "Vorderseite scannen": "Scan front",
+ "Jetzt die Karte umdrehen und wieder in dieselbe Ecke legen.": "Now turn the card over and put it back in the same corner.",
+ "Rückseite scannen": "Scan back",
+ "Ausweis gescannt – beide Seiten auf einer Seite.": "ID scanned – both sides on one page."
 }

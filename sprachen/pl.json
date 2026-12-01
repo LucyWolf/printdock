@@ -489,5 +489,15 @@
  "Die Windows-Druckbefehle fehlen. Drucker richtest du dann über die Windows-Einstellungen ein; Füllstände und Scannen gehen trotzdem.": "Brakuje poleceń drukowania Windows. Skonfiguruj wtedy drukarki w ustawieniach Windows; poziomy i skanowanie działają mimo to.",
  "Einschalten": "Włącz",
  "Windows fragt gleich nach Administratorrechten …": "Windows za chwilę zapyta o uprawnienia administratora …",
- "Druckwarteschlange läuft.": "Bufor wydruku działa."
+ "Druckwarteschlange läuft.": "Bufor wydruku działa.",
+ "Blatt zu kurz zum Wenden – bitte einseitig scannen.": "Kartka za krótka do odwrócenia – skanuj jednostronnie.",
+ "Blatt zu lang zum Wenden – bitte einseitig scannen.": "Kartka za długa do odwrócenia – skanuj jednostronnie.",
+ "Erweitert": "Zaawansowane",
+ "Ausweis / Karte scannen": "Skanuj dowód / kartę",
+ "Vorder- und Rückseite nebeneinander auf einer Seite, in echter Größe – wie die Ausweiskopie am Kopierer.": "Przód i tył obok siebie na jednej stronie, w rzeczywistym rozmiarze – jak kopia dowodu na kopiarce.",
+ "Lege die Karte mit der Vorderseite nach unten in die Ecke mit der Markierung am Scannerglas und schließe den Deckel.": "Połóż kartę przodem do dołu w oznaczonym rogu szyby i zamknij pokrywę.",
+ "Vorderseite scannen": "Skanuj przód",
+ "Jetzt die Karte umdrehen und wieder in dieselbe Ecke legen.": "Teraz odwróć kartę i połóż ją w tym samym rogu.",
+ "Rückseite scannen": "Skanuj tył",
+ "Ausweis gescannt – beide Seiten auf einer Seite.": "Zeskanowano kartę – obie strony na jednej stronie."
 }

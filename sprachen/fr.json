@@ -489,5 +489,15 @@
  "Die Windows-Druckbefehle fehlen. Drucker richtest du dann über die Windows-Einstellungen ein; Füllstände und Scannen gehen trotzdem.": "Les commandes d'impression de Windows manquent. Installez alors les imprimantes via les paramètres de Windows ; les niveaux et la numérisation fonctionnent quand même.",
  "Einschalten": "Activer",
  "Windows fragt gleich nach Administratorrechten …": "Windows va demander des droits d'administrateur …",
- "Druckwarteschlange läuft.": "Le spouleur d'impression fonctionne."
+ "Druckwarteschlange läuft.": "Le spouleur d'impression fonctionne.",
+ "Blatt zu kurz zum Wenden – bitte einseitig scannen.": "Feuille trop courte pour être retournée – numérisez en recto seul.",
+ "Blatt zu lang zum Wenden – bitte einseitig scannen.": "Feuille trop longue pour être retournée – numérisez en recto seul.",
+ "Erweitert": "Avancé",
+ "Ausweis / Karte scannen": "Numériser une pièce d'identité / carte",
+ "Vorder- und Rückseite nebeneinander auf einer Seite, in echter Größe – wie die Ausweiskopie am Kopierer.": "Recto et verso côte à côte sur une page, en taille réelle – comme la copie de carte d'identité sur un copieur.",
+ "Lege die Karte mit der Vorderseite nach unten in die Ecke mit der Markierung am Scannerglas und schließe den Deckel.": "Posez la carte face vers le bas dans le coin marqué de la vitre et fermez le capot.",
+ "Vorderseite scannen": "Numériser le recto",
+ "Jetzt die Karte umdrehen und wieder in dieselbe Ecke legen.": "Retournez maintenant la carte et remettez-la dans le même coin.",
+ "Rückseite scannen": "Numériser le verso",
+ "Ausweis gescannt – beide Seiten auf einer Seite.": "Carte numérisée – les deux faces sur une page."
 }

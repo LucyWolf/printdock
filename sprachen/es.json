@@ -489,5 +489,15 @@
  "Die Windows-Druckbefehle fehlen. Drucker richtest du dann über die Windows-Einstellungen ein; Füllstände und Scannen gehen trotzdem.": "Faltan los comandos de impresión de Windows. Configura entonces las impresoras desde la configuración de Windows; los niveles y el escaneo funcionan igualmente.",
  "Einschalten": "Activar",
  "Windows fragt gleich nach Administratorrechten …": "Windows pedirá permisos de administrador en un momento …",
- "Druckwarteschlange läuft.": "La cola de impresión está en marcha."
+ "Druckwarteschlange läuft.": "La cola de impresión está en marcha.",
+ "Blatt zu kurz zum Wenden – bitte einseitig scannen.": "Hoja demasiado corta para darle la vuelta: escanea por una cara.",
+ "Blatt zu lang zum Wenden – bitte einseitig scannen.": "Hoja demasiado larga para darle la vuelta: escanea por una cara.",
+ "Erweitert": "Avanzado",
+ "Ausweis / Karte scannen": "Escanear DNI / tarjeta",
+ "Vorder- und Rückseite nebeneinander auf einer Seite, in echter Größe – wie die Ausweiskopie am Kopierer.": "Anverso y reverso uno al lado del otro en una página, a tamaño real, como la copia de DNI en una fotocopiadora.",
+ "Lege die Karte mit der Vorderseite nach unten in die Ecke mit der Markierung am Scannerglas und schließe den Deckel.": "Coloca la tarjeta boca abajo en la esquina marcada del cristal y cierra la tapa.",
+ "Vorderseite scannen": "Escanear anverso",
+ "Jetzt die Karte umdrehen und wieder in dieselbe Ecke legen.": "Ahora da la vuelta a la tarjeta y vuelve a colocarla en la misma esquina.",
+ "Rückseite scannen": "Escanear reverso",
+ "Ausweis gescannt – beide Seiten auf einer Seite.": "Tarjeta escaneada: ambas caras en una página."
 }
