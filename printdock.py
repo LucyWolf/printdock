@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.57"
+APP_VERSION = "1.0.58"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -675,7 +675,11 @@ def escl_options(base):
 def escl_scan(base, mode, res, source, area=None, crop=False):
     feeder = bool(source) and bool(re.search(r"adf|feeder", source, re.I))
     duplex = feeder and "duplex" in source.lower()
+    ox = oy = 0
     if area:
+        if len(area) == 4:
+            ox, oy = round(area[0] / 25.4 * 300), round(area[1] / 25.4 * 300)
+            area = area[2:]
         w, h = round(area[0] / 25.4 * 300), round(area[1] / 25.4 * 300)
     else:
         w, h = 2480, 3508   # A4; der Scanner beschneidet selbst auf seine groesste Flaeche
@@ -693,7 +697,7 @@ def escl_scan(base, mode, res, source, area=None, crop=False):
     dpi = int(res or 300)
     xml = (f'<?xml version="1.0" encoding="UTF-8"?><scan:ScanSettings {ESCL_NS}><pwg:Version>2.0</pwg:Version>'
            f'<pwg:ScanRegions><pwg:ScanRegion><pwg:ContentRegionUnits>escl:ThreeHundredthsOfInches</pwg:ContentRegionUnits>'
-           f'<pwg:XOffset>0</pwg:XOffset><pwg:YOffset>0</pwg:YOffset><pwg:Width>{w}</pwg:Width><pwg:Height>{h}</pwg:Height>'
+           f'<pwg:XOffset>{ox}</pwg:XOffset><pwg:YOffset>{oy}</pwg:YOffset><pwg:Width>{w}</pwg:Width><pwg:Height>{h}</pwg:Height>'
            f'</pwg:ScanRegion></pwg:ScanRegions><pwg:InputSource>{"Feeder" if feeder else "Platen"}</pwg:InputSource>'
            f'<scan:ColorMode>{color}</scan:ColorMode><scan:XResolution>{dpi}</scan:XResolution>'
            f'<scan:YResolution>{dpi}</scan:YResolution><pwg:DocumentFormat>image/jpeg</pwg:DocumentFormat>'
@@ -1781,7 +1785,8 @@ def scan(dev, mode, res, source, area=None, crop=False):
     tmp = tempfile.mkdtemp(prefix="dz-scan-")
     args = ["scanimage", "-d", dev, "--format=png"]
     if area:
-        args += ["-l", "0", "-t", "0", "-x", str(area[0]), "-y", str(area[1])]
+        x, y, aw, ah = area if len(area) == 4 else (0, 0, area[0], area[1])
+        args += ["-l", str(x), "-t", str(y), "-x", str(aw), "-y", str(ah)]
     if mode:
         args += ["--mode", mode]
     if res:
@@ -1873,16 +1878,18 @@ def scanner_ip(dev, desc):
 SAVE_FORMATS = [("PDF", "pdf"), ("JPG", "jpg"), ("PNG", "png"), ("BMP", "bmp"), ("TIFF", "tiff"), ("WEBP", "webp")]
 
 
+ID_CARD_MM = (85.6, 54.0)   # Scheckkartenformat (ID-1): Personalausweis, Fuehrerschein, Bankkarte
+
+
 def compose_id_card(front, back, dpi, out):
     """Vorder- und Rueckseite einer Karte nebeneinander oben auf eine A4-Seite, in echter Groesse."""
     px = lambda mm: round(mm / 25.4 * dpi)
     page = Image.new("RGB", (px(210), px(297)), "white")
-    x, top, gap = px(15), px(15), px(10)
+    x, top, gap = px(10), px(15), px(6)
     for f in (front, back):
         im = Image.open(f).convert("RGB")
-        # Hat die Kanten-Erkennung nichts gefunden, waere es der ganze Ausschnitt: dann auf Kartenbreite begrenzen
-        if im.width > px(90) or im.height > px(62):
-            im.thumbnail((px(90), px(62)))
+        # Nie verkleinern (sonst stimmt die Groesse nicht mehr) – hoechstens auf Karte + Luft zuschneiden
+        im = im.crop((0, 0, min(im.width, px(ID_CARD_MM[0] + 4)), min(im.height, px(ID_CARD_MM[1] + 4))))
         page.paste(im, (x, top))
         x += im.width + gap
     page.save(out, dpi=(dpi, dpi))
@@ -4288,6 +4295,21 @@ class MainWindow(QtWidgets.QMainWindow):
         id_hint.setObjectName("dim")
         id_hint.setWordWrap(True)
         al.addWidget(id_hint)
+        off_lab = QtWidgets.QLabel(tr("Abstand der Karte zur Ecke, z. B. durch eine Anlegehilfe:"))
+        off_lab.setWordWrap(True)
+        al.addWidget(off_lab)
+        off_row = QtWidgets.QHBoxLayout()
+        for key, sign in (("id_offset_x", "↔"), ("id_offset_y", "↕")):
+            sb = QtWidgets.QDoubleSpinBox()
+            sb.setRange(0, 60)
+            sb.setSingleStep(0.5)
+            sb.setDecimals(1)
+            sb.setSuffix(" mm")
+            sb.setValue(float(self.settings.value(key, 0) or 0))
+            sb.valueChanged.connect(lambda v, k=key: self.settings.setValue(k, v))
+            off_row.addWidget(QtWidgets.QLabel(sign))
+            off_row.addWidget(sb, 1)
+        al.addLayout(off_row)
         self.adv_box.hide()
         rl.addWidget(self.adv_box)
         self.adv_toggle.toggled.connect(lambda on: (self.adv_box.setVisible(on), self.adv_toggle.setArrowType(
@@ -4618,7 +4640,12 @@ class MainWindow(QtWidgets.QMainWindow):
                     self.status.showMessage(tr("Scan fehlgeschlagen: {0}", files))
                     return
                 then(files[0])
-            bg(lambda: scan(dev, mode, res, flat, (105, 75), True), done)   # nur die Ecke, Rand weg
+            # Genau die Karte (85,6 × 54 mm) mit 2 mm Luft, ab dem eingestellten Abstand zur Ecke. Keine
+            # Kanten-Erkennung: Ausweise sind am Rand oft so hell, dass sie mit abgeschnitten wuerden.
+            ox = float(self.settings.value("id_offset_x", 0) or 0)
+            oy = float(self.settings.value("id_offset_y", 0) or 0)
+            region = (max(0.0, ox - 2), max(0.0, oy - 2), ID_CARD_MM[0] + 4, ID_CARD_MM[1] + 4)
+            bg(lambda: scan(dev, mode, res, flat, region, False), done)
 
         if not ask(tr("Lege die Karte mit der Vorderseite nach unten in die Ecke mit der Markierung am "
                       "Scannerglas und schließe den Deckel."), tr("Vorderseite scannen")):

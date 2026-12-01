@@ -499,5 +499,6 @@
  "Vorderseite scannen": "表面をスキャン",
  "Jetzt die Karte umdrehen und wieder in dieselbe Ecke legen.": "カードを裏返して、同じ角に置き直してください。",
  "Rückseite scannen": "裏面をスキャン",
- "Ausweis gescannt – beide Seiten auf einer Seite.": "身分証をスキャンしました – 両面が 1 ページにあります。"
+ "Ausweis gescannt – beide Seiten auf einer Seite.": "身分証をスキャンしました – 両面が 1 ページにあります。",
+ "Abstand der Karte zur Ecke, z. B. durch eine Anlegehilfe:": "カードと角の距離（位置合わせガイドを使う場合など）："
 }
