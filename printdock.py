@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.61"
+APP_VERSION = "1.0.62"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -1998,12 +1998,17 @@ def crop_card(path, dpi, out):
 
 
 def compose_id_card(pairs, dpi, out):
-    """Je Karte Vorder- und Rueckseite nebeneinander, mehrere Karten untereinander – nur so gross wie noetig.
-    Die Aufloesung wird mitgespeichert: gedruckt oder als PDF hat jede Karte ihre echte Groesse."""
+    """Beide Seiten: je Karte eine Reihe (vorne | hinten). Nur Vorderseiten: zwei Karten je Reihe.
+    Nur so gross wie noetig; die Aufloesung wird mitgespeichert – gedruckt hat jede Karte ihre echte Groesse."""
     px = lambda mm: round(mm / 25.4 * dpi)
     margin, gap = px(3), px(4)
     cw, ch = px(ID_CARD_MM[0] + 3), px(ID_CARD_MM[1] + 3)   # Karte + 1,5 mm Luft je Seite
-    page = Image.new("RGB", (2 * cw + gap + 2 * margin, len(pairs) * ch + (len(pairs) - 1) * gap + 2 * margin), "white")
+    if all(len(p) == 1 for p in pairs):
+        fronts = [p[0] for p in pairs]
+        pairs = [tuple(fronts[i:i + 2]) for i in range(0, len(fronts), 2)]
+    cols = max(len(p) for p in pairs)
+    page = Image.new("RGB", (cols * cw + (cols - 1) * gap + 2 * margin,
+                             len(pairs) * ch + (len(pairs) - 1) * gap + 2 * margin), "white")
     for row, pair in enumerate(pairs):
         x, y = margin, margin + row * (ch + gap)
         for f in pair:
@@ -4467,13 +4472,16 @@ class MainWindow(QtWidgets.QMainWindow):
         id_hint.setObjectName("dim")
         id_hint.setWordWrap(True)
         al.addWidget(id_hint)
+        self.id_both = QtWidgets.QCheckBox(tr("Beide Seiten (vorne und hinten)"))
+        self.id_both.setChecked(self.settings.value("id_both", True, type=bool))
+        self.id_both.toggled.connect(lambda on: self.settings.setValue("id_both", on))
+        al.addWidget(self.id_both)
         cnt_row = QtWidgets.QHBoxLayout()
         cnt_row.addWidget(QtWidgets.QLabel(tr("Karten")))
-        self.id_count = QtWidgets.QComboBox()
-        for n in (1, 2):
-            self.id_count.addItem(str(n), n)
-        self.id_count.setCurrentIndex(max(0, self.id_count.findData(int(self.settings.value("id_count", 1) or 1))))
-        self.id_count.currentIndexChanged.connect(lambda _i: self.settings.setValue("id_count", self.id_count.currentData()))
+        self.id_count = QtWidgets.QSpinBox()
+        self.id_count.setRange(1, 10)
+        self.id_count.setValue(int(self.settings.value("id_count", 1) or 1))
+        self.id_count.valueChanged.connect(lambda v: self.settings.setValue("id_count", v))
         cnt_row.addWidget(self.id_count, 1)
         al.addLayout(cnt_row)
         dpi_row = QtWidgets.QHBoxLayout()
@@ -4867,31 +4875,33 @@ class MainWindow(QtWidgets.QMainWindow):
                 return [crop_card(f, int(res), os.path.splitext(f)[0] + "-karte.png")]
             bg(work, done)
 
-        count = max(1, min(2, int(self.settings.value("id_count", 1) or 1)))
+        count = max(1, min(10, int(self.settings.value("id_count", 1) or 1)))
+        both = self.settings.value("id_both", True, type=bool)
         pairs = []
 
+        def finish():
+            out = os.path.join(tempfile.mkdtemp(prefix="dz-scan-"), "ausweis.png")
+            compose_id_card(pairs, int(res), out)
+            self.scan_dpi = res
+            self.add_page_files([out])
+            self.status.showMessage(tr("Ausweis gescannt – beide Seiten auf einer Seite."))
+
         def card(n):
-            # eine Karte nach der anderen: vorne, umdrehen, hinten
+            # eine Karte nach der anderen: vorne, (umdrehen, hinten)
             prefix = tr("Karte {0} von {1}:", n + 1, count) + " " if count > 1 else ""
             if not ask(prefix + tr("Lege die Karte mit der Vorderseite nach unten auf das Scannerglas – nicht ganz "
                                    "an den Rand – und schließe den Deckel."), tr("Vorderseite scannen")):
                 return
 
-            def got_front(front):
-                if not ask(prefix + tr("Jetzt die Karte umdrehen und wieder auflegen."), tr("Rückseite scannen")):
-                    return
+            def store(sides):
+                pairs.append(sides)
+                card(len(pairs)) if len(pairs) < count else finish()
 
-                def got_back(back):
-                    pairs.append((front, back))
-                    if len(pairs) < count:
-                        card(len(pairs))
-                        return
-                    out = os.path.join(tempfile.mkdtemp(prefix="dz-scan-"), "ausweis.png")
-                    compose_id_card(pairs, int(res), out)
-                    self.scan_dpi = res
-                    self.add_page_files([out])
-                    self.status.showMessage(tr("Ausweis gescannt – beide Seiten auf einer Seite."))
-                one_side(got_back)
+            def got_front(front):
+                if not both:
+                    store((front,))
+                elif ask(prefix + tr("Jetzt die Karte umdrehen und wieder auflegen."), tr("Rückseite scannen")):
+                    one_side(lambda back: store((front, back)))
             one_side(got_front)
         card(0)
 
