@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.56"
+APP_VERSION = "1.0.57"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -4217,9 +4217,22 @@ class MainWindow(QtWidgets.QMainWindow):
         panel = QtWidgets.QFrame()
         panel.setObjectName("group")
         panel.setFixedWidth(280)
-        rl = QtWidgets.QVBoxLayout(panel)
-        rl.setContentsMargins(18, 20, 18, 18)
+        panel_lay = QtWidgets.QVBoxLayout(panel)
+        panel_lay.setContentsMargins(0, 8, 0, 18)
+        panel_lay.setSpacing(12)
+        # Einstellungen scrollen, wenn der Platz nicht reicht (z. B. mit aufgeklapptem „Erweitert“);
+        # Vorschau und Scannen bleiben fest unten
+        scroll = QtWidgets.QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QtWidgets.QFrame.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+        scroll.setStyleSheet("QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; }")
+        inner = QtWidgets.QWidget()
+        rl = QtWidgets.QVBoxLayout(inner)
+        rl.setContentsMargins(18, 12, 14, 4)
         rl.setSpacing(12)
+        scroll.setWidget(inner)
+        panel_lay.addWidget(scroll, 1)
         self.scanner_combo = QtWidgets.QComboBox()
         self.scanner_combo.currentIndexChanged.connect(self.load_scanner_options)
         self.scanner_field = self.field(tr("Scanner"), self.scanner_combo)
@@ -4279,15 +4292,19 @@ class MainWindow(QtWidgets.QMainWindow):
         rl.addWidget(self.adv_box)
         self.adv_toggle.toggled.connect(lambda on: (self.adv_box.setVisible(on), self.adv_toggle.setArrowType(
             QtCore.Qt.DownArrow if on else QtCore.Qt.RightArrow)))
+        btns = QtWidgets.QVBoxLayout()
+        btns.setContentsMargins(18, 0, 18, 0)
+        btns.setSpacing(12)
         self.preview_btn = QtWidgets.QPushButton(tr("Vorschau"))
         self.preview_btn.setMinimumHeight(34)
         self.preview_btn.clicked.connect(self.do_preview)
-        rl.addWidget(self.preview_btn)
+        btns.addWidget(self.preview_btn)
         self.scan_btn = QtWidgets.QPushButton(tr("Scannen"))
         self.scan_btn.setObjectName("primary")
         self.scan_btn.setMinimumHeight(34)
         self.scan_btn.clicked.connect(self.do_scan)
-        rl.addWidget(self.scan_btn)
+        btns.addWidget(self.scan_btn)
+        panel_lay.addLayout(btns)
         outer.insertWidget(0, panel)   # Einstellungen links, Vorschau rechts
         return page
 
