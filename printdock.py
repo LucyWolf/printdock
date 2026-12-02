@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.75"
+APP_VERSION = "1.0.76"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -2821,9 +2821,12 @@ class MainWindow(QtWidgets.QMainWindow):
         lay.addWidget(h)
         self.printer_list = QtWidgets.QListWidget()
         self.printer_list.setObjectName("printers")
-        self.printer_list.setMaximumHeight(170)
+        # Die Liste nimmt den freien Platz der Leiste; lange Namen werden umgebrochen statt abgeschnitten
+        self.printer_list.setWordWrap(True)
+        self.printer_list.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+        self.printer_list.setTextElideMode(QtCore.Qt.ElideNone)
         self.printer_list.currentRowChanged.connect(self.select)
-        lay.addWidget(self.printer_list)
+        lay.addWidget(self.printer_list, 1)
         row = QtWidgets.QHBoxLayout()
         b1 = QtWidgets.QPushButton(QtGui.QIcon.fromTheme("view-refresh"), tr("Suchen"))
         b1.clicked.connect(self.search)
@@ -2839,7 +2842,6 @@ class MainWindow(QtWidgets.QMainWindow):
             self.nav.addItem(QtWidgets.QListWidgetItem(QtGui.QIcon.fromTheme(icon_name), label))
         self.nav.currentRowChanged.connect(lambda r: r >= 0 and self.stack.setCurrentIndex(r))
         self.nav.hide()   # Bereiche erreicht man ueber die Kacheln der Uebersicht
-        lay.addStretch(1)
         self.update_btn = QtWidgets.QPushButton()
         self.update_btn.setObjectName("primary")
         self.update_btn.clicked.connect(self.update_clicked)
@@ -3711,7 +3713,8 @@ class MainWindow(QtWidgets.QMainWindow):
                 color = STATE_COLORS["warn"]
             else:
                 color = STATE_COLORS["ok"]
-            sub = tr("nicht eingerichtet") if not p.queue else (p.location or p.connection.split(" ")[0])
+            sub = tr("Vorschau") if p.preview_slug else tr("nicht eingerichtet") if not p.queue \
+                else (p.location or p.connection.split(" ")[0])
             self.printer_list.addItem(QtWidgets.QListWidgetItem(dot_icon(color), f"{self.nickname(p)}\n{sub}"))
         if self.current in self.printers:
             self.printer_list.setCurrentRow(self.printers.index(self.current))
