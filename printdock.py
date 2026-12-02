@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.62"
+APP_VERSION = "1.0.63"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -1024,6 +1024,7 @@ STANDARD_TEMPLATE = {
     "farbe": None,           # False = druckt nur schwarzweiss, None = beim Drucker nachsehen
     "scanner": None,         # "keiner", "glas", "einzug", "einzug-beidseitig"; None = beim Scanner nachsehen
     "treiber_windows": None, # Windows-Treiber fuer Drucker ohne IPP, z. B. "Microsoft PS Class Driver"
+    "scan_max_dpi": None,    # hoechste echte (optische) Scan-Aufloesung; darueber rechnet das Geraet nur hoch
 }
 
 
@@ -4533,6 +4534,10 @@ class MainWindow(QtWidgets.QMainWindow):
         c = caps.get(key) or caps.get("adf" if feeder else "platen")
         allres = getattr(self, "scan_res_all", None) or [self.scan_res.itemData(i) for i in range(self.scan_res.count())]
         res = [r for r in allres if not c or not c["res"] or int(r) in c["res"]] or allres
+        # Mehr als die echte (optische) Aufloesung laut Vorlage gibt es nicht – hoeher waere nur hochgerechnet
+        top = (getattr(self.current, "template", None) or {}).get("scan_max_dpi")
+        if top:
+            res = [r for r in res if int(r) <= int(top)] or res
         cur = self.scan_res.currentData()
         self.scan_res.blockSignals(True)
         self.scan_res.clear()
