@@ -30,7 +30,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.91"
+APP_VERSION = "1.0.92"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -2776,7 +2776,7 @@ class HeroArt(QtCore.QObject):
             name = current_design()
             if DESIGNS[name].get("art"):
                 p = QtGui.QPainter(obj)
-                dark = QtWidgets.QApplication.palette().color(QtGui.QPalette.Window).lightness() < 128
+                dark = is_dark()
                 paint_hero_art(p, obj.rect(), name, dark, ACCENT)
                 p.end()
         return False
@@ -2788,7 +2788,9 @@ HERO_ART = None
 def design_icon(icon_name, size=32):
     """Kachel-Symbol: in den Bild-Designs in der Akzentfarbe; ohne Symbolthema (Windows) selbst gezeichnet."""
     art = DESIGNS[current_design()].get("art")
-    icon = QtGui.QIcon.fromTheme(icon_name)
+    # in den Bild-Designs immer selbst gezeichnet: Themen-Symbole sind teils volle Bilder (Scanner bei Breeze),
+    # eingefaerbt wird daraus ein Quadrat
+    icon = QtGui.QIcon() if art else QtGui.QIcon.fromTheme(icon_name)
     pix = QtGui.QPixmap(size * 2, size * 2)
     pix.fill(QtCore.Qt.transparent)
     p = QtGui.QPainter(pix)
@@ -2821,19 +2823,30 @@ def design_icon(icon_name, size=32):
     else:
         p.end()
         return None
-    if art and not icon.isNull():   # Themen-Symbol in Akzentfarbe einfaerben
-        p.setCompositionMode(QtGui.QPainter.CompositionMode_SourceIn)
-        p.fillRect(pix.rect(), QtGui.QColor(ACCENT))
     p.end()
     pix.setDevicePixelRatio(2)
     return pix
 
 
+def is_dark():
+    """Hell oder dunkel: fest eingestellt oder wie das System."""
+    mode = QtCore.QSettings("printdock", "printdock").value("helligkeit", "auto") or "auto"
+    hints = QtGui.QGuiApplication.styleHints()
+    if hasattr(hints, "setColorScheme"):   # Qt 6.8+: auch Qts eigene Teile (Menues, Rollbalken) mitziehen
+        want = {"hell": QtCore.Qt.ColorScheme.Light, "dunkel": QtCore.Qt.ColorScheme.Dark}.get(
+            mode, QtCore.Qt.ColorScheme.Unknown)
+        if getattr(is_dark, "_set", None) != want:
+            is_dark._set = want
+            hints.setColorScheme(want)
+    if mode in ("hell", "dunkel"):
+        return mode == "dunkel"
+    return QtWidgets.QApplication.palette().color(QtGui.QPalette.Window).lightness() < 128
+
+
 def make_qss():
-    """Karten ohne Rahmen, Ecken, Schrift und Akzentfarbe je Design; hell oder dunkel wie das System."""
+    """Karten ohne Rahmen, Ecken, Schrift und Akzentfarbe je Design; hell oder dunkel wie eingestellt."""
     global ACCENT, ACCENT_H
-    win = QtWidgets.QApplication.palette().color(QtGui.QPalette.Window)
-    dark = win.lightness() < 128
+    dark = is_dark()
     name = current_design()
     ds = DESIGNS[name]
     THEME.clear()
@@ -3309,6 +3322,13 @@ class MainWindow(QtWidgets.QMainWindow):
             self.build_overview()
         des.currentIndexChanged.connect(set_design)
         des_row.addWidget(des)
+        hell = QtWidgets.QComboBox()
+        for code, label in (("auto", tr("Wie das System")), ("hell", tr("Hell")), ("dunkel", tr("Dunkel"))):
+            hell.addItem(label, code)
+        hell.setCurrentIndex(max(0, hell.findData(self.settings.value("helligkeit", "auto") or "auto")))
+        hell.currentIndexChanged.connect(lambda _i: (self.settings.setValue("helligkeit", hell.currentData()),
+                                                     set_design(0)))
+        des_row.addWidget(hell)
         des_row.addStretch(1)
         lay.addLayout(des_row)
         sg, sl = group(tr("PrintDock-Server"))

@@ -537,5 +537,8 @@
  "Vorlage ist aktuell (v{0}).": "La plantilla está actualizada (v{0}).",
  "Vorlage ist aktuell.": "La plantilla está actualizada.",
  "Design": "Tema",
- "Automatisch ({0})": "Automático ({0})"
+ "Automatisch ({0})": "Automático ({0})",
+ "Wie das System": "Como el sistema",
+ "Hell": "Claro",
+ "Dunkel": "Oscuro"
 }

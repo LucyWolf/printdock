@@ -537,5 +537,8 @@
  "Vorlage ist aktuell (v{0}).": "Le modèle est à jour (v{0}).",
  "Vorlage ist aktuell.": "Le modèle est à jour.",
  "Design": "Thème",
- "Automatisch ({0})": "Automatique ({0})"
+ "Automatisch ({0})": "Automatique ({0})",
+ "Wie das System": "Comme le système",
+ "Hell": "Clair",
+ "Dunkel": "Sombre"
 }

@@ -537,5 +537,8 @@
  "Vorlage ist aktuell (v{0}).": "模板已是最新（v{0}）。",
  "Vorlage ist aktuell.": "模板已是最新。",
  "Design": "主题",
- "Automatisch ({0})": "自动 ({0})"
+ "Automatisch ({0})": "自动 ({0})",
+ "Wie das System": "跟随系统",
+ "Hell": "浅色",
+ "Dunkel": "深色"
 }

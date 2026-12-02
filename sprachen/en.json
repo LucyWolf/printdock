@@ -537,5 +537,8 @@
  "Vorlage ist aktuell (v{0}).": "Template is up to date (v{0}).",
  "Vorlage ist aktuell.": "Template is up to date.",
  "Design": "Theme",
- "Automatisch ({0})": "Automatic ({0})"
+ "Automatisch ({0})": "Automatic ({0})",
+ "Wie das System": "Like the system",
+ "Hell": "Light",
+ "Dunkel": "Dark"
 }

@@ -537,5 +537,8 @@
  "Vorlage ist aktuell (v{0}).": "テンプレートは最新です（v{0}）。",
  "Vorlage ist aktuell.": "テンプレートは最新です。",
  "Design": "デザイン",
- "Automatisch ({0})": "自動 ({0})"
+ "Automatisch ({0})": "自動 ({0})",
+ "Wie das System": "システムに合わせる",
+ "Hell": "ライト",
+ "Dunkel": "ダーク"
 }

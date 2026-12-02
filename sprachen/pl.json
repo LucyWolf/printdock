@@ -537,5 +537,8 @@
  "Vorlage ist aktuell (v{0}).": "Szablon jest aktualny (v{0}).",
  "Vorlage ist aktuell.": "Szablon jest aktualny.",
  "Design": "Motyw",
- "Automatisch ({0})": "Automatycznie ({0})"
+ "Automatisch ({0})": "Automatycznie ({0})",
+ "Wie das System": "Jak system",
+ "Hell": "Jasny",
+ "Dunkel": "Ciemny"
 }

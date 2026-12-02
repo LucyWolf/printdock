@@ -537,5 +537,8 @@
  "Vorlage ist aktuell (v{0}).": "Шаблон актуальний (v{0}).",
  "Vorlage ist aktuell.": "Шаблон актуальний.",
  "Design": "Оформлення",
- "Automatisch ({0})": "Автоматично ({0})"
+ "Automatisch ({0})": "Автоматично ({0})",
+ "Wie das System": "Як у системі",
+ "Hell": "Світле",
+ "Dunkel": "Темне"
 }

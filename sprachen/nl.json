@@ -537,5 +537,8 @@
  "Vorlage ist aktuell (v{0}).": "Sjabloon is actueel (v{0}).",
  "Vorlage ist aktuell.": "Sjabloon is actueel.",
  "Design": "Thema",
- "Automatisch ({0})": "Automatisch ({0})"
+ "Automatisch ({0})": "Automatisch ({0})",
+ "Wie das System": "Zoals het systeem",
+ "Hell": "Licht",
+ "Dunkel": "Donker"
 }
