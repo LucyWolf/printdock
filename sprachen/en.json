@@ -530,5 +530,10 @@
  "Paperless: {0}": "Paperless: {0}",
  "Vorschau – nur zum Ansehen, kein echtes Gerät.": "Preview – just for looking, not a real device.",
  "Alle Druckervorlagen als Vorschau zeigen": "Show all printer templates as a preview",
- "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "Shows every printer that has a template in the list on the left – with picture and notes, even without the device. Setting up, printing and scanning are not possible there."
+ "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "Shows every printer that has a template in the list on the left – with picture and notes, even without the device. Setting up, printing and scanning are not possible there.",
+ "Nach Vorlagen-Update suchen": "Check for template update",
+ "Suche nach Vorlagen-Update …": "Checking for template update …",
+ "Neue Vorlage verfügbar: v{0}": "New template available: v{0}",
+ "Vorlage ist aktuell (v{0}).": "Template is up to date (v{0}).",
+ "Vorlage ist aktuell.": "Template is up to date."
 }

@@ -530,5 +530,10 @@
  "Paperless: {0}": "Paperless: {0}",
  "Vorschau – nur zum Ansehen, kein echtes Gerät.": "Podgląd – tylko do oglądania, to nie prawdziwe urządzenie.",
  "Alle Druckervorlagen als Vorschau zeigen": "Pokaż wszystkie szablony drukarek jako podgląd",
- "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "Pokazuje po lewej każdą drukarkę, dla której jest szablon – z obrazem i uwagami, nawet bez urządzenia. Konfiguracja, drukowanie i skanowanie nie są tam możliwe."
+ "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "Pokazuje po lewej każdą drukarkę, dla której jest szablon – z obrazem i uwagami, nawet bez urządzenia. Konfiguracja, drukowanie i skanowanie nie są tam możliwe.",
+ "Nach Vorlagen-Update suchen": "Sprawdź aktualizację szablonu",
+ "Suche nach Vorlagen-Update …": "Sprawdzanie aktualizacji szablonu …",
+ "Neue Vorlage verfügbar: v{0}": "Dostępny nowy szablon: v{0}",
+ "Vorlage ist aktuell (v{0}).": "Szablon jest aktualny (v{0}).",
+ "Vorlage ist aktuell.": "Szablon jest aktualny."
 }

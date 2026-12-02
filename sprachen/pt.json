@@ -530,5 +530,10 @@
  "Paperless: {0}": "Paperless: {0}",
  "Vorschau – nur zum Ansehen, kein echtes Gerät.": "Pré-visualização – só para ver, não é um aparelho real.",
  "Alle Druckervorlagen als Vorschau zeigen": "Mostrar todos os modelos de impressoras em pré-visualização",
- "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "Mostra à esquerda cada impressora que tem modelo – com imagem e notas, mesmo sem o aparelho. Configurar, imprimir e digitalizar não é possível aí."
+ "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "Mostra à esquerda cada impressora que tem modelo – com imagem e notas, mesmo sem o aparelho. Configurar, imprimir e digitalizar não é possível aí.",
+ "Nach Vorlagen-Update suchen": "Procurar atualização do modelo",
+ "Suche nach Vorlagen-Update …": "A procurar atualização do modelo …",
+ "Neue Vorlage verfügbar: v{0}": "Novo modelo disponível: v{0}",
+ "Vorlage ist aktuell (v{0}).": "O modelo está atualizado (v{0}).",
+ "Vorlage ist aktuell.": "O modelo está atualizado."
 }

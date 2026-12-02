@@ -530,5 +530,10 @@
  "Paperless: {0}": "Paperless：{0}",
  "Vorschau – nur zum Ansehen, kein echtes Gerät.": "预览 – 仅供查看，不是真实设备。",
  "Alle Druckervorlagen als Vorschau zeigen": "以预览方式显示所有打印机模板",
- "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "在左侧列表中显示每台有模板的打印机 – 含图片和提示，即使没有该设备。此处无法设置、打印或扫描。"
+ "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "在左侧列表中显示每台有模板的打印机 – 含图片和提示，即使没有该设备。此处无法设置、打印或扫描。",
+ "Nach Vorlagen-Update suchen": "检查模板更新",
+ "Suche nach Vorlagen-Update …": "正在检查模板更新 …",
+ "Neue Vorlage verfügbar: v{0}": "有新模板可用：v{0}",
+ "Vorlage ist aktuell (v{0}).": "模板已是最新（v{0}）。",
+ "Vorlage ist aktuell.": "模板已是最新。"
 }

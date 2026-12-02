@@ -530,5 +530,10 @@
  "Paperless: {0}": "Paperless: {0}",
  "Vorschau – nur zum Ansehen, kein echtes Gerät.": "Vista previa: solo para ver, no es un equipo real.",
  "Alle Druckervorlagen als Vorschau zeigen": "Mostrar todas las plantillas de impresoras como vista previa",
- "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "Muestra a la izquierda cada impresora que tiene plantilla, con imagen y notas, aunque no tengas el equipo. Configurar, imprimir y escanear no son posibles ahí."
+ "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "Muestra a la izquierda cada impresora que tiene plantilla, con imagen y notas, aunque no tengas el equipo. Configurar, imprimir y escanear no son posibles ahí.",
+ "Nach Vorlagen-Update suchen": "Buscar actualización de plantilla",
+ "Suche nach Vorlagen-Update …": "Buscando actualización de plantilla …",
+ "Neue Vorlage verfügbar: v{0}": "Nueva plantilla disponible: v{0}",
+ "Vorlage ist aktuell (v{0}).": "La plantilla está actualizada (v{0}).",
+ "Vorlage ist aktuell.": "La plantilla está actualizada."
 }

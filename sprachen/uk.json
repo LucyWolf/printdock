@@ -530,5 +530,10 @@
  "Paperless: {0}": "Paperless: {0}",
  "Vorschau – nur zum Ansehen, kein echtes Gerät.": "Попередній перегляд – лише для перегляду, не справжній пристрій.",
  "Alle Druckervorlagen als Vorschau zeigen": "Показувати всі шаблони принтерів як попередній перегляд",
- "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "Показує ліворуч кожен принтер, для якого є шаблон, – із зображенням і примітками, навіть без пристрою. Налаштування, друк і сканування там неможливі."
+ "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "Показує ліворуч кожен принтер, для якого є шаблон, – із зображенням і примітками, навіть без пристрою. Налаштування, друк і сканування там неможливі.",
+ "Nach Vorlagen-Update suchen": "Перевірити оновлення шаблону",
+ "Suche nach Vorlagen-Update …": "Пошук оновлення шаблону …",
+ "Neue Vorlage verfügbar: v{0}": "Доступний новий шаблон: v{0}",
+ "Vorlage ist aktuell (v{0}).": "Шаблон актуальний (v{0}).",
+ "Vorlage ist aktuell.": "Шаблон актуальний."
 }

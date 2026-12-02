@@ -530,5 +530,10 @@
  "Paperless: {0}": "Paperless: {0}",
  "Vorschau – nur zum Ansehen, kein echtes Gerät.": "Anteprima – solo da vedere, non è un dispositivo reale.",
  "Alle Druckervorlagen als Vorschau zeigen": "Mostra tutti i modelli di stampante come anteprima",
- "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "Mostra a sinistra ogni stampante che ha un modello – con immagine e note, anche senza il dispositivo. Configurare, stampare e scansionare lì non è possibile."
+ "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "Mostra a sinistra ogni stampante che ha un modello – con immagine e note, anche senza il dispositivo. Configurare, stampare e scansionare lì non è possibile.",
+ "Nach Vorlagen-Update suchen": "Cerca aggiornamento modello",
+ "Suche nach Vorlagen-Update …": "Ricerca aggiornamento modello …",
+ "Neue Vorlage verfügbar: v{0}": "Nuovo modello disponibile: v{0}",
+ "Vorlage ist aktuell (v{0}).": "Il modello è aggiornato (v{0}).",
+ "Vorlage ist aktuell.": "Il modello è aggiornato."
 }

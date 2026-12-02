@@ -530,5 +530,10 @@
  "Paperless: {0}": "Paperless: {0}",
  "Vorschau – nur zum Ansehen, kein echtes Gerät.": "Önizleme – yalnızca bakmak için, gerçek cihaz değil.",
  "Alle Druckervorlagen als Vorschau zeigen": "Tüm yazıcı şablonlarını önizleme olarak göster",
- "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "Şablonu olan her yazıcıyı soldaki listede gösterir – resim ve notlarla, cihaz olmasa da. Orada kurulum, yazdırma ve tarama yapılamaz."
+ "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "Şablonu olan her yazıcıyı soldaki listede gösterir – resim ve notlarla, cihaz olmasa da. Orada kurulum, yazdırma ve tarama yapılamaz.",
+ "Nach Vorlagen-Update suchen": "Şablon güncellemesi ara",
+ "Suche nach Vorlagen-Update …": "Şablon güncellemesi aranıyor …",
+ "Neue Vorlage verfügbar: v{0}": "Yeni şablon var: v{0}",
+ "Vorlage ist aktuell (v{0}).": "Şablon güncel (v{0}).",
+ "Vorlage ist aktuell.": "Şablon güncel."
 }

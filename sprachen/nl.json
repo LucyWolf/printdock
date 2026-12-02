@@ -530,5 +530,10 @@
  "Paperless: {0}": "Paperless: {0}",
  "Vorschau – nur zum Ansehen, kein echtes Gerät.": "Voorbeeld – alleen om te bekijken, geen echt apparaat.",
  "Alle Druckervorlagen als Vorschau zeigen": "Alle printersjablonen als voorbeeld tonen",
- "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "Toont links elke printer waarvoor een sjabloon bestaat – met afbeelding en opmerkingen, ook zonder het apparaat. Instellen, afdrukken en scannen kan daar niet."
+ "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "Toont links elke printer waarvoor een sjabloon bestaat – met afbeelding en opmerkingen, ook zonder het apparaat. Instellen, afdrukken en scannen kan daar niet.",
+ "Nach Vorlagen-Update suchen": "Naar sjabloon-update zoeken",
+ "Suche nach Vorlagen-Update …": "Zoeken naar sjabloon-update …",
+ "Neue Vorlage verfügbar: v{0}": "Nieuw sjabloon beschikbaar: v{0}",
+ "Vorlage ist aktuell (v{0}).": "Sjabloon is actueel (v{0}).",
+ "Vorlage ist aktuell.": "Sjabloon is actueel."
 }

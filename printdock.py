@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.76"
+APP_VERSION = "1.0.77"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -1071,6 +1071,22 @@ def template_hints(tmpl):
             if tmpl.get(key):
                 return tmpl[key]
     return tmpl.get("hinweise") or []
+
+
+def check_template_update(p):
+    """Nur nachsehen, nichts aendern: gibt die neuere Vorlage auf GitHub zurueck oder None."""
+    url = TEMPLATE_URL.format(repo=UPDATE_REPO, slug=template_slug(p))
+    try:
+        with urllib.request.urlopen(url, timeout=10) as r:
+            remote = json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise RuntimeError(tr("Server meldet einen Fehler (HTTP {0}).", e.code))
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        raise RuntimeError(tr("Server nicht erreichbar: {0}", getattr(e, "reason", e)))
+    cached = read_json(os.path.join(TEMPLATE_DIR, template_slug(p) + ".json"))
+    return remote if remote and (not cached or template_newer(remote, cached)) else None
 
 
 def template_newer(remote, cached):
@@ -3127,9 +3143,16 @@ class MainWindow(QtWidgets.QMainWindow):
             own_btn = QtWidgets.QPushButton(tr("Eigenschaften festlegen…"))
             own_btn.clicked.connect(lambda: self.edit_properties(p))
             rep_row.addWidget(own_btn)
-        upd_btn = QtWidgets.QPushButton(tr("Vorlage aktualisieren"))
-        upd_btn.setToolTip(tr("Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten."))
-        upd_btn.clicked.connect(lambda: self.refresh_template(p))
+        # Wie bei App-Updates: erst nachsehen, dann (nur wenn es eine neuere gibt) aktualisieren
+        pending = getattr(p, "template_pending", None)
+        if pending:
+            upd_btn = QtWidgets.QPushButton(tr("⬆ Vorlage aktualisieren") +
+                                            (f" (v{pending['version']})" if pending.get("version") else ""))
+            upd_btn.setObjectName("primary")
+            upd_btn.clicked.connect(lambda: self.refresh_template(p))
+        else:
+            upd_btn = QtWidgets.QPushButton(tr("Nach Vorlagen-Update suchen"))
+            upd_btn.clicked.connect(lambda: self.check_template(p, upd_btn))
         rep_row.addWidget(upd_btn)
         rep_btn = QtWidgets.QPushButton(tr("Drucker melden…"))
         rep_btn.clicked.connect(lambda: self.report_printer(p))
@@ -3990,6 +4013,27 @@ class MainWindow(QtWidgets.QMainWindow):
         # (z. B. hoechste Aufloesung), sonst blieben Werte stehen, die die Vorlage ausschliesst
         if p is self.current and getattr(self, "scan_res_all", None):
             self.source_changed()
+
+    def check_template(self, p, btn):
+        btn.setEnabled(False)
+        self.status.showMessage(tr("Suche nach Vorlagen-Update …"))
+
+        def done(ok, res):
+            try:
+                btn.setEnabled(True)
+            except RuntimeError:
+                pass
+            if not ok:
+                self.status.showMessage(tr("Fehlgeschlagen: {0}", res))
+            elif res:
+                p.template_pending = res
+                self.status.showMessage(tr("Neue Vorlage verfügbar: v{0}", res.get("version") or "?"))
+                if p is self.current:
+                    self.build_overview()   # Knoepfe werden zu „⬆ Vorlage aktualisieren“
+            else:
+                v = get_template(p).get("version")
+                self.status.showMessage(tr("Vorlage ist aktuell (v{0}).", v) if v else tr("Vorlage ist aktuell."))
+        bg(lambda: check_template_update(p), done)
 
     def refresh_template(self, p):
         self.status.showMessage(tr("Hole die Vorlage neu …"))
