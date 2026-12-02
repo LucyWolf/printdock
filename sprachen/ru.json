@@ -518,5 +518,14 @@
  "⬆ Vorlage aktualisieren": "⬆ Обновить шаблон",
  "Für diesen Drucker gibt es eine neuere Vorlage.": "Для этого принтера есть более новый шаблон.",
  "Scanner: bis {0} dpi": "Сканер: до {0} dpi",
- "Vorlage: bis {0} dpi": "Шаблон: до {0} dpi"
+ "Vorlage: bis {0} dpi": "Шаблон: до {0} dpi",
+ "Verbunden mit {0}": "Подключено к {0}",
+ "Trennen": "Отключить",
+ "Gescannte Dokumente direkt an Paperless schicken.": "Отправлять отсканированные документы прямо в Paperless.",
+ "An Paperless": "В Paperless",
+ "Mit Paperless verbinden": "Подключиться к Paperless",
+ "Titel des Dokuments:": "Название документа:",
+ "Sende an Paperless …": "Отправка в Paperless …",
+ "An Paperless gesendet: {0}": "Отправлено в Paperless: {0}",
+ "Paperless: {0}": "Paperless: {0}"
 }

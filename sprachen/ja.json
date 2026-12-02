@@ -518,5 +518,14 @@
  "⬆ Vorlage aktualisieren": "⬆ テンプレートを更新",
  "Für diesen Drucker gibt es eine neuere Vorlage.": "このプリンターには新しいテンプレートがあります。",
  "Scanner: bis {0} dpi": "スキャナー：最大 {0} dpi",
- "Vorlage: bis {0} dpi": "テンプレート：最大 {0} dpi"
+ "Vorlage: bis {0} dpi": "テンプレート：最大 {0} dpi",
+ "Verbunden mit {0}": "{0} に接続中",
+ "Trennen": "切断",
+ "Gescannte Dokumente direkt an Paperless schicken.": "スキャンした文書を Paperless に直接送ります。",
+ "An Paperless": "Paperless へ",
+ "Mit Paperless verbinden": "Paperless に接続",
+ "Titel des Dokuments:": "文書のタイトル：",
+ "Sende an Paperless …": "Paperless に送信中 …",
+ "An Paperless gesendet: {0}": "Paperless に送信しました：{0}",
+ "Paperless: {0}": "Paperless：{0}"
 }

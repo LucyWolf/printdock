@@ -518,5 +518,14 @@
  "⬆ Vorlage aktualisieren": "⬆ Aktualizuj szablon",
  "Für diesen Drucker gibt es eine neuere Vorlage.": "Dla tej drukarki jest nowszy szablon.",
  "Scanner: bis {0} dpi": "Skaner: do {0} dpi",
- "Vorlage: bis {0} dpi": "Szablon: do {0} dpi"
+ "Vorlage: bis {0} dpi": "Szablon: do {0} dpi",
+ "Verbunden mit {0}": "Połączono z {0}",
+ "Trennen": "Rozłącz",
+ "Gescannte Dokumente direkt an Paperless schicken.": "Wysyłaj zeskanowane dokumenty prosto do Paperless.",
+ "An Paperless": "Do Paperless",
+ "Mit Paperless verbinden": "Połącz z Paperless",
+ "Titel des Dokuments:": "Tytuł dokumentu:",
+ "Sende an Paperless …": "Wysyłanie do Paperless …",
+ "An Paperless gesendet: {0}": "Wysłano do Paperless: {0}",
+ "Paperless: {0}": "Paperless: {0}"
 }

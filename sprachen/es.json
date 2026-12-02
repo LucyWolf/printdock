@@ -518,5 +518,14 @@
  "⬆ Vorlage aktualisieren": "⬆ Actualizar plantilla",
  "Für diesen Drucker gibt es eine neuere Vorlage.": "Hay una plantilla más reciente para esta impresora.",
  "Scanner: bis {0} dpi": "Escáner: hasta {0} ppp",
- "Vorlage: bis {0} dpi": "Plantilla: hasta {0} ppp"
+ "Vorlage: bis {0} dpi": "Plantilla: hasta {0} ppp",
+ "Verbunden mit {0}": "Conectado a {0}",
+ "Trennen": "Desconectar",
+ "Gescannte Dokumente direkt an Paperless schicken.": "Enviar los documentos escaneados directamente a Paperless.",
+ "An Paperless": "A Paperless",
+ "Mit Paperless verbinden": "Conectar con Paperless",
+ "Titel des Dokuments:": "Título del documento:",
+ "Sende an Paperless …": "Enviando a Paperless …",
+ "An Paperless gesendet: {0}": "Enviado a Paperless: {0}",
+ "Paperless: {0}": "Paperless: {0}"
 }

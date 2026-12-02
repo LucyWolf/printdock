@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.72"
+APP_VERSION = "1.0.73"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -1359,6 +1359,53 @@ def report_url(title, body, comment=""):
         body += "\n\n### Anmerkung / note\n" + comment.strip()
     q = urllib.parse.urlencode({"title": title, "body": body, "labels": REPORT_LABEL})
     return f"https://github.com/{UPDATE_REPO}/issues/new?{q}"
+
+
+# ---------- Paperless-ngx ----------
+# Gescannte Seiten als PDF direkt in Paperless-ngx ablegen (eigener Dokumentenserver). Gemerkt werden Adresse und
+# API-Schluessel, nie das Passwort.
+def _paperless_url(url):
+    url = url.strip().rstrip("/")
+    return url if url.startswith(("http://", "https://")) else "https://" + url
+
+
+def paperless_token(url, user, password):
+    req = urllib.request.Request(_paperless_url(url) + "/api/token/", method="POST",
+                                 data=json.dumps({"username": user, "password": password}).encode("utf-8"),
+                                 headers={"Content-Type": "application/json", "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            token = json.loads(r.read().decode("utf-8")).get("token")
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(tr("Anmeldung abgelaufen oder falsch – bitte neu anmelden.") if e.code in (400, 401, 403)
+                           else tr("Server meldet einen Fehler (HTTP {0}).", e.code))
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        raise RuntimeError(tr("Server nicht erreichbar: {0}", getattr(e, "reason", e)))
+    if not token:
+        raise RuntimeError(tr("Unerwartete Antwort vom Server."))
+    return _paperless_url(url), token
+
+
+def paperless_upload(url, token, pdf, title):
+    """PDF hochladen (POST /api/documents/post_document/); Paperless verarbeitet es danach selbst."""
+    boundary = "printdock" + os.urandom(8).hex()
+    with open(pdf, "rb") as fh:
+        content = fh.read()
+    body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\n{title}\r\n"
+            f"--{boundary}\r\nContent-Disposition: form-data; name=\"document\"; filename=\"scan.pdf\"\r\n"
+            f"Content-Type: application/pdf\r\n\r\n").encode("utf-8") + content + f"\r\n--{boundary}--\r\n".encode()
+    req = urllib.request.Request(url.rstrip("/") + "/api/documents/post_document/", data=body, method="POST",
+                                 headers={"Content-Type": f"multipart/form-data; boundary={boundary}",
+                                          "Authorization": "Token " + token, "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            return r.read().decode("utf-8", "replace").strip().strip('"')   # Kennung der Verarbeitung
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403):
+            raise RuntimeError(tr("Anmeldung abgelaufen oder falsch – bitte neu anmelden."))
+        raise RuntimeError(tr("Server meldet einen Fehler (HTTP {0}).", e.code))
+    except (urllib.error.URLError, OSError) as e:
+        raise RuntimeError(tr("Server nicht erreichbar: {0}", getattr(e, "reason", e)))
 
 
 def setup_printer(p):
@@ -2823,6 +2870,22 @@ class MainWindow(QtWidgets.QMainWindow):
             srow.addWidget(con)
         sl.addLayout(srow)
         lay.addWidget(sg)
+        pg, pl_ = group("Paperless-ngx")
+        prow = QtWidgets.QHBoxLayout()
+        if self.settings.value("paperless/token", ""):
+            who = QtWidgets.QLabel(tr("Verbunden mit {0}", self.settings.value("paperless/url", "")))
+            who.setWordWrap(True)
+            prow.addWidget(who, 1)
+            off = QtWidgets.QPushButton(tr("Trennen"))
+            off.clicked.connect(lambda: (self.settings.remove("paperless/token"), self.sync_paperless(), d.accept()))
+            prow.addWidget(off)
+        else:
+            prow.addWidget(QtWidgets.QLabel(tr("Gescannte Dokumente direkt an Paperless schicken.")), 1)
+            con2 = QtWidgets.QPushButton(tr("Verbinden…"))
+            con2.clicked.connect(lambda: (d.accept(), self.paperless_dialog()))
+            prow.addWidget(con2)
+        pl_.addLayout(prow)
+        lay.addWidget(pg)
         g, gl = group(tr("Getestete Drucker"))
         for model in TESTED_PRINTERS:
             gl.addWidget(QtWidgets.QLabel(model))
@@ -4474,6 +4537,9 @@ class MainWindow(QtWidgets.QMainWindow):
         save = QtWidgets.QPushButton(tr("Speichern…"))
         save.setObjectName("primary")
         save.clicked.connect(self.save_scan)
+        self.paperless_btn = QtWidgets.QPushButton(tr("An Paperless"))
+        self.paperless_btn.clicked.connect(self.send_to_paperless)
+        self.paperless_btn.setVisible(bool(self.settings.value("paperless/token", "")))
         rot_l = QtWidgets.QPushButton("↺")
         rot_l.setToolTip(tr("Ausgewählte Seiten nach links drehen"))
         rot_l.clicked.connect(lambda: self.rotate_pages(90))
@@ -4492,6 +4558,7 @@ class MainWindow(QtWidgets.QMainWindow):
             row.addWidget(w)
         row.addStretch(1)
         row.addWidget(self.save_fmt)
+        row.addWidget(self.paperless_btn)
         row.addWidget(save)
         pl.addLayout(row)
         self.scan_area_stack.addWidget(pages_box)
@@ -5068,6 +5135,92 @@ class MainWindow(QtWidgets.QMainWindow):
         self.show_page(self.page_view.currentItem())
         if not self.page_view.count():
             self.scan_area_stack.setCurrentIndex(0)
+
+    def sync_paperless(self):
+        self.paperless_btn.setVisible(bool(self.settings.value("paperless/token", "")))
+
+    def paperless_dialog(self):
+        d = QtWidgets.QDialog(self.top_parent())
+        d.setWindowTitle(tr("Mit Paperless verbinden"))
+        d.setStyleSheet(make_qss())
+        lay = QtWidgets.QVBoxLayout(d)
+        form = QtWidgets.QFormLayout()
+        url = QtWidgets.QLineEdit(self.settings.value("paperless/url", "") or "")
+        url.setPlaceholderText("https://paperless.example.org")
+        user = QtWidgets.QLineEdit(self.settings.value("paperless/user", "") or "")
+        pw = QtWidgets.QLineEdit()
+        pw.setEchoMode(QtWidgets.QLineEdit.Password)
+        form.addRow(tr("Server-Adresse"), url)
+        form.addRow(tr("Benutzername"), user)
+        form.addRow(tr("Passwort"), pw)
+        lay.addLayout(form)
+        warn = QtWidgets.QLabel()
+        warn.setWordWrap(True)
+        warn.setStyleSheet(f"color: {STATE_COLORS['err']};")
+        warn.hide()
+        lay.addWidget(warn)
+        row = QtWidgets.QHBoxLayout()
+        cancel = QtWidgets.QPushButton(tr("Abbrechen"))
+        go = QtWidgets.QPushButton(tr("Anmelden"))
+        go.setObjectName("primary")
+        go.setDefault(True)
+        row.addStretch(1)
+        row.addWidget(cancel)
+        row.addWidget(go)
+        lay.addLayout(row)
+        cancel.clicked.connect(d.reject)
+
+        def submit():
+            if not url.text().strip() or not user.text().strip() or not pw.text():
+                warn.setText(tr("Bitte Adresse, Benutzername und Passwort angeben."))
+                warn.show()
+                return
+            go.setEnabled(False)
+
+            def done(ok, res):
+                go.setEnabled(True)
+                if not ok:
+                    warn.setText(str(res))
+                    warn.show()
+                    return
+                self.settings.setValue("paperless/url", res[0])
+                self.settings.setValue("paperless/user", user.text().strip())
+                self.settings.setValue("paperless/token", res[1])
+                self.sync_paperless()
+                self.status.showMessage(tr("Verbunden mit {0}", res[0]))
+                d.accept()
+            bg(lambda: paperless_token(url.text(), user.text().strip(), pw.text()), done)
+        go.clicked.connect(submit)
+        d.resize(460, 0)
+        d.exec()
+
+    def send_to_paperless(self):
+        files = [self.page_view.item(i).data(QtCore.Qt.UserRole) for i in range(self.page_view.count())]
+        if not files:
+            self.status.showMessage(tr("Noch nichts gescannt."))
+            return
+        title, ok = QtWidgets.QInputDialog.getText(self.top_parent(), tr("An Paperless"), tr("Titel des Dokuments:"),
+                                                   text="Scan " + time.strftime("%Y-%m-%d %H:%M"))
+        if not ok:
+            return
+        url, token = self.settings.value("paperless/url", ""), self.settings.value("paperless/token", "")
+        dpi = getattr(self, "scan_dpi", "300")
+        self.paperless_btn.setEnabled(False)
+        self.status.showMessage(tr("Sende an Paperless …"))
+
+        def work():
+            pdf = os.path.join(tempfile.mkdtemp(prefix="dz-paperless-"), "scan.pdf")
+            save_pages(files, pdf, "pdf", dpi)
+            return paperless_upload(url, token, pdf, title.strip() or "Scan")
+
+        def done(ok, res):
+            self.paperless_btn.setEnabled(True)
+            if ok:
+                self.scan_saved = True
+                self.status.showMessage(tr("An Paperless gesendet: {0}", title))
+            else:
+                self.status.showMessage(tr("Paperless: {0}", res))
+        bg(work, done)
 
     def save_scan(self):
         files = [self.page_view.item(i).data(QtCore.Qt.UserRole) for i in range(self.page_view.count())]

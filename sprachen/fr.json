@@ -518,5 +518,14 @@
  "⬆ Vorlage aktualisieren": "⬆ Mettre à jour le modèle",
  "Für diesen Drucker gibt es eine neuere Vorlage.": "Il existe un modèle plus récent pour cette imprimante.",
  "Scanner: bis {0} dpi": "Scanner : jusqu'à {0} ppp",
- "Vorlage: bis {0} dpi": "Modèle : jusqu'à {0} ppp"
+ "Vorlage: bis {0} dpi": "Modèle : jusqu'à {0} ppp",
+ "Verbunden mit {0}": "Connecté à {0}",
+ "Trennen": "Déconnecter",
+ "Gescannte Dokumente direkt an Paperless schicken.": "Envoyer directement les documents numérisés à Paperless.",
+ "An Paperless": "Vers Paperless",
+ "Mit Paperless verbinden": "Se connecter à Paperless",
+ "Titel des Dokuments:": "Titre du document :",
+ "Sende an Paperless …": "Envoi à Paperless …",
+ "An Paperless gesendet: {0}": "Envoyé à Paperless : {0}",
+ "Paperless: {0}": "Paperless : {0}"
 }

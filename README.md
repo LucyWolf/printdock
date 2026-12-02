@@ -22,6 +22,7 @@ What it does connect to – and only for this:
 | GitHub (this project) | update check, printer template and language file for *your* printer and language only |
 | the picture address in your printer's template (e.g. the manufacturer's image server) | the device picture, downloaded once |
 | a PrintDock Server – only if you log in to one | the printers your company or authority has released for you |
+| your Paperless-ngx – only if you connect it | the scans you send there yourself |
 
 Nothing else, and never the content of what you print or scan.
 
@@ -118,6 +119,7 @@ Womit es sich verbindet – und nur dafür:
 | GitHub (dieses Projekt) | Update-Prüfung, Druckervorlage und Sprachdatei nur für *deinen* Drucker und *deine* Sprache |
 | die Bildadresse aus der Vorlage deines Druckers (z. B. Bildserver des Herstellers) | das Gerätebild, einmal geladen |
 | ein PrintDock-Server – nur wenn du dich dort anmeldest | die Drucker, die deine Firma oder dein Amt für dich freigegeben hat |
+| dein Paperless-ngx – nur wenn du es verbindest | die Scans, die du selbst dorthin schickst |
 
 Sonst nichts, und nie der Inhalt dessen, was du druckst oder scannst.
 

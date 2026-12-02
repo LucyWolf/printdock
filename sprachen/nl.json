@@ -518,5 +518,14 @@
  "⬆ Vorlage aktualisieren": "⬆ Sjabloon bijwerken",
  "Für diesen Drucker gibt es eine neuere Vorlage.": "Er is een nieuwer sjabloon voor deze printer.",
  "Scanner: bis {0} dpi": "Scanner: tot {0} dpi",
- "Vorlage: bis {0} dpi": "Sjabloon: tot {0} dpi"
+ "Vorlage: bis {0} dpi": "Sjabloon: tot {0} dpi",
+ "Verbunden mit {0}": "Verbonden met {0}",
+ "Trennen": "Verbreken",
+ "Gescannte Dokumente direkt an Paperless schicken.": "Gescande documenten direct naar Paperless sturen.",
+ "An Paperless": "Naar Paperless",
+ "Mit Paperless verbinden": "Verbinden met Paperless",
+ "Titel des Dokuments:": "Titel van het document:",
+ "Sende an Paperless …": "Verzenden naar Paperless …",
+ "An Paperless gesendet: {0}": "Naar Paperless verzonden: {0}",
+ "Paperless: {0}": "Paperless: {0}"
 }

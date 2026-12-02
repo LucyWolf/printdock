@@ -518,5 +518,14 @@
  "⬆ Vorlage aktualisieren": "⬆ Şablonu güncelle",
  "Für diesen Drucker gibt es eine neuere Vorlage.": "Bu yazıcı için daha yeni bir şablon var.",
  "Scanner: bis {0} dpi": "Tarayıcı: en fazla {0} dpi",
- "Vorlage: bis {0} dpi": "Şablon: en fazla {0} dpi"
+ "Vorlage: bis {0} dpi": "Şablon: en fazla {0} dpi",
+ "Verbunden mit {0}": "{0} ile bağlı",
+ "Trennen": "Bağlantıyı kes",
+ "Gescannte Dokumente direkt an Paperless schicken.": "Taranan belgeleri doğrudan Paperless'e gönder.",
+ "An Paperless": "Paperless'e",
+ "Mit Paperless verbinden": "Paperless'e bağlan",
+ "Titel des Dokuments:": "Belge başlığı:",
+ "Sende an Paperless …": "Paperless'e gönderiliyor …",
+ "An Paperless gesendet: {0}": "Paperless'e gönderildi: {0}",
+ "Paperless: {0}": "Paperless: {0}"
 }

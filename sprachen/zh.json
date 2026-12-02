@@ -518,5 +518,14 @@
  "⬆ Vorlage aktualisieren": "⬆ 更新模板",
  "Für diesen Drucker gibt es eine neuere Vorlage.": "此打印机有更新的模板。",
  "Scanner: bis {0} dpi": "扫描仪：最高 {0} dpi",
- "Vorlage: bis {0} dpi": "模板：最高 {0} dpi"
+ "Vorlage: bis {0} dpi": "模板：最高 {0} dpi",
+ "Verbunden mit {0}": "已连接到 {0}",
+ "Trennen": "断开连接",
+ "Gescannte Dokumente direkt an Paperless schicken.": "将扫描的文档直接发送到 Paperless。",
+ "An Paperless": "发送到 Paperless",
+ "Mit Paperless verbinden": "连接到 Paperless",
+ "Titel des Dokuments:": "文档标题：",
+ "Sende an Paperless …": "正在发送到 Paperless …",
+ "An Paperless gesendet: {0}": "已发送到 Paperless：{0}",
+ "Paperless: {0}": "Paperless：{0}"
 }

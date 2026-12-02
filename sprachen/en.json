@@ -518,5 +518,14 @@
  "⬆ Vorlage aktualisieren": "⬆ Update template",
  "Für diesen Drucker gibt es eine neuere Vorlage.": "There is a newer template for this printer.",
  "Scanner: bis {0} dpi": "Scanner: up to {0} dpi",
- "Vorlage: bis {0} dpi": "Template: up to {0} dpi"
+ "Vorlage: bis {0} dpi": "Template: up to {0} dpi",
+ "Verbunden mit {0}": "Connected to {0}",
+ "Trennen": "Disconnect",
+ "Gescannte Dokumente direkt an Paperless schicken.": "Send scanned documents straight to Paperless.",
+ "An Paperless": "To Paperless",
+ "Mit Paperless verbinden": "Connect to Paperless",
+ "Titel des Dokuments:": "Document title:",
+ "Sende an Paperless …": "Sending to Paperless …",
+ "An Paperless gesendet: {0}": "Sent to Paperless: {0}",
+ "Paperless: {0}": "Paperless: {0}"
 }
