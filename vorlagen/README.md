@@ -24,7 +24,7 @@ z. B. „HP Officejet Pro 8620“ → `hp-officejet-pro-8620.json`.
 | `bild` | Adresse (https) eines Gerätebilds, z. B. beim Hersteller. Nur der Link steht hier, das Bild lädt jeder PC selbst; ein eigenes Bild hat Vorrang | Druckersymbol |
 
 Eine neue Vorlage ist nach dem Hochladen sofort für alle da – ohne neue App-Version.
-Bereits gemerkte Vorlagen liegen unter `~/.local/share/printdock/vorlagen/` und werden einmal am Tag neu geholt.
+Bereits gemerkte Vorlagen liegen unter `~/.local/share/printdock/vorlagen/` und werden stündlich neu geholt.
 
 ## Neuer Drucker
 

@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.64"
+APP_VERSION = "1.0.65"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -1073,7 +1073,7 @@ def fetch_template(p):
     path = os.path.join(TEMPLATE_DIR, template_slug(p) + ".json")
     had_official = bool(read_json(path))
     try:
-        fresh = time.time() - os.path.getmtime(path) < 86400
+        fresh = time.time() - os.path.getmtime(path) < 3600   # stuendlich: Korrekturen kommen am selben Tag an
     except OSError:
         fresh = False
     if not fresh:
