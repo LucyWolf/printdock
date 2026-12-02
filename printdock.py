@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.83"
+APP_VERSION = "1.0.84"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -5001,6 +5001,9 @@ class MainWindow(QtWidgets.QMainWindow):
             loaded = st == "ScannerAdfLoaded"
             if loaded == getattr(self, "adf_state", None):
                 return
+            # nicht umschalten, waehrend eine Auswahlliste offen ist – beim naechsten Abfragen
+            if any(c.view().isVisible() for c in (self.scan_source, self.scan_res, self.scan_mode, self.scan_area)):
+                return
             self.adf_state = loaded
             want = next((self.scan_source.itemData(j) for j in range(self.scan_source.count())
                          if self.is_feeder(self.scan_source.itemData(j)) == loaded), None)
@@ -5186,12 +5189,14 @@ class MainWindow(QtWidgets.QMainWindow):
         for c in (self.scan_mode, self.scan_res, self.scan_source, self.scan_area):
             c.clear()   # auch der Scanbereich: „Zuruecksetzen“ stellt wieder auf A4
         self.scan_btn.setEnabled(bool(dev))
+        self.adf_state = None   # einmal je Geraet, nicht bei jedem der zwei Ladelaeufe
         if not dev:
             return
 
         def done(ok, opts):
             if dev != self.scanner_combo.currentData():
                 return
+            keep_src = self.scan_source.currentData()   # beim zweiten Lauf die schon gewaehlte Quelle behalten
             for c in (self.scan_mode, self.scan_res, self.scan_source):
                 c.clear()   # kann zweimal laufen (gemerkt, dann frisch) – nichts doppelt eintragen
             opts = opts if ok else {}
@@ -5208,7 +5213,7 @@ class MainWindow(QtWidgets.QMainWindow):
                 if kind in ("glas", "einzug"):
                     self.duplex_value = None
                 srcs.sort(key=lambda x: not re.search(r"adf|feeder", x, re.I))
-                opts["source"] = (srcs, cur if cur in srcs else (srcs[0] if srcs else ""))
+                opts["source"] = (srcs, keep_src if keep_src in srcs else cur if cur in srcs else (srcs[0] if srcs else ""))
             for key, combo, fallback in (("mode", self.scan_mode, ["Color", "Gray"]),
                                          ("resolution", self.scan_res, ["150", "300", "600"]),
                                          ("source", self.scan_source, [])):
@@ -5221,7 +5226,6 @@ class MainWindow(QtWidgets.QMainWindow):
             self.scan_res_all = [self.scan_res.itemData(i) for i in range(self.scan_res.count())]
             self.scan_res_by_source = opts.get("resolution_by_source") or {}   # je Quelle, siehe scanner_options
             self.apply_preset()
-            self.adf_state = None
             self.source_changed()
             i = self.scanner_combo.currentIndex()
             ip = scanner_ip(dev, self.scanners[i][1] if 0 <= i < len(self.scanners) else "") or \
