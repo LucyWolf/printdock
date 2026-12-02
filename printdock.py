@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.68"
+APP_VERSION = "1.0.69"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -4499,6 +4499,12 @@ class MainWindow(QtWidgets.QMainWindow):
         rl.addWidget(self.field(tr("Ausgabe"), self.scan_mode))
         self.scan_res = QtWidgets.QComboBox()
         rl.addWidget(self.field(tr("Auflösung"), self.scan_res))
+        # Woher die Auswahl kommt: was der Scanner fuer diese Quelle meldet und was die Vorlage erlaubt
+        self.res_info = QtWidgets.QLabel()
+        self.res_info.setObjectName("dim")
+        self.res_info.setWordWrap(True)
+        self.res_info.setStyleSheet("font-size: 11px;")
+        rl.addWidget(self.res_info)
         reset = QtWidgets.QPushButton(tr("Einstellungen zurücksetzen"))
         reset.setFlat(True)
         reset.clicked.connect(self.load_scanner_options)
@@ -4594,6 +4600,12 @@ class MainWindow(QtWidgets.QMainWindow):
         if isinstance(top, dict):   # je Quelle: {"glas": 1000, "einzug": 600}
             top = top.get("einzug" if feeder else "glas")
         self.scan_resample = {}
+        try:
+            dev_max = max(int(r) for r in res)
+            self.res_info.setText(tr("Scanner: bis {0} dpi", dev_max) +
+                                  ("  ·  " + tr("Vorlage: bis {0} dpi", top) if top else ""))
+        except (ValueError, AttributeError):
+            pass
         if top:
             higher = sorted((int(r) for r in res if int(r) > int(top)))
             res = [r for r in res if int(r) <= int(top)] or res

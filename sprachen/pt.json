@@ -516,5 +516,7 @@
  "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Carregar já o modelo desta impressora em vez de esperar pela verificação horária.",
  "Vorlage: {0}": "Modelo: {0}",
  "⬆ Vorlage aktualisieren": "⬆ Atualizar modelo",
- "Für diesen Drucker gibt es eine neuere Vorlage.": "Há um modelo mais recente para esta impressora."
+ "Für diesen Drucker gibt es eine neuere Vorlage.": "Há um modelo mais recente para esta impressora.",
+ "Scanner: bis {0} dpi": "Scanner: até {0} ppp",
+ "Vorlage: bis {0} dpi": "Modelo: até {0} ppp"
 }

@@ -516,5 +516,7 @@
  "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Fetch this printer's template right now instead of waiting for the hourly check.",
  "Vorlage: {0}": "Template: {0}",
  "⬆ Vorlage aktualisieren": "⬆ Update template",
- "Für diesen Drucker gibt es eine neuere Vorlage.": "There is a newer template for this printer."
+ "Für diesen Drucker gibt es eine neuere Vorlage.": "There is a newer template for this printer.",
+ "Scanner: bis {0} dpi": "Scanner: up to {0} dpi",
+ "Vorlage: bis {0} dpi": "Template: up to {0} dpi"
 }

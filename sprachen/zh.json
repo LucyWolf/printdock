@@ -516,5 +516,7 @@
  "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "立即重新获取此打印机的模板，而不必等待每小时的检查。",
  "Vorlage: {0}": "模板：{0}",
  "⬆ Vorlage aktualisieren": "⬆ 更新模板",
- "Für diesen Drucker gibt es eine neuere Vorlage.": "此打印机有更新的模板。"
+ "Für diesen Drucker gibt es eine neuere Vorlage.": "此打印机有更新的模板。",
+ "Scanner: bis {0} dpi": "扫描仪：最高 {0} dpi",
+ "Vorlage: bis {0} dpi": "模板：最高 {0} dpi"
 }

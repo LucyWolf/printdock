@@ -516,5 +516,7 @@
  "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Het sjabloon van deze printer meteen opnieuw ophalen in plaats van te wachten op de controle van elk uur.",
  "Vorlage: {0}": "Sjabloon: {0}",
  "⬆ Vorlage aktualisieren": "⬆ Sjabloon bijwerken",
- "Für diesen Drucker gibt es eine neuere Vorlage.": "Er is een nieuwer sjabloon voor deze printer."
+ "Für diesen Drucker gibt es eine neuere Vorlage.": "Er is een nieuwer sjabloon voor deze printer.",
+ "Scanner: bis {0} dpi": "Scanner: tot {0} dpi",
+ "Vorlage: bis {0} dpi": "Sjabloon: tot {0} dpi"
 }

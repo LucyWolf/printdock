@@ -516,5 +516,7 @@
  "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Recharger tout de suite le modèle de cette imprimante au lieu d'attendre la vérification horaire.",
  "Vorlage: {0}": "Modèle : {0}",
  "⬆ Vorlage aktualisieren": "⬆ Mettre à jour le modèle",
- "Für diesen Drucker gibt es eine neuere Vorlage.": "Il existe un modèle plus récent pour cette imprimante."
+ "Für diesen Drucker gibt es eine neuere Vorlage.": "Il existe un modèle plus récent pour cette imprimante.",
+ "Scanner: bis {0} dpi": "Scanner : jusqu'à {0} ppp",
+ "Vorlage: bis {0} dpi": "Modèle : jusqu'à {0} ppp"
 }

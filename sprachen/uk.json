@@ -516,5 +516,7 @@
  "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Завантажити шаблон цього принтера одразу, не чекаючи щогодинної перевірки.",
  "Vorlage: {0}": "Шаблон: {0}",
  "⬆ Vorlage aktualisieren": "⬆ Оновити шаблон",
- "Für diesen Drucker gibt es eine neuere Vorlage.": "Для цього принтера є новіший шаблон."
+ "Für diesen Drucker gibt es eine neuere Vorlage.": "Для цього принтера є новіший шаблон.",
+ "Scanner: bis {0} dpi": "Сканер: до {0} dpi",
+ "Vorlage: bis {0} dpi": "Шаблон: до {0} dpi"
 }

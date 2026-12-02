@@ -516,5 +516,7 @@
  "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Saatlik denetimi beklemeden bu yazıcının şablonunu hemen yeniden al.",
  "Vorlage: {0}": "Şablon: {0}",
  "⬆ Vorlage aktualisieren": "⬆ Şablonu güncelle",
- "Für diesen Drucker gibt es eine neuere Vorlage.": "Bu yazıcı için daha yeni bir şablon var."
+ "Für diesen Drucker gibt es eine neuere Vorlage.": "Bu yazıcı için daha yeni bir şablon var.",
+ "Scanner: bis {0} dpi": "Tarayıcı: en fazla {0} dpi",
+ "Vorlage: bis {0} dpi": "Şablon: en fazla {0} dpi"
 }
