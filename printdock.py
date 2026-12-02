@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.69"
+APP_VERSION = "1.0.70"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -1722,6 +1722,7 @@ def list_scanners():
 
 
 COMMON_DPI = [75, 100, 150, 200, 300, 600, 1200]
+SCAN_DPI_STEPS = [75, 100, 150, 200, 300, 400, 600, 800, 1000, 1200, 2400, 4800]   # alle ueblichen Stufen
 
 
 def scanner_options(dev):
@@ -4606,14 +4607,18 @@ class MainWindow(QtWidgets.QMainWindow):
                                   ("  ·  " + tr("Vorlage: bis {0} dpi", top) if top else ""))
         except (ValueError, AttributeError):
             pass
-        if top:
-            higher = sorted((int(r) for r in res if int(r) > int(top)))
-            res = [r for r in res if int(r) <= int(top)] or res
-            # Liegt die Grenze zwischen zwei Stufen des Scanners (z. B. 1000 bei 600/1200), trotzdem anbieten:
-            # mit der naechsthoeheren Stufe scannen und auf die gewuenschte Aufloesung herunterrechnen
-            if higher and str(top) not in res:
-                res.append(str(top))
-                self.scan_resample[str(top)] = str(higher[0])
+        # Alle ueblichen Aufloesungen anbieten – bis zur Grenze der Vorlage, ohne Vorlage bis zu dem, was der
+        # Scanner meldet. Kann der Scanner eine Stufe nicht selbst, wird mit der naechsthoeheren gescannt und
+        # heruntergerechnet (gibt es keine hoehere: mit der hoechsten und auf den Wert der Vorlage gerechnet).
+        native = sorted({int(r) for r in res})
+        if native:
+            limit = int(top) if top else native[-1]
+            offer = sorted({d for d in SCAN_DPI_STEPS if d <= limit} | {d for d in native if d <= limit})
+            res = []
+            for d in offer:
+                res.append(str(d))
+                if d not in native:
+                    self.scan_resample[str(d)] = str(min((n for n in native if n > d), default=native[-1]))
         cur = self.scan_res.currentData()
         self.scan_res.blockSignals(True)
         self.scan_res.clear()
