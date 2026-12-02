@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.70"
+APP_VERSION = "1.0.71"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -730,7 +730,7 @@ def escl_scan(base, mode, res, source, area=None, crop=False):
             break
     if crop and Image is not None:
         for f in files:
-            autocrop(f)
+            autocrop(f, int(res or 300))
     return files
 
 
@@ -1785,18 +1785,39 @@ SCAN_AREAS = [(tr("Gesamter Scanbereich"), None), ("A4", (210, 297)), ("A5", (14
               (tr("Foto 10×15"), (101.6, 152.4)), (tr("Foto 13×18"), (127, 178))]
 
 
-def autocrop(path):
-    """Kanten erkennen: weissen/hellen Rand um das Dokument abschneiden."""
+def autocrop(path, dpi=300):
+    """Kanten erkennen. Dokumente (Text, locker verteilt) liegen in der Ecke: auf A4 ab der Ecke zuschneiden, ist der
+    Inhalt laenger auf Legal – weisses Papier auf weissem Deckel laesst sich sonst nicht vom Hintergrund trennen.
+    Fotos und Karten (dichte Flaeche) werden eng an ihrer Kante ausgeschnitten. Dunkle Streifen am Glasrand und ein
+    nicht ganz weisser Deckel zaehlen dabei nicht als Inhalt."""
+    from PIL import ImageStat
     im = Image.open(path)
-    gray = im.convert("L")
-    mask = gray.point(lambda v: 255 if v < 235 else 0)
+    small_dpi = 50
+    f = small_dpi / float(dpi)
+    g = im.convert("L").resize((max(1, int(im.width * f)), max(1, int(im.height * f))), Image.BILINEAR)
+    g = _hide_dark_border(g)
+    bg = ImageStat.Stat(g).median[0]
+    mask = g.point(lambda v: 255 if abs(v - bg) > 28 else 0)
     box = mask.getbbox()
     if not box:
         return
-    pad = 8
-    box = (max(0, box[0] - pad), max(0, box[1] - pad), min(im.width, box[2] + pad), min(im.height, box[3] + pad))
+    density = ImageStat.Stat(mask.crop(box)).mean[0] / 255
+    px = lambda mm: round(mm / 25.4 * dpi)
+    to_mm = lambda v: v / small_dpi * 25.4
+    keep = {"dpi": (dpi, dpi)}
+    if density < 0.35:   # Dokument: Normformat ab der Ecke
+        right, bottom = to_mm(box[2]), to_mm(box[3])
+        for w, h in ((210, 297), (216, 356)):   # A4, Legal
+            if right <= w + 3 and bottom <= h + 3:
+                if px(w) < im.width or px(h) < im.height:
+                    im.crop((0, 0, min(im.width, px(w)), min(im.height, px(h)))).save(path, **keep)
+                return
+        return
+    pad = 2   # Foto/Karte: eng an der Kante, 1 mm Luft
+    box = [round(v / f) for v in (max(0, box[0] - pad), max(0, box[1] - pad), box[2] + pad, box[3] + pad)]
+    box = (box[0], box[1], min(im.width, box[2]), min(im.height, box[3]))
     if (box[2] - box[0]) * (box[3] - box[1]) < 0.97 * im.width * im.height:
-        im.crop(box).save(path)
+        im.crop(box).save(path, **keep)
 
 
 def scan(dev, mode, res, source, area=None, crop=False):
@@ -1824,7 +1845,7 @@ def scan(dev, mode, res, source, area=None, crop=False):
         raise RuntimeError((err or out or tr("Scan fehlgeschlagen")).strip().splitlines()[-1])
     if crop and Image is not None:
         for f in files:
-            autocrop(f)
+            autocrop(f, int(res or 300))
     return files
 
 
@@ -4500,12 +4521,6 @@ class MainWindow(QtWidgets.QMainWindow):
         rl.addWidget(self.field(tr("Ausgabe"), self.scan_mode))
         self.scan_res = QtWidgets.QComboBox()
         rl.addWidget(self.field(tr("Auflösung"), self.scan_res))
-        # Woher die Auswahl kommt: was der Scanner fuer diese Quelle meldet und was die Vorlage erlaubt
-        self.res_info = QtWidgets.QLabel()
-        self.res_info.setObjectName("dim")
-        self.res_info.setWordWrap(True)
-        self.res_info.setStyleSheet("font-size: 11px;")
-        rl.addWidget(self.res_info)
         reset = QtWidgets.QPushButton(tr("Einstellungen zurücksetzen"))
         reset.setFlat(True)
         reset.clicked.connect(self.load_scanner_options)
@@ -4601,12 +4616,6 @@ class MainWindow(QtWidgets.QMainWindow):
         if isinstance(top, dict):   # je Quelle: {"glas": 1000, "einzug": 600}
             top = top.get("einzug" if feeder else "glas")
         self.scan_resample = {}
-        try:
-            dev_max = max(int(r) for r in res)
-            self.res_info.setText(tr("Scanner: bis {0} dpi", dev_max) +
-                                  ("  ·  " + tr("Vorlage: bis {0} dpi", top) if top else ""))
-        except (ValueError, AttributeError):
-            pass
         # Alle ueblichen Aufloesungen anbieten – bis zur Grenze der Vorlage, ohne Vorlage bis zu dem, was der
         # Scanner meldet. Kann der Scanner eine Stufe nicht selbst, wird mit der naechsthoeheren gescannt und
         # heruntergerechnet (gibt es keine hoehere: mit der hoechsten und auf den Wert der Vorlage gerechnet).
