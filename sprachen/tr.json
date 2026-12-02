@@ -527,5 +527,8 @@
  "Titel des Dokuments:": "Belge başlığı:",
  "Sende an Paperless …": "Paperless'e gönderiliyor …",
  "An Paperless gesendet: {0}": "Paperless'e gönderildi: {0}",
- "Paperless: {0}": "Paperless: {0}"
+ "Paperless: {0}": "Paperless: {0}",
+ "Vorschau – nur zum Ansehen, kein echtes Gerät.": "Önizleme – yalnızca bakmak için, gerçek cihaz değil.",
+ "Alle Druckervorlagen als Vorschau zeigen": "Tüm yazıcı şablonlarını önizleme olarak göster",
+ "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "Şablonu olan her yazıcıyı soldaki listede gösterir – resim ve notlarla, cihaz olmasa da. Orada kurulum, yazdırma ve tarama yapılamaz."
 }

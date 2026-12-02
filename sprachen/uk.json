@@ -527,5 +527,8 @@
  "Titel des Dokuments:": "Назва документа:",
  "Sende an Paperless …": "Надсилання в Paperless …",
  "An Paperless gesendet: {0}": "Надіслано в Paperless: {0}",
- "Paperless: {0}": "Paperless: {0}"
+ "Paperless: {0}": "Paperless: {0}",
+ "Vorschau – nur zum Ansehen, kein echtes Gerät.": "Попередній перегляд – лише для перегляду, не справжній пристрій.",
+ "Alle Druckervorlagen als Vorschau zeigen": "Показувати всі шаблони принтерів як попередній перегляд",
+ "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "Показує ліворуч кожен принтер, для якого є шаблон, – із зображенням і примітками, навіть без пристрою. Налаштування, друк і сканування там неможливі."
 }

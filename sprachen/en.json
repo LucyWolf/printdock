@@ -527,5 +527,8 @@
  "Titel des Dokuments:": "Document title:",
  "Sende an Paperless …": "Sending to Paperless …",
  "An Paperless gesendet: {0}": "Sent to Paperless: {0}",
- "Paperless: {0}": "Paperless: {0}"
+ "Paperless: {0}": "Paperless: {0}",
+ "Vorschau – nur zum Ansehen, kein echtes Gerät.": "Preview – just for looking, not a real device.",
+ "Alle Druckervorlagen als Vorschau zeigen": "Show all printer templates as a preview",
+ "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "Shows every printer that has a template in the list on the left – with picture and notes, even without the device. Setting up, printing and scanning are not possible there."
 }

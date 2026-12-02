@@ -527,5 +527,8 @@
  "Titel des Dokuments:": "Название документа:",
  "Sende an Paperless …": "Отправка в Paperless …",
  "An Paperless gesendet: {0}": "Отправлено в Paperless: {0}",
- "Paperless: {0}": "Paperless: {0}"
+ "Paperless: {0}": "Paperless: {0}",
+ "Vorschau – nur zum Ansehen, kein echtes Gerät.": "Предпросмотр – только для просмотра, не настоящее устройство.",
+ "Alle Druckervorlagen als Vorschau zeigen": "Показывать все шаблоны принтеров как предпросмотр",
+ "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "Показывает слева каждый принтер, для которого есть шаблон, – с изображением и заметками, даже без устройства. Настройка, печать и сканирование там невозможны."
 }

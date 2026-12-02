@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.74"
+APP_VERSION = "1.0.75"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -186,7 +186,7 @@ def bg(fn, done=None):
 
 # ---------- Drucker ----------
 class Printer:
-    FIELDS = ("queue", "uris", "model", "info", "serial", "host", "fax", "server_id", "location")
+    FIELDS = ("queue", "uris", "model", "info", "serial", "host", "fax", "server_id", "location", "preview_slug")
 
     def to_dict(self):
         return {k: getattr(self, k) for k in self.FIELDS}
@@ -210,6 +210,7 @@ class Printer:
         self.template = None    # Druckervorlage (nicht gespeichert, liegt als Datei vor)
         self.server_id = None   # vom PrintDock-Server zugewiesen (dessen Kennung), sonst None
         self.location = ""      # Standort laut Server, z. B. „Büro 2.14“
+        self.preview_slug = None   # nur Vorschau einer Vorlage (kein echtes Geraet): ihr Dateiname
 
     @property
     def uri(self):
@@ -218,6 +219,8 @@ class Printer:
     @property
     def connection(self):
         u = " ".join(self.uris)
+        if self.preview_slug:
+            return tr("Vorschau")
         if self.server_id:
             return tr("Server")
         if "usb" in u or re.search(r"://(localhost|127\.0\.0\.1)", u):
@@ -1030,6 +1033,8 @@ STANDARD_TEMPLATE = {
 
 
 def template_slug(p):
+    if getattr(p, "preview_slug", None):
+        return p.preview_slug
     return re.sub(r"[^a-z0-9]+", "-", real_name(p).lower()).strip("-") or "drucker"
 
 
@@ -1076,6 +1081,26 @@ def template_newer(remote, cached):
     if rv and not cv:
         return True
     return remote != cached
+
+
+def preview_printers():
+    """Alle Vorlagen aus dem GitHub-Projekt als Vorschau-Drucker (kein echtes Geraet) – zum Ansehen."""
+    req = urllib.request.Request(f"https://api.github.com/repos/{UPDATE_REPO}/contents/vorlagen",
+                                 headers={"Accept": "application/vnd.github+json", "User-Agent": f"PrintDock/{APP_VERSION}"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        entries = json.loads(r.read().decode("utf-8"))
+    out = []
+    for e in entries if isinstance(entries, list) else []:
+        name = str(e.get("name") or "")
+        if not name.endswith(".json"):
+            continue
+        p = Printer()
+        p.preview_slug = name[:-5]
+        p.uris = ["vorschau://" + p.preview_slug]
+        fetch_template(p)
+        p.model = p.info = get_template(p).get("name") or p.preview_slug
+        out.append(p)
+    return out
 
 
 def fetch_template(p, force=False):
@@ -2899,6 +2924,12 @@ class MainWindow(QtWidgets.QMainWindow):
             prow.addWidget(con2)
         pl_.addLayout(prow)
         lay.addWidget(pg)
+        prev = QtWidgets.QCheckBox(tr("Alle Druckervorlagen als Vorschau zeigen"))
+        prev.setToolTip(tr("Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und "
+                           "Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht."))
+        prev.setChecked(self.settings.value("vorlagen_vorschau", False, type=bool))
+        prev.toggled.connect(lambda on: (self.settings.setValue("vorlagen_vorschau", on), self.search()))
+        lay.addWidget(prev)
         g, gl = group(tr("Getestete Drucker"))
         for model in TESTED_PRINTERS:
             gl.addWidget(QtWidgets.QLabel(model))
@@ -3027,7 +3058,12 @@ class MainWindow(QtWidgets.QMainWindow):
         chips.addStretch(1)
         col.addLayout(chips)
         col.addStretch(1)   # Abzeichen nicht in die Hoehe ziehen, wenn das Druckerbild die Karte hoeher macht
-        if not p.queue:
+        if p.preview_slug:
+            col.addSpacing(8)
+            note = QtWidgets.QLabel(tr("Vorschau – nur zum Ansehen, kein echtes Gerät."))
+            note.setObjectName("dim")
+            col.addWidget(note)
+        elif not p.queue:
             col.addSpacing(8)
             b = QtWidgets.QPushButton(tr("Drucker einrichten"))
             b.setObjectName("primary")
@@ -3099,6 +3135,11 @@ class MainWindow(QtWidgets.QMainWindow):
         dl.addLayout(rep_row)
         self.ov_hints = QtWidgets.QVBoxLayout()
         dl.addLayout(self.ov_hints)
+        for h in template_hints(tmpl):   # gleich eintragen – die Uebersicht wird auch nach der Vorlage neu gebaut
+            lab = QtWidgets.QLabel("ℹ  " + h)
+            lab.setObjectName("dim")
+            lab.setWordWrap(True)
+            self.ov_hints.addWidget(lab)
         self.ov_body.addWidget(dev)
         self.ov_body.addStretch(1)
         cached = self.status_cache.get(printer_key(p))
@@ -3718,7 +3759,7 @@ class MainWindow(QtWidgets.QMainWindow):
                         p.host = known.host
                     p.model = p.model or known.model
                 self.settings.setValue("printers_cache", json.dumps([p.to_dict() for p in res]))
-            elif self.printers:
+            elif any(not p.preview_slug for p in self.printers):   # Vorschau-Drucker duerfen verschwinden
                 self.status.showMessage(tr("Drucker gerade nicht erreichbar – ist er eingeschaltet?"))
                 return
             if self.printers and self.printers_sig(res) == self.printers_sig(self.printers):
@@ -3754,6 +3795,12 @@ class MainWindow(QtWidgets.QMainWindow):
                 self.server_problem = ("auth", str(e))
             except Exception as e:
                 self.server_problem = ("other", str(e))
+        if self.settings.value("vorlagen_vorschau", False, type=bool):
+            try:
+                have = {template_slug(p) for p in found}
+                found += [p for p in preview_printers() if p.preview_slug not in have]
+            except Exception:
+                pass   # kein Netz: dann eben ohne Vorschau
         return found
 
     def after_server_sync(self):
@@ -3974,7 +4021,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def update_actions(self):
         p = self.current
-        self.act_setup.setEnabled(bool(p and not p.queue))
+        self.act_setup.setEnabled(bool(p and not p.queue and not p.preview_slug))
         self.act_test.setEnabled(bool(p and p.queue))
         self.act_remove.setEnabled(bool(p and p.queue))
         self.act_web.setEnabled(bool(p and p.host))

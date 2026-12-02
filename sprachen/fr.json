@@ -527,5 +527,8 @@
  "Titel des Dokuments:": "Titre du document :",
  "Sende an Paperless …": "Envoi à Paperless …",
  "An Paperless gesendet: {0}": "Envoyé à Paperless : {0}",
- "Paperless: {0}": "Paperless : {0}"
+ "Paperless: {0}": "Paperless : {0}",
+ "Vorschau – nur zum Ansehen, kein echtes Gerät.": "Aperçu – seulement pour voir, pas un vrai appareil.",
+ "Alle Druckervorlagen als Vorschau zeigen": "Afficher tous les modèles d'imprimantes en aperçu",
+ "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "Affiche à gauche chaque imprimante qui a un modèle – avec image et remarques, même sans l'appareil. Installer, imprimer et numériser n'y sont pas possibles."
 }

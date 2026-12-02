@@ -527,5 +527,8 @@
  "Titel des Dokuments:": "Titel van het document:",
  "Sende an Paperless …": "Verzenden naar Paperless …",
  "An Paperless gesendet: {0}": "Naar Paperless verzonden: {0}",
- "Paperless: {0}": "Paperless: {0}"
+ "Paperless: {0}": "Paperless: {0}",
+ "Vorschau – nur zum Ansehen, kein echtes Gerät.": "Voorbeeld – alleen om te bekijken, geen echt apparaat.",
+ "Alle Druckervorlagen als Vorschau zeigen": "Alle printersjablonen als voorbeeld tonen",
+ "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "Toont links elke printer waarvoor een sjabloon bestaat – met afbeelding en opmerkingen, ook zonder het apparaat. Instellen, afdrukken en scannen kan daar niet."
 }

@@ -527,5 +527,8 @@
  "Titel des Dokuments:": "文書のタイトル：",
  "Sende an Paperless …": "Paperless に送信中 …",
  "An Paperless gesendet: {0}": "Paperless に送信しました：{0}",
- "Paperless: {0}": "Paperless：{0}"
+ "Paperless: {0}": "Paperless：{0}",
+ "Vorschau – nur zum Ansehen, kein echtes Gerät.": "プレビュー – 表示のみで、実際の機器ではありません。",
+ "Alle Druckervorlagen als Vorschau zeigen": "すべてのプリンターテンプレートをプレビュー表示",
+ "Zeigt jeden Drucker, für den es eine Vorlage gibt, links in der Liste – mit Bild und Hinweisen, auch ohne das Gerät. Einrichten, Drucken und Scannen gehen dort nicht.": "テンプレートがあるプリンターを左の一覧にすべて表示します（画像とメモ付き、機器がなくても可）。設定・印刷・スキャンはできません。"
 }
