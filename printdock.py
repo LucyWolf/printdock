@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.78"
+APP_VERSION = "1.0.79"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -2722,16 +2722,15 @@ def fetch_printer_image(p, src, version=""):
     else:
         return False
     target = printer_image_target(p)
-    marker = target + ".quelle"   # woher das Bild stammt; fehlt es neben einem Bild, ist es ein eigenes
+    marker = target + ".quelle"   # woher das Bild stammt: „eigen“ = selbst gewaehlt, sonst Bild + Vorlagen-Version
     key = f"{src}@{version}"
     if os.path.exists(target):
-        if not os.path.exists(marker):
-            return False
         try:
-            if open(marker, encoding="utf-8").read().strip() == key:
-                return False
+            seen = open(marker, encoding="utf-8").read().strip()
         except OSError:
-            pass
+            seen = ""   # aeltere Fassungen schrieben keine Marke: Bild aus der Vorlage, darf ersetzt werden
+        if seen in ("eigen", key):
+            return False
     try:
         with urllib.request.urlopen(url, timeout=15) as r:
             data = r.read(5 * 1024 * 1024 + 1)
@@ -4212,10 +4211,8 @@ class MainWindow(QtWidgets.QMainWindow):
         target = printer_image_target(p)
         os.makedirs(os.path.dirname(target), exist_ok=True)
         Image.open(path).convert("RGBA").save(target)
-        try:
-            os.remove(target + ".quelle")   # selbst gewaehlt: Vorlagen-Updates tauschen es nicht mehr aus
-        except OSError:
-            pass
+        with open(target + ".quelle", "w", encoding="utf-8") as fh:
+            fh.write("eigen")   # selbst gewaehlt: Vorlagen-Updates tauschen es nie aus
         self.build_overview()
         self.status.showMessage(tr("Bild gespeichert – gilt für alle Drucker dieses Typs."))
 
