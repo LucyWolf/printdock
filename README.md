@@ -26,6 +26,12 @@ What it does connect to – and only for this:
 
 Nothing else, and never the content of what you print or scan.
 
+### Security
+
+- **Signed downloads:** updates, printer templates and language files are signed (Ed25519). PrintDock only accepts what carries a valid signature; the signing key is not stored on GitHub. On Windows this covers templates and language files; the Windows setup itself is built by GitHub and is not signed separately.
+- **Logins:** passwords are never stored. The tokens for a PrintDock Server and Paperless-ngx live on Linux in a hidden, read-only file that only your user can read (`~/.local/share/printdock/.zugang/`); on Windows in your user registry.
+- **Encryption:** server and Paperless connections without https are only allowed inside your own network.
+
 ## Installation
 
 Download the installer for your distribution from the [Releases](https://github.com/LucyWolf/printdock/releases/latest) page and double-click it. The first time, your file manager asks whether it may run the file.
@@ -122,6 +128,12 @@ Womit es sich verbindet – und nur dafür:
 | dein Paperless-ngx – nur wenn du es verbindest | die Scans, die du selbst dorthin schickst |
 
 Sonst nichts, und nie der Inhalt dessen, was du druckst oder scannst.
+
+### Sicherheit
+
+- **Signierte Downloads:** Updates, Druckervorlagen und Sprachdateien sind signiert (Ed25519). PrintDock nimmt nur an, was eine gültige Signatur trägt; der Signierschlüssel liegt nicht bei GitHub. Unter Windows gilt das für Vorlagen und Sprachdateien; das Windows-Setup selbst baut GitHub, es ist nicht eigens signiert.
+- **Anmeldungen:** Passwörter werden nie gespeichert. Die Tokens für PrintDock-Server und Paperless-ngx liegen unter Linux in einer versteckten, schreibgeschützten Datei, die nur dein Benutzer lesen kann (`~/.local/share/printdock/.zugang/`); unter Windows in deiner Benutzer-Registry.
+- **Verschlüsselung:** Verbindungen zu Server und Paperless ohne https sind nur im eigenen Netz erlaubt.
 
 ## Installation
 

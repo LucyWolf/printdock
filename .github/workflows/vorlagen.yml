@@ -3,9 +3,9 @@ name: Vorlagen
 
 on:
   push:
-    paths: [vorlagen/**]
+    paths: [vorlagen/**, sprachen/**]
   pull_request:
-    paths: [vorlagen/**]
+    paths: [vorlagen/**, sprachen/**]
 
 jobs:
   pruefen:
@@ -15,3 +15,4 @@ jobs:
         with:
           fetch-depth: 2
       - run: python3 tools/vorlagen_pruefen.py HEAD~1
+      - run: python3 tools/signieren.py --pruefen

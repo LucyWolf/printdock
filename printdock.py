@@ -42,7 +42,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.98"
+APP_VERSION = "1.0.99"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -63,6 +63,65 @@ LANGUAGES = {"de": "Deutsch", "en": "English", "fr": "Français", "es": "Españo
              "pt": "Português", "nl": "Nederlands", "pl": "Polski", "tr": "Türkçe", "ru": "Русский",
              "uk": "Українська", "zh": "中文", "ja": "日本語"}
 LANG_DIR = os.path.join(INSTALL_DIR, "sprachen")
+# Anmelde-Tokens (PrintDock-Server, Paperless). Linux: versteckte Datei, nur fuer den Benutzer lesbar und
+# schreibgeschuetzt (0400, Ordner 0700) – nicht in der Einstellungsdatei. Windows: Registry des Benutzers.
+SECRET_FILE = os.path.join(INSTALL_DIR, ".zugang", "tokens.json")
+SECRET_KEYS = ("server/token", "paperless/token")
+
+
+def secret_get(key):
+    if WINDOWS:
+        return QtCore.QSettings("printdock", "printdock").value(key, "") or ""
+    try:
+        with open(SECRET_FILE, encoding="utf-8") as f:
+            data = json.load(f)
+        return str(data.get(key) or "") if isinstance(data, dict) else ""
+    except (OSError, ValueError):
+        return ""
+
+
+def secret_set(key, value):
+    """Token setzen oder (value leer) entfernen."""
+    if WINDOWS:
+        st = QtCore.QSettings("printdock", "printdock")
+        st.setValue(key, value) if value else st.remove(key)
+        return
+    try:
+        with open(SECRET_FILE, encoding="utf-8") as f:
+            data = json.load(f)
+        data = data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        data = {}
+    if value:
+        data[key] = value
+    else:
+        data.pop(key, None)
+    folder = os.path.dirname(SECRET_FILE)
+    os.makedirs(folder, mode=0o700, exist_ok=True)
+    os.chmod(folder, 0o700)
+    tmp = SECRET_FILE + ".neu"
+    if os.path.exists(tmp):
+        os.chmod(tmp, 0o600)
+        os.remove(tmp)
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(data, f)
+    os.chmod(tmp, 0o400)   # schreibgeschuetzt; zum Aendern wird die Datei ersetzt, nicht ueberschrieben
+    os.replace(tmp, SECRET_FILE)
+
+
+def migrate_secrets():
+    """Tokens aus der Einstellungsdatei (bis 1.0.98) in die geschuetzte Datei umziehen – ohne neue Anmeldung."""
+    if WINDOWS:
+        return
+    st = QtCore.QSettings("printdock", "printdock")
+    for key in SECRET_KEYS:
+        val = st.value(key, "")
+        if val:
+            if not secret_get(key):
+                secret_set(key, str(val))
+            st.remove(key)
+    st.sync()
 LANG_FILE = os.path.join(INSTALL_DIR, "sprache")
 LANG_URL = "https://raw.githubusercontent.com/{repo}/main/sprachen/{code}.json"
 
@@ -96,6 +155,89 @@ def chosen_language():
     return system_language()
 
 
+# ---------- Signaturen: was PrintDock aus dem Netz laedt (Updates, Vorlagen, Sprachen), muss signiert sein ----------
+# Ed25519 (RFC 8032), Pruefung in reinem Python. Der geheime Schluessel liegt nur bei der Entwicklerin, nicht bei
+# GitHub: wer das GitHub-Projekt uebernimmt, kann trotzdem keine Updates, Vorlagen oder Uebersetzungen unterschieben.
+SIGN_PUB = bytes.fromhex("7683fa8c7f9ed79a7040d51490a274c4b8fd7f9287983858d672d38e8ef88f47")
+_P = 2 ** 255 - 19
+_L = 2 ** 252 + 27742317777372353535851937790883648493
+_D = -121665 * pow(121666, _P - 2, _P) % _P
+_I = pow(2, (_P - 1) // 4, _P)
+
+
+def _ed_add(a, b):
+    x1, y1, z1, t1 = a
+    x2, y2, z2, t2 = b
+    A, B = (y1 - x1) * (y2 - x2) % _P, (y1 + x1) * (y2 + x2) % _P
+    C, D = t1 * 2 * _D * t2 % _P, z1 * 2 * z2 % _P
+    E, F, G, H = B - A, D - C, D + C, B + A
+    return E * F % _P, G * H % _P, F * G % _P, E * H % _P
+
+
+def _ed_mul(n, pt):
+    q = (0, 1, 1, 0)
+    while n > 0:
+        if n & 1:
+            q = _ed_add(q, pt)
+        pt = _ed_add(pt, pt)
+        n >>= 1
+    return q
+
+
+def _ed_x(y, sign):
+    if y >= _P:
+        return None
+    x2 = (y * y - 1) * pow(_D * y * y + 1, _P - 2, _P) % _P
+    if x2 == 0:
+        return None if sign else 0
+    x = pow(x2, (_P + 3) // 8, _P)
+    if (x * x - x2) % _P:
+        x = x * _I % _P
+    if (x * x - x2) % _P:
+        return None
+    return _P - x if (x & 1) != sign else x
+
+
+def _ed_point(b):
+    if len(b) != 32:
+        return None
+    y = int.from_bytes(b, "little")
+    sign, y = y >> 255, y & ((1 << 255) - 1)
+    x = _ed_x(y, sign)
+    return None if x is None else (x, y, 1, x * y % _P)
+
+
+_GY = 4 * pow(5, _P - 2, _P) % _P
+_G = (_ed_x(_GY, 0), _GY, 1, _ed_x(_GY, 0) * _GY % _P)
+
+
+def ed25519_verify(pub, msg, sig):
+    import hashlib
+    if len(pub) != 32 or len(sig) != 64:
+        return False
+    a, r = _ed_point(pub), _ed_point(sig[:32])
+    s = int.from_bytes(sig[32:], "little")
+    if a is None or r is None or s >= _L:
+        return False
+    h = int.from_bytes(hashlib.sha512(sig[:32] + pub + msg).digest(), "little") % _L
+    left, right = _ed_mul(s, _G), _ed_add(r, _ed_mul(h, a))
+    return (left[0] * right[2] - right[0] * left[2]) % _P == 0 and (left[1] * right[2] - right[1] * left[2]) % _P == 0
+
+
+def signed(data, sig_text):
+    """Passt die Signatur (base64) zu den Daten?"""
+    import base64
+    try:
+        return ed25519_verify(SIGN_PUB, data, base64.b64decode(sig_text.strip(), validate=True))
+    except (ValueError, TypeError):
+        return False
+
+
+def fetch_signature(url, timeout=15):
+    with urllib.request.urlopen(url + ".sig", timeout=timeout) as r:
+        return r.read(1024).decode("ascii", "replace")
+
+
 def language_table(code, refresh=False):
     """Uebersetzungen einer Sprache (deutscher Text -> Uebersetzung); einmal laden, dann gemerkt."""
     if code == "de" or code not in LANGUAGES:
@@ -103,8 +245,12 @@ def language_table(code, refresh=False):
     path = os.path.join(LANG_DIR, code + ".json")
     if refresh or not os.path.exists(path):
         try:
-            with urllib.request.urlopen(LANG_URL.format(repo=UPDATE_REPO, code=code), timeout=6) as r:
-                data = json.loads(r.read().decode("utf-8"))
+            url = LANG_URL.format(repo=UPDATE_REPO, code=code)
+            with urllib.request.urlopen(url, timeout=6) as r:
+                raw = r.read(4 * 1024 * 1024)
+            if not signed(raw, fetch_signature(url, 6)):
+                raise ValueError("Signatur")   # nicht von uns: gemerkte Fassung behalten
+            data = json.loads(raw.decode("utf-8"))
             if isinstance(data, dict):
                 os.makedirs(LANG_DIR, exist_ok=True)
                 tmp = f"{path}.{os.getpid()}.tmp"
@@ -1121,7 +1267,11 @@ def download_template(p, conditional=True):
             pass
     try:
         with urllib.request.urlopen(req, timeout=15) as r:
-            return json.loads(r.read().decode("utf-8")), r.headers.get("ETag")
+            raw, etag = r.read(4 * 1024 * 1024), r.headers.get("ETag")
+        if not signed(raw, fetch_signature(req.full_url)):
+            # nicht von uns signiert: nicht uebernehmen (Vorlagen koennen Treiberpakete installieren lassen)
+            raise RuntimeError(tr("Vorlage nicht vertrauenswürdig (Signatur fehlt oder passt nicht)."))
+        return json.loads(raw.decode("utf-8")), etag
     except urllib.error.HTTPError as e:
         if e.code == 304:
             return "unchanged", None
@@ -1358,7 +1508,7 @@ def server_request(method, path, data=None, token=None, url=None):
                                  data=json.dumps(data).encode("utf-8") if data is not None else None,
                                  headers={"Content-Type": "application/json", "Accept": "application/json",
                                           "User-Agent": f"PrintDock/{APP_VERSION}"})
-    token = token if token is not None else server_settings().value("server/token", "")
+    token = token if token is not None else secret_get("server/token")
     if token:
         req.add_header("Authorization", "Bearer " + token)
     try:
@@ -2428,6 +2578,8 @@ def install_update(tag):
     url = f"https://github.com/{UPDATE_REPO}/releases/download/{tag}/printdock.py"
     with urllib.request.urlopen(url, timeout=60) as r:
         data = r.read()
+    if not signed(data, fetch_signature(url, 30)):
+        raise RuntimeError(tr("Update nicht vertrauenswürdig (Signatur fehlt oder passt nicht) – nichts verändert."))
     compile(data, "printdock.py", "exec")   # kaputter Download ersetzt nie die laufende Fassung
     tmp = me + ".neu"
     with open(tmp, "wb") as f:
@@ -3300,7 +3452,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.load_cached_printers()
         QtCore.QTimer.singleShot(200, self.search)
         QtCore.QTimer.singleShot(1500, self.check_update)
-        if server_url() and not self.settings.value("server/token", "") and not os.environ.get("DZ_SELFTEST") \
+        if server_url() and not secret_get("server/token") and not os.environ.get("DZ_SELFTEST") \
                 and not self.settings.value("server/asked", False, type=bool):
             # Der Installer hat eine Server-Adresse eingetragen: einmal von selbst nach der Anmeldung fragen
             self.settings.setValue("server/asked", True)
@@ -3437,7 +3589,7 @@ class MainWindow(QtWidgets.QMainWindow):
         lay.addLayout(des_row)
         sg, sl = group(tr("PrintDock-Server"))
         srow = QtWidgets.QHBoxLayout()
-        if self.settings.value("server/token", ""):
+        if secret_get("server/token"):
             who = QtWidgets.QLabel(tr("Angemeldet als {0} bei {1}", self.settings.value("server/name", ""), server_url()))
             who.setWordWrap(True)
             srow.addWidget(who, 1)
@@ -3453,12 +3605,12 @@ class MainWindow(QtWidgets.QMainWindow):
         lay.addWidget(sg)
         pg, pl_ = group("Paperless-ngx")
         prow = QtWidgets.QHBoxLayout()
-        if self.settings.value("paperless/token", ""):
+        if secret_get("paperless/token"):
             who = QtWidgets.QLabel(tr("Verbunden mit {0}", self.settings.value("paperless/url", "")))
             who.setWordWrap(True)
             prow.addWidget(who, 1)
             off = QtWidgets.QPushButton(tr("Trennen"))
-            off.clicked.connect(lambda: (self.settings.remove("paperless/token"), self.sync_paperless(), d.accept(),
+            off.clicked.connect(lambda: (secret_set("paperless/token", ""), self.sync_paperless(), d.accept(),
                                          self.status.showMessage(tr("Getrennt. Das Token gilt in Paperless weiter – wer "
                                                                     "sichergehen will, erzeugt es dort im Profil neu."))))
             prow.addWidget(off)
@@ -4344,7 +4496,7 @@ class MainWindow(QtWidgets.QMainWindow):
         Laeuft im Hintergrund – Fehler des Servers werden gemerkt und danach im Fenster gemeldet."""
         self.server_problem = None
         found = discover()
-        if server_url() and server_settings().value("server/token", ""):
+        if server_url() and secret_get("server/token"):
             try:
                 merge_server_printers(found, server_printers())
             except ServerAuthError as e:
@@ -4362,7 +4514,7 @@ class MainWindow(QtWidgets.QMainWindow):
     def after_server_sync(self):
         problem = getattr(self, "server_problem", None)
         if problem and problem[0] == "auth":
-            self.settings.remove("server/token")
+            secret_set("server/token", "")
             self.status.showMessage(problem[1])
             QtCore.QTimer.singleShot(200, self.server_login_dialog)
         elif problem:
@@ -4435,7 +4587,7 @@ class MainWindow(QtWidgets.QMainWindow):
                 u, token, name, role = res
                 self.settings.setValue("server/url", u)
                 self.settings.setValue("server/user", user.text().strip())
-                self.settings.setValue("server/token", token)
+                secret_set("server/token", token)
                 protect_settings()
                 self.settings.setValue("server/name", name)
                 self.settings.setValue("server/role", role)
@@ -4449,10 +4601,10 @@ class MainWindow(QtWidgets.QMainWindow):
         d.exec()
 
     def server_logout(self):
-        token = self.settings.value("server/token", "")
+        token = secret_get("server/token")
         if token:
             bg(lambda: server_request("POST", "/api/v1/logout", {}, token=token))   # Fehler egal: lokal ist es weg
-        self.settings.remove("server/token")
+        secret_set("server/token", "")
         for p in self.printers:
             p.server_id, p.location = None, ""
         self.fill_printer_list()
@@ -5186,7 +5338,7 @@ class MainWindow(QtWidgets.QMainWindow):
         save.clicked.connect(self.save_scan)
         self.paperless_btn = QtWidgets.QPushButton(tr("An Paperless"))
         self.paperless_btn.clicked.connect(self.send_to_paperless)
-        self.paperless_btn.setVisible(bool(self.settings.value("paperless/token", "")))
+        self.paperless_btn.setVisible(bool(secret_get("paperless/token")))
         rot_l = QtWidgets.QPushButton("↺")
         rot_l.setToolTip(tr("Ausgewählte Seiten nach links drehen"))
         rot_l.clicked.connect(lambda: self.rotate_pages(90))
@@ -5778,7 +5930,7 @@ class MainWindow(QtWidgets.QMainWindow):
             self.scan_area_stack.setCurrentIndex(0)
 
     def sync_paperless(self):
-        self.paperless_btn.setVisible(bool(self.settings.value("paperless/token", "")))
+        self.paperless_btn.setVisible(bool(secret_get("paperless/token")))
 
     def paperless_dialog(self):
         d = QtWidgets.QDialog(self.top_parent())
@@ -5833,7 +5985,7 @@ class MainWindow(QtWidgets.QMainWindow):
                     return
                 self.settings.setValue("paperless/url", res[0])
                 self.settings.setValue("paperless/user", user.text().strip())
-                self.settings.setValue("paperless/token", res[1])
+                secret_set("paperless/token", res[1])
                 protect_settings()
                 self.sync_paperless()
                 self.status.showMessage(tr("Verbunden mit {0}", res[0]))
@@ -5852,7 +6004,7 @@ class MainWindow(QtWidgets.QMainWindow):
                                                    text="Scan " + time.strftime("%Y-%m-%d %H:%M"))
         if not ok:
             return
-        url, token = self.settings.value("paperless/url", ""), self.settings.value("paperless/token", "")
+        url, token = self.settings.value("paperless/url", ""), secret_get("paperless/token")
         dpi = getattr(self, "scan_dpi", "300")
         self.paperless_btn.setEnabled(False)
         self.status.showMessage(tr("Sende an Paperless …"))
@@ -5967,6 +6119,10 @@ def main():
     _bridge = Bridge()
     _bridge.call.connect(lambda fn: fn(), QtCore.Qt.QueuedConnection)
     protect_settings()
+    try:
+        migrate_secrets()
+    except OSError:
+        pass
     win = MainWindow()
     win.show()
     bg(refresh_languages)   # neue Uebersetzungen fuer das naechste Mal holen

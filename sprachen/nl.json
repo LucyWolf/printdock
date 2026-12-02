@@ -545,5 +545,8 @@
  "unbekannt": "onbekend",
  "Umleitung nach {0} abgelehnt": "Omleiding naar {0} geweigerd",
  "Getrennt. Das Token gilt in Paperless weiter – wer sichergehen will, erzeugt es dort im Profil neu.": "Losgekoppeld. Het token blijft geldig in Paperless – maak het voor de zekerheid opnieuw aan in je profiel.",
- "Unverschlüsselte Verbindung (http) ins Internet abgelehnt – bitte die https-Adresse nehmen.": "Onversleutelde verbinding (http) naar internet geweigerd – gebruik het https-adres."
+ "Unverschlüsselte Verbindung (http) ins Internet abgelehnt – bitte die https-Adresse nehmen.": "Onversleutelde verbinding (http) naar internet geweigerd – gebruik het https-adres.",
+ "Vorlage nicht vertrauenswürdig (Signatur fehlt oder passt nicht).": "Sjabloon niet vertrouwd (handtekening ontbreekt of klopt niet).",
+ "Update nicht vertrauenswürdig (Signatur fehlt oder passt nicht) – nichts verändert.": "Update niet vertrouwd (handtekening ontbreekt of klopt niet) – niets gewijzigd.",
+ "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "Het gedownloade bestand is niet door PrintDock ondertekend – afgebroken, niets geïnstalleerd."
 }

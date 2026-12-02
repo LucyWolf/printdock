@@ -24,6 +24,11 @@ z. B. „HP Officejet Pro 8620“ → `hp-officejet-pro-8620.json`.
 | `hinweise_<sprache>` | dieselben Hinweise übersetzt, z. B. `hinweise_en`, `hinweise_fr` (Kürzel wie in `sprachen/`) | Englisch, sonst `hinweise` |
 | `bild` | Gerätebild **in der Vorlage selbst**: `data:image/png;base64,…` (PNG mit durchsichtigem Hintergrund, etwa 400 px, höchstens 150 KB). Kommt mit jeder Vorlagen-Version mit; ein selbst gewähltes Bild bleibt | Druckersymbol |
 
+**Jede Vorlage braucht eine Signatur** (`<name>.json.sig`), sonst nimmt PrintDock sie nicht an – Vorlagen können
+Treiberpakete installieren lassen. Signiert wird mit `tools/signieren.py` (der Commit-Hook macht das selbst); der
+Schlüssel liegt nur bei der Entwicklerin. Vorschläge für neue Vorlagen bitte als Issue oder Pull Request – sie werden
+dann hier signiert.
+
 Eine neue Vorlage ist nach dem Hochladen sofort für alle da – ohne neue App-Version.
 Bereits gemerkte Vorlagen liegen unter `~/.local/share/printdock/vorlagen/` und werden stündlich neu geholt.
 

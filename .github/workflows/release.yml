@@ -55,6 +55,7 @@ jobs:
           pip install -q pyflakes && python3 -m pyflakes printdock.py
           for f in linux/*.sh; do bash -n "$f"; done
           python3 tools/sprachen_pruefen.py
+          python3 tools/signieren.py --pruefen   # PrintDock nimmt nur Signiertes an
       - name: Release erstellen
         if: steps.v.outputs.neu == 'ja'
         run: |
@@ -66,7 +67,7 @@ jobs:
             cp printdock.py /tmp/druckzentrale.py; cp linux/PrintDock-installieren.sh /tmp/Druckzentrale-installieren.sh
             EXTRA=(/tmp/druckzentrale.py /tmp/Druckzentrale-installieren.sh)
           fi
-          gh release create "v$VER" printdock.py linux/PrintDock-installieren.sh \
+          gh release create "v$VER" printdock.py printdock.py.sig linux/PrintDock-installieren.sh \
             linux/PrintDock-arch-installer.desktop linux/PrintDock-deb-installer.desktop \
             linux/PrintDock-installer.desktop "${EXTRA[@]}" --target "$GITHUB_SHA" \
             --title "PrintDock v$VER" --generate-notes --latest

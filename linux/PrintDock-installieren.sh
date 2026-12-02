@@ -248,6 +248,20 @@ if [ -z "$APP_SRC" ]; then
     note "$(T "Lade die neueste Version herunter …")"
     curl -fsSL --retry 2 --connect-timeout 20 --max-time 300 -o "$TMP_APP" "$RELEASE_URL/printdock.py" \
         || fail "$(T "Download fehlgeschlagen.\nBesteht eine Internetverbindung?")"
+    # Signatur pruefen (Ed25519, braucht OpenSSL 3): nur, was die Entwicklerin signiert hat, wird installiert
+    if command -v openssl >/dev/null 2>&1 && openssl version | grep -q '^OpenSSL [3-9]'; then
+        SIGDIR="$(mktemp -d)"
+        printf '%s\n' "-----BEGIN PUBLIC KEY-----" "MCowBQYDK2VwAyEAdoP6jH+e15pwQNUUkKJ0xLj9f5KHmDhY1nLTjo74j0c=" \
+            "-----END PUBLIC KEY-----" > "$SIGDIR/pub.pem"
+        if ! curl -fsSL --retry 2 --connect-timeout 20 --max-time 60 "$RELEASE_URL/printdock.py.sig" 2>/dev/null \
+                | base64 -d > "$SIGDIR/sig" 2>/dev/null \
+            || ! openssl pkeyutl -verify -pubin -inkey "$SIGDIR/pub.pem" -rawin -in "$TMP_APP" \
+                -sigfile "$SIGDIR/sig" >/dev/null 2>&1; then
+            rm -rf "$SIGDIR"
+            fail "$(T "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.")"
+        fi
+        rm -rf "$SIGDIR"
+    fi
     APP_SRC="$TMP_APP"
 fi
 
