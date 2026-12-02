@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.86"
+APP_VERSION = "1.0.87"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -2572,29 +2572,117 @@ class SetupWizard(QtWidgets.QDialog):
                    tr("\n\nTestseite gesendet.") if ok else tr("\n\nTestseite fehlgeschlagen: {0}", res))))
 
 
-# ---------- Optik: schlicht, folgt dem Systemthema (hell/dunkel wie im Desktop eingestellt) ----------
+# ---------- Optik: Designs passend zum System, jeweils hell und dunkel wie im Desktop eingestellt ----------
 ACCENT, ACCENT_H = "#12A594", "#0E8C7E"
 THEME = {}
+# r = Ecken (Karte, Kopfkarte, Feld, Knopf, Hauptknopf, Listeneintrag); accent None = Akzentfarbe des Systems
+DESIGNS = {
+    "printdock": {"accent": "#12A594", "r": (16, 20, 10, 10, 18, 10), "font": "",
+                  "dark": {"bg": "#121418", "side": "#0C0E11", "card": "#1C1F25", "card_h": "#252A32", "text": "#EEF1F5",
+                           "dim": "#9AA3AE", "track": "#2E333C", "line": "#2A2F37", "field": "#16191E"},
+                  "light": {"bg": "#F3F5F8", "side": "#E8ECF1", "card": "#FFFFFF", "card_h": "#F0F3F7", "text": "#1A1D22",
+                            "dim": "#6B7480", "track": "#E2E6EB", "line": "#DDE2E8", "field": "#FFFFFF"}},
+    "kde": {"accent": None, "fallback": "#3DAEE9", "r": (8, 10, 5, 5, 5, 4), "font": "Noto Sans",
+            "dark": {"bg": "#202326", "side": "#1B1E20", "card": "#292C30", "card_h": "#31363B", "text": "#FCFCFC",
+                     "dim": "#A1A9B1", "track": "#3B4045", "line": "#3D4248", "field": "#141618"},
+            "light": {"bg": "#EFF0F1", "side": "#E3E5E7", "card": "#FFFFFF", "card_h": "#E9EBED", "text": "#232629",
+                      "dim": "#707D8A", "track": "#DEE0E2", "line": "#C9CDD0", "field": "#FFFFFF"}},
+    "cachyos": {"accent": "#00B894", "r": (8, 10, 5, 5, 5, 4), "font": "Noto Sans",
+                "dark": {"bg": "#181A1F", "side": "#121418", "card": "#21252C", "card_h": "#2A2F38", "text": "#ECEFF4",
+                         "dim": "#9BA4B0", "track": "#333944", "line": "#323844", "field": "#14161A"},
+                "light": {"bg": "#EEF1F2", "side": "#E2E7E8", "card": "#FFFFFF", "card_h": "#E7ECEC", "text": "#1F2428",
+                          "dim": "#687580", "track": "#DCE2E3", "line": "#C8D0D2", "field": "#FFFFFF"}},
+    "gnome": {"accent": "#3584E4", "r": (12, 14, 6, 6, 18, 6), "font": "Cantarell",
+              "dark": {"bg": "#242424", "side": "#2E2E32", "card": "#303030", "card_h": "#3A3A3A", "text": "#FFFFFF",
+                       "dim": "#A8A8A8", "track": "#444444", "line": "#3D3D3D", "field": "#1E1E1E"},
+              "light": {"bg": "#FAFAFB", "side": "#EBEBED", "card": "#FFFFFF", "card_h": "#F0F0F2", "text": "#2E2E32",
+                        "dim": "#707075", "track": "#E2E2E5", "line": "#DEDEE0", "field": "#FFFFFF"}},
+    "win11": {"accent": None, "fallback": "#0067C0", "fallback_dark": "#4CC2FF", "r": (8, 8, 4, 4, 4, 4),
+              "font": "Segoe UI Variable Text", "subtle_select": True,
+              "dark": {"bg": "#202020", "side": "#1C1C1C", "card": "#2B2B2B", "card_h": "#323232", "text": "#FFFFFF",
+                       "dim": "#C5C5C5", "track": "#3A3A3A", "line": "#383838", "field": "#2D2D2D"},
+              "light": {"bg": "#F3F3F3", "side": "#EEEEEE", "card": "#FBFBFB", "card_h": "#F5F5F5", "text": "#1A1A1A",
+                        "dim": "#5F5F5F", "track": "#E5E5E5", "line": "#E0E0E0", "field": "#FFFFFF"}},
+}
+DESIGN_NAMES = {"printdock": "PrintDock", "kde": "KDE Plasma", "cachyos": "CachyOS", "gnome": "GNOME",
+                "win11": "Windows 11"}
+
+
+def detect_design():
+    """Welches Design passt zum laufenden System."""
+    if WINDOWS:
+        return "win11"
+    desk = (os.environ.get("XDG_CURRENT_DESKTOP", "") + ":" + os.environ.get("DESKTOP_SESSION", "")).lower()
+    if "kde" in desk or "plasma" in desk:
+        try:
+            ids = re.findall(r"^(?:ID|ID_LIKE)=\"?([^\"\n]+)", open("/etc/os-release").read(), re.M)
+        except OSError:
+            ids = []
+        return "cachyos" if any("cachyos" in i for i in ids) else "kde"
+    if any(x in desk for x in ("gnome", "unity", "ubuntu", "pantheon", "budgie", "cinnamon")):
+        return "gnome"
+    return "printdock"
+
+
+def current_design():
+    d = QtCore.QSettings("printdock", "printdock").value("design", "auto") or "auto"
+    return detect_design() if d not in DESIGNS else d
+
+
+def system_accent(dark, design):
+    """Akzentfarbe aus Windows (Registry) bzw. KDE (kdeglobals); None, wenn keine eingestellt."""
+    try:
+        if design == "win11":
+            if not WINDOWS:
+                return None
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\DWM") as k:
+                v = winreg.QueryValueEx(k, "AccentColor")[0] & 0xFFFFFF   # ABGR
+            c = QtGui.QColor(v & 0xFF, (v >> 8) & 0xFF, (v >> 16) & 0xFF)
+            return (c.lighter(160) if dark else c).name()   # wie Windows: im Dunkeln die helle Abstufung
+        if design != "kde":
+            return None
+        path = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "kdeglobals")
+        txt = open(path, encoding="utf-8", errors="replace").read()
+        sec = lambda n: (re.search(r"^\[" + re.escape(n) + r"\]\n(.*?)(?=^\[|\Z)", txt, re.S | re.M) or [None, ""])[1]
+        m = re.search(r"^AccentColor=(\d+),(\d+),(\d+)", sec("General"), re.M) or \
+            re.search(r"^BackgroundNormal=(\d+),(\d+),(\d+)", sec("Colors:Selection"), re.M)
+        if m:
+            return QtGui.QColor(*(int(x) for x in m.groups())).name()
+    except Exception:
+        pass
+    return None
 
 
 def make_qss():
-    """Modernes Schema: Karten ohne Rahmen, runde Ecken, eigene Akzentfarbe; hell oder dunkel wie das System."""
+    """Karten ohne Rahmen, Ecken, Schrift und Akzentfarbe je Design; hell oder dunkel wie das System."""
+    global ACCENT, ACCENT_H
     win = QtWidgets.QApplication.palette().color(QtGui.QPalette.Window)
     dark = win.lightness() < 128
-    THEME.update({"bg": "#121418", "side": "#0C0E11", "card": "#1C1F25", "card_h": "#252A32", "text": "#EEF1F5",
-                  "dim": "#9AA3AE", "track": "#2E333C", "line": "#2A2F37", "field": "#16191E"} if dark else
-                 {"bg": "#F3F5F8", "side": "#E8ECF1", "card": "#FFFFFF", "card_h": "#F0F3F7", "text": "#1A1D22",
-                  "dim": "#6B7480", "track": "#E2E6EB", "line": "#DDE2E8", "field": "#FFFFFF"})
+    name = current_design()
+    ds = DESIGNS[name]
+    THEME.clear()
+    THEME.update(ds["dark" if dark else "light"])
+    acc = ds["accent"] or system_accent(dark, name) or (ds.get("fallback_dark") if dark else None) or ds["fallback"]
+    c = QtGui.QColor(acc)
+    ACCENT, ACCENT_H = c.name(), (c.lighter(115) if dark else c.darker(115)).name()
+    on_acc = "#000000" if c.lightnessF() > 0.62 else "#FFFFFF"   # Schrift auf der Akzentfarbe lesbar
+    rgb = f"{c.red()},{c.green()},{c.blue()}"
+    rc, rh, rf, rb, rp, ri = ds["r"]
+    font = f"font-family: '{ds['font']}';" if ds["font"] else ""
+    sel = (f"background: {THEME['card_h']}; color: {THEME['text']}; border-left: 3px solid {ACCENT};"
+           if ds.get("subtle_select") else f"background: {ACCENT}; color: {on_acc};")
+    THEME.update({"on_acc": on_acc})
     t = THEME
     return f"""
 QMainWindow, QDialog, QStackedWidget, QScrollArea, QScrollArea > QWidget > QWidget {{ background: {t['bg']}; }}
-QWidget {{ color: {t['text']}; font-size: 14px; }}
+QWidget {{ color: {t['text']}; font-size: 14px; {font} }}
 QWidget#side {{ background: {t['side']}; }}
 QLabel {{ background: transparent; }}
-QFrame#group, QFrame#tile {{ background: {t['card']}; border: none; border-radius: 16px; }}
+QFrame#group, QFrame#tile {{ background: {t['card']}; border: none; border-radius: {rc}px; }}
 QFrame#tile:hover {{ background: {t['card_h']}; }}
-QFrame#hero {{ border: none; border-radius: 20px;
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 {t['card']}, stop:1 rgba(18,165,148,0.22)); }}
+QFrame#hero {{ border: none; border-radius: {rh}px;
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 {t['card']}, stop:1 rgba({rgb},0.22)); }}
 QLabel#title {{ font-size: 26px; font-weight: 700; }}
 QLabel#big {{ font-size: 34px; font-weight: 700; }}
 QLabel#h2 {{ font-size: 16px; font-weight: 700; }}
@@ -2604,23 +2692,23 @@ QLabel#chip_ok, QLabel#chip_warn, QLabel#chip_off, QLabel#badge {{ border-radius
 QLabel#chip_ok {{ background: rgba(46,158,91,0.18); color: #2FAE66; }}
 QLabel#chip_warn {{ background: rgba(217,119,6,0.18); color: #E08A0B; }}
 QLabel#chip_off {{ background: {t['track']}; color: {t['dim']}; }}
-QLabel#badge {{ background: rgba(18,165,148,0.14); color: {ACCENT}; font-weight: 500; }}
+QLabel#badge {{ background: rgba({rgb},0.14); color: {ACCENT}; font-weight: 500; }}
 QListWidget#nav, QListWidget#printers {{ border: none; background: transparent; outline: none; }}
-QListWidget#nav::item, QListWidget#printers::item {{ padding: 9px 10px; border-radius: 10px; margin: 1px 0; }}
+QListWidget#nav::item, QListWidget#printers::item {{ padding: 9px 10px; border-radius: {ri}px; margin: 1px 0; }}
 QListWidget#nav::item:hover, QListWidget#printers::item:hover {{ background: {t['card_h']}; }}
-QListWidget#nav::item:selected, QListWidget#printers::item:selected {{ background: {ACCENT}; color: #FFFFFF; }}
-QPushButton {{ background: {t['card_h']}; border: none; border-radius: 10px; padding: 8px 14px; }}
+QListWidget#nav::item:selected, QListWidget#printers::item:selected {{ {sel} }}
+QPushButton {{ background: {t['card_h']}; border: none; border-radius: {rb}px; padding: 8px 14px; }}
 QFrame#group QPushButton, QFrame#hero QPushButton {{ background: {t['track']}; }}
 QPushButton:hover, QFrame#group QPushButton:hover {{ background: {t['line']}; }}
 QPushButton:disabled {{ color: {t['dim']}; }}
 QPushButton#primary, QFrame#group QPushButton#primary, QFrame#hero QPushButton#primary {{
-    background: {ACCENT}; color: #FFFFFF; border-radius: 18px; padding: 8px 20px; font-weight: 700; }}
+    background: {ACCENT}; color: {on_acc}; border-radius: {rp}px; padding: 8px 20px; font-weight: 700; }}
 QPushButton#primary:hover, QFrame#group QPushButton#primary:hover {{ background: {ACCENT_H}; }}
 QPushButton#primary:disabled {{ background: {t['track']}; color: {t['dim']}; }}
 QComboBox, QLineEdit, QSpinBox, QPlainTextEdit, QListWidget {{ background: {t['field']}; border: 1px solid {t['line']};
-    border-radius: 10px; padding: 6px 8px; }}
-QComboBox QAbstractItemView {{ background: {t['card']}; selection-background-color: {ACCENT}; selection-color: #FFFFFF; }}
-QListWidget::item:selected {{ background: {ACCENT}; color: #FFFFFF; border-radius: 6px; }}
+    border-radius: {rf}px; padding: 6px 8px; }}
+QComboBox QAbstractItemView {{ background: {t['card']}; selection-background-color: {ACCENT}; selection-color: {on_acc}; }}
+QListWidget::item:selected {{ background: {ACCENT}; color: {on_acc}; border-radius: 6px; }}
 QCheckBox::indicator:checked {{ background: {ACCENT}; border-radius: 4px; }}
 QProgressBar {{ background: {t['track']}; border: none; border-radius: 4px; max-height: 8px; }}
 QProgressBar::chunk {{ background: {ACCENT}; border-radius: 4px; }}
@@ -2629,7 +2717,7 @@ QScrollBar:vertical {{ background: transparent; width: 10px; }}
 QScrollBar::handle:vertical {{ background: {t['line']}; border-radius: 5px; min-height: 30px; }}
 QScrollBar::add-line, QScrollBar::sub-line {{ height: 0; }}
 QMenu {{ background: {t['card']}; border: 1px solid {t['line']}; }}
-QMenu::item:selected {{ background: {ACCENT}; color: #FFFFFF; }}
+QMenu::item:selected {{ background: {ACCENT}; color: {on_acc}; }}
 """
 
 
@@ -3025,6 +3113,24 @@ class MainWindow(QtWidgets.QMainWindow):
         lang_row.addWidget(lang)
         lang_row.addStretch(1)
         lay.addLayout(lang_row)
+        # Design: passend zum System (KDE, CachyOS, GNOME, Windows 11) oder das eigene; hell/dunkel folgt dem System
+        des_row = QtWidgets.QHBoxLayout()
+        des_row.addWidget(QtWidgets.QLabel("🎨  " + tr("Design")))
+        des = QtWidgets.QComboBox()
+        des.addItem(tr("Automatisch ({0})", DESIGN_NAMES[detect_design()]), "auto")
+        for code, name in DESIGN_NAMES.items():
+            des.addItem(name, code)
+        des.setCurrentIndex(max(0, des.findData(self.settings.value("design", "auto") or "auto")))
+
+        def set_design(_i):
+            self.settings.setValue("design", des.currentData())
+            self.setStyleSheet(make_qss())
+            d.setStyleSheet(make_qss())
+            self.build_overview()
+        des.currentIndexChanged.connect(set_design)
+        des_row.addWidget(des)
+        des_row.addStretch(1)
+        lay.addLayout(des_row)
         sg, sl = group(tr("PrintDock-Server"))
         srow = QtWidgets.QHBoxLayout()
         if self.settings.value("server/token", ""):

@@ -535,5 +535,7 @@
  "Suche nach Vorlagen-Update …": "Пошук оновлення шаблону …",
  "Neue Vorlage verfügbar: v{0}": "Доступний новий шаблон: v{0}",
  "Vorlage ist aktuell (v{0}).": "Шаблон актуальний (v{0}).",
- "Vorlage ist aktuell.": "Шаблон актуальний."
+ "Vorlage ist aktuell.": "Шаблон актуальний.",
+ "Design": "Оформлення",
+ "Automatisch ({0})": "Автоматично ({0})"
 }

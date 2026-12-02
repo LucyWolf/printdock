@@ -535,5 +535,7 @@
  "Suche nach Vorlagen-Update …": "Recherche d'une mise à jour du modèle …",
  "Neue Vorlage verfügbar: v{0}": "Nouveau modèle disponible : v{0}",
  "Vorlage ist aktuell (v{0}).": "Le modèle est à jour (v{0}).",
- "Vorlage ist aktuell.": "Le modèle est à jour."
+ "Vorlage ist aktuell.": "Le modèle est à jour.",
+ "Design": "Thème",
+ "Automatisch ({0})": "Automatique ({0})"
 }
