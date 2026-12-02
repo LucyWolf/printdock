@@ -544,5 +544,6 @@
  "vorhanden": "есть",
  "unbekannt": "неизвестно",
  "Umleitung nach {0} abgelehnt": "Перенаправление на {0} отклонено",
- "Getrennt. Das Token gilt in Paperless weiter – wer sichergehen will, erzeugt es dort im Profil neu.": "Отключено. Токен в Paperless остаётся действительным – для надёжности создайте новый в профиле."
+ "Getrennt. Das Token gilt in Paperless weiter – wer sichergehen will, erzeugt es dort im Profil neu.": "Отключено. Токен в Paperless остаётся действительным – для надёжности создайте новый в профиле.",
+ "Unverschlüsselte Verbindung (http) ins Internet abgelehnt – bitte die https-Adresse nehmen.": "Незашифрованное соединение (http) с интернетом отклонено – используйте адрес https."
 }

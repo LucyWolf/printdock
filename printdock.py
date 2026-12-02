@@ -42,7 +42,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.97"
+APP_VERSION = "1.0.98"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -126,10 +126,22 @@ _TR = language_table(LANG)
 _TR_FALLBACK = language_table("en") if LANG not in ("de", "en") else {}
 
 
+def _fields(fmt):
+    import string
+    try:
+        return {f for _, f, _, _ in string.Formatter().parse(fmt) if f is not None}
+    except ValueError:
+        return {"<kaputt>"}
+
+
 def tr(text, *args):
     """Text in der gewaehlten Sprache; Platzhalter {0}, {1} … werden mit args gefuellt."""
     t = _TR.get(text) or _TR_FALLBACK.get(text) or text
     if args:
+        # Uebersetzungen kommen aus dem Netz: nur die Platzhalter des Originals ({0}, {1} …) zulassen –
+        # „{0.__class__…}“ o. Ae. koennte sonst Programminterna in die Oberflaeche holen
+        if t is not text and _fields(t) - _fields(text):
+            t = text
         try:
             return t.format(*args)
         except (IndexError, KeyError, ValueError):
@@ -1300,6 +1312,26 @@ def server_url():
     return url.rstrip("/")
 
 
+def local_address(url):
+    """Liegt die Adresse im eigenen Netz (localhost, private IP, .lan/.local/.home.arpa/.internal, Name ohne Punkt)?"""
+    import ipaddress
+    host = urllib.parse.urlsplit(url).hostname or ""
+    try:
+        ip = ipaddress.ip_address(host)
+        return ip.is_private or ip.is_loopback or ip.is_link_local
+    except ValueError:
+        pass
+    host = host.lower().rstrip(".")
+    return bool(host) and ("." not in host or host == "localhost" or
+                           host.endswith((".lan", ".local", ".home.arpa", ".internal", ".intranet", ".fritz.box")))
+
+
+def check_transport(url):
+    """Unverschluesselt nur im eigenen Netz: Passwort und Token gehen sonst lesbar durchs Internet."""
+    if url.startswith("http://") and not local_address(url):
+        raise RuntimeError(tr("Unverschlüsselte Verbindung (http) ins Internet abgelehnt – bitte die https-Adresse nehmen."))
+
+
 def server_insecure(url):
     """http:// ausserhalb des eigenen Rechners: Passwort und Token gingen unverschluesselt durchs Netz."""
     return url.startswith("http://") and not re.match(r"http://(localhost|127\.0\.0\.1)(:|/|$)", url)
@@ -1321,6 +1353,7 @@ def server_request(method, path, data=None, token=None, url=None):
         raise RuntimeError(tr("Kein Server eingetragen."))
     if not url.startswith(("https://", "http://")):
         url = "https://" + url
+    check_transport(url)
     req = urllib.request.Request(url + path, method=method,
                                  data=json.dumps(data).encode("utf-8") if data is not None else None,
                                  headers={"Content-Type": "application/json", "Accept": "application/json",
@@ -1502,6 +1535,7 @@ def _paperless_url(url):
 
 
 def paperless_token(url, user, password):
+    check_transport(_paperless_url(url))
     req = urllib.request.Request(_paperless_url(url) + "/api/token/", method="POST",
                                  data=json.dumps({"username": user, "password": password}).encode("utf-8"),
                                  headers={"Content-Type": "application/json", "Accept": "application/json"})
@@ -1533,6 +1567,7 @@ def safe_file_title(title):
 
 def paperless_upload(url, token, pdf, title):
     """PDF hochladen (POST /api/documents/post_document/); Paperless verarbeitet es danach selbst."""
+    check_transport(url)
     boundary = "printdock" + os.urandom(8).hex()
     # Titel ohne Steuerzeichen/Zeilenumbrueche: sonst liessen sich eigene Formularfelder einschleusen
     title = re.sub(r"[\x00-\x1f\x7f]+", " ", title).strip()[:128] or "Scan"

@@ -544,5 +544,6 @@
  "vorhanden": "aanwezig",
  "unbekannt": "onbekend",
  "Umleitung nach {0} abgelehnt": "Omleiding naar {0} geweigerd",
- "Getrennt. Das Token gilt in Paperless weiter – wer sichergehen will, erzeugt es dort im Profil neu.": "Losgekoppeld. Het token blijft geldig in Paperless – maak het voor de zekerheid opnieuw aan in je profiel."
+ "Getrennt. Das Token gilt in Paperless weiter – wer sichergehen will, erzeugt es dort im Profil neu.": "Losgekoppeld. Het token blijft geldig in Paperless – maak het voor de zekerheid opnieuw aan in je profiel.",
+ "Unverschlüsselte Verbindung (http) ins Internet abgelehnt – bitte die https-Adresse nehmen.": "Onversleutelde verbinding (http) naar internet geweigerd – gebruik het https-adres."
 }
