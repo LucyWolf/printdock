@@ -509,5 +509,9 @@
  "Bereich in der großen Ansicht mit der Maus aufziehen – er wird schwarz übermalt, z. B. Zugangsnummer oder Foto auf einer Ausweiskopie.": "Büyük görünümde fareyle bir alan seçin – siyaha boyanır, ör. kimlik kopyasındaki erişim numarası veya fotoğraf.",
  "Rückgängig": "Geri al",
  "300 dpi (empfohlen)": "300 dpi (önerilen)",
- "Beide Seiten (vorne und hinten)": "İki yüz (ön ve arka)"
+ "Beide Seiten (vorne und hinten)": "İki yüz (ön ve arka)",
+ "Hole die Vorlage neu …": "Şablon yeniden alınıyor …",
+ "Vorlage aktualisiert: {0}": "Şablon güncellendi: {0}",
+ "Vorlage aktualisieren": "Şablonu güncelle",
+ "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Saatlik denetimi beklemeden bu yazıcının şablonunu hemen yeniden al."
 }

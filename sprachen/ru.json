@@ -509,5 +509,9 @@
  "Bereich in der großen Ansicht mit der Maus aufziehen – er wird schwarz übermalt, z. B. Zugangsnummer oder Foto auf einer Ausweiskopie.": "Выделите мышью область в большом просмотре – она будет закрашена чёрным, например номер доступа или фото на копии удостоверения.",
  "Rückgängig": "Отменить",
  "300 dpi (empfohlen)": "300 dpi (рекомендуется)",
- "Beide Seiten (vorne und hinten)": "Обе стороны (лицевая и оборотная)"
+ "Beide Seiten (vorne und hinten)": "Обе стороны (лицевая и оборотная)",
+ "Hole die Vorlage neu …": "Повторная загрузка шаблона …",
+ "Vorlage aktualisiert: {0}": "Шаблон обновлён: {0}",
+ "Vorlage aktualisieren": "Обновить шаблон",
+ "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Загрузить шаблон этого принтера сразу, не дожидаясь ежечасной проверки."
 }

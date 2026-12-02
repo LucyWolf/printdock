@@ -509,5 +509,9 @@
  "Bereich in der großen Ansicht mit der Maus aufziehen – er wird schwarz übermalt, z. B. Zugangsnummer oder Foto auf einer Ausweiskopie.": "Zaznacz myszą obszar w dużym podglądzie – zostanie zamalowany na czarno, np. numer dostępu lub zdjęcie na kopii dowodu.",
  "Rückgängig": "Cofnij",
  "300 dpi (empfohlen)": "300 dpi (zalecane)",
- "Beide Seiten (vorne und hinten)": "Obie strony (przód i tył)"
+ "Beide Seiten (vorne und hinten)": "Obie strony (przód i tył)",
+ "Hole die Vorlage neu …": "Ponowne pobieranie szablonu …",
+ "Vorlage aktualisiert: {0}": "Zaktualizowano szablon: {0}",
+ "Vorlage aktualisieren": "Aktualizuj szablon",
+ "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Pobierz szablon tej drukarki od razu, zamiast czekać na cogodzinne sprawdzenie."
 }

@@ -509,5 +509,9 @@
  "Bereich in der großen Ansicht mit der Maus aufziehen – er wird schwarz übermalt, z. B. Zugangsnummer oder Foto auf einer Ausweiskopie.": "Arrastra con el ratón sobre una zona de la vista grande: se pinta de negro, p. ej. el número de acceso o la foto en una copia del DNI.",
  "Rückgängig": "Deshacer",
  "300 dpi (empfohlen)": "300 ppp (recomendado)",
- "Beide Seiten (vorne und hinten)": "Ambas caras (anverso y reverso)"
+ "Beide Seiten (vorne und hinten)": "Ambas caras (anverso y reverso)",
+ "Hole die Vorlage neu …": "Volviendo a cargar la plantilla …",
+ "Vorlage aktualisiert: {0}": "Plantilla actualizada: {0}",
+ "Vorlage aktualisieren": "Actualizar plantilla",
+ "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Cargar ahora mismo la plantilla de esta impresora en lugar de esperar a la comprobación horaria."
 }

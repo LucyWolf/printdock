@@ -509,5 +509,9 @@
  "Bereich in der großen Ansicht mit der Maus aufziehen – er wird schwarz übermalt, z. B. Zugangsnummer oder Foto auf einer Ausweiskopie.": "大きな表示でマウスを使って範囲を選ぶと黒く塗りつぶされます（身分証コピーのアクセス番号や写真など）。",
  "Rückgängig": "元に戻す",
  "300 dpi (empfohlen)": "300 dpi（推奨）",
- "Beide Seiten (vorne und hinten)": "両面（表と裏）"
+ "Beide Seiten (vorne und hinten)": "両面（表と裏）",
+ "Hole die Vorlage neu …": "テンプレートを再取得中 …",
+ "Vorlage aktualisiert: {0}": "テンプレートを更新しました：{0}",
+ "Vorlage aktualisieren": "テンプレートを更新",
+ "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "1 時間ごとの確認を待たずに、このプリンターのテンプレートを今すぐ取得します。"
 }

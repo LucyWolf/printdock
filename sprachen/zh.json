@@ -509,5 +509,9 @@
  "Bereich in der großen Ansicht mit der Maus aufziehen – er wird schwarz übermalt, z. B. Zugangsnummer oder Foto auf einer Ausweiskopie.": "在大图中用鼠标框选一个区域 – 它会被涂成黑色，例如证件复印件上的访问号码或照片。",
  "Rückgängig": "撤销",
  "300 dpi (empfohlen)": "300 dpi（推荐）",
- "Beide Seiten (vorne und hinten)": "双面（正面和背面）"
+ "Beide Seiten (vorne und hinten)": "双面（正面和背面）",
+ "Hole die Vorlage neu …": "正在重新获取模板 …",
+ "Vorlage aktualisiert: {0}": "模板已更新：{0}",
+ "Vorlage aktualisieren": "更新模板",
+ "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "立即重新获取此打印机的模板，而不必等待每小时的检查。"
 }

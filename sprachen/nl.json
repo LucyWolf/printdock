@@ -509,5 +509,9 @@
  "Bereich in der großen Ansicht mit der Maus aufziehen – er wird schwarz übermalt, z. B. Zugangsnummer oder Foto auf einer Ausweiskopie.": "Sleep met de muis over een gebied in de grote weergave – het wordt zwart gemaakt, bijv. het toegangsnummer of de foto op een ID-kopie.",
  "Rückgängig": "Ongedaan maken",
  "300 dpi (empfohlen)": "300 dpi (aanbevolen)",
- "Beide Seiten (vorne und hinten)": "Beide kanten (voor- en achterkant)"
+ "Beide Seiten (vorne und hinten)": "Beide kanten (voor- en achterkant)",
+ "Hole die Vorlage neu …": "Sjabloon wordt opnieuw opgehaald …",
+ "Vorlage aktualisiert: {0}": "Sjabloon bijgewerkt: {0}",
+ "Vorlage aktualisieren": "Sjabloon bijwerken",
+ "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Het sjabloon van deze printer meteen opnieuw ophalen in plaats van te wachten op de controle van elk uur."
 }

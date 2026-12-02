@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.65"
+APP_VERSION = "1.0.66"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -1067,13 +1067,13 @@ def template_hints(tmpl):
     return tmpl.get("hinweise") or []
 
 
-def fetch_template(p):
-    """Passende Vorlage herunterladen und merken (auch „keine vorhanden“); einmal am Tag neu nachsehen,
-    damit Ergaenzungen an der Vorlage auch bei schon eingebundenen Druckern ankommen."""
+def fetch_template(p, force=False):
+    """Passende Vorlage herunterladen und merken (auch „keine vorhanden“); stuendlich neu nachsehen, damit
+    Ergaenzungen auch bei schon eingebundenen Druckern ankommen. force: jetzt sofort (Knopf „Vorlage aktualisieren“)."""
     path = os.path.join(TEMPLATE_DIR, template_slug(p) + ".json")
     had_official = bool(read_json(path))
     try:
-        fresh = time.time() - os.path.getmtime(path) < 3600   # stuendlich: Korrekturen kommen am selben Tag an
+        fresh = not force and time.time() - os.path.getmtime(path) < 3600   # stuendlich
     except OSError:
         fresh = False
     if not fresh:
@@ -2932,6 +2932,10 @@ class MainWindow(QtWidgets.QMainWindow):
             own_btn = QtWidgets.QPushButton(tr("Eigenschaften festlegen…"))
             own_btn.clicked.connect(lambda: self.edit_properties(p))
             rep_row.addWidget(own_btn)
+        upd_btn = QtWidgets.QPushButton(tr("Vorlage aktualisieren"))
+        upd_btn.setToolTip(tr("Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten."))
+        upd_btn.clicked.connect(lambda: self.refresh_template(p))
+        rep_row.addWidget(upd_btn)
         rep_btn = QtWidgets.QPushButton(tr("Drucker melden…"))
         rep_btn.clicked.connect(lambda: self.report_printer(p))
         rep_row.addWidget(rep_btn)
@@ -3773,6 +3777,23 @@ class MainWindow(QtWidgets.QMainWindow):
                 self.ov_hints.addWidget(lab)
         except (AttributeError, RuntimeError):
             pass
+        # Die Scan-Einstellungen sind oft schon da, bevor die Vorlage kommt: dann jetzt nach ihr filtern
+        # (z. B. hoechste Aufloesung), sonst blieben Werte stehen, die die Vorlage ausschliesst
+        if p is self.current and getattr(self, "scan_res_all", None):
+            self.source_changed()
+
+    def refresh_template(self, p):
+        self.status.showMessage(tr("Hole die Vorlage neu …"))
+
+        def done(ok, tmpl):
+            if not ok:
+                self.status.showMessage(tr("Fehlgeschlagen: {0}", tmpl))
+                return
+            if p is self.current:
+                self.apply_template(p, tmpl)
+                self.build_overview()
+            self.status.showMessage(tr("Vorlage aktualisiert: {0}", tmpl.get("name", "Standard")))
+        bg(lambda: fetch_template(p, force=True), done)
 
     def check_fax(self, p):
         """Einmal je Drucker pruefen, ob er PC-Fax kann; das Ergebnis wird gemerkt."""

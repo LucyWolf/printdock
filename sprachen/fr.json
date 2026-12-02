@@ -509,5 +509,9 @@
  "Bereich in der großen Ansicht mit der Maus aufziehen – er wird schwarz übermalt, z. B. Zugangsnummer oder Foto auf einer Ausweiskopie.": "Tracez une zone à la souris dans la grande vue – elle est recouverte de noir, p. ex. le numéro d'accès ou la photo sur une copie de pièce d'identité.",
  "Rückgängig": "Annuler",
  "300 dpi (empfohlen)": "300 ppp (recommandé)",
- "Beide Seiten (vorne und hinten)": "Les deux faces (recto et verso)"
+ "Beide Seiten (vorne und hinten)": "Les deux faces (recto et verso)",
+ "Hole die Vorlage neu …": "Nouveau chargement du modèle …",
+ "Vorlage aktualisiert: {0}": "Modèle mis à jour : {0}",
+ "Vorlage aktualisieren": "Mettre à jour le modèle",
+ "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Recharger tout de suite le modèle de cette imprimante au lieu d'attendre la vérification horaire."
 }

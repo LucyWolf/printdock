@@ -509,5 +509,9 @@
  "Bereich in der großen Ansicht mit der Maus aufziehen – er wird schwarz übermalt, z. B. Zugangsnummer oder Foto auf einer Ausweiskopie.": "Trascina col mouse un'area nella vista grande – viene coperta di nero, p. es. il numero di accesso o la foto su una copia del documento.",
  "Rückgängig": "Annulla",
  "300 dpi (empfohlen)": "300 dpi (consigliato)",
- "Beide Seiten (vorne und hinten)": "Entrambi i lati (fronte e retro)"
+ "Beide Seiten (vorne und hinten)": "Entrambi i lati (fronte e retro)",
+ "Hole die Vorlage neu …": "Nuovo caricamento del modello …",
+ "Vorlage aktualisiert: {0}": "Modello aggiornato: {0}",
+ "Vorlage aktualisieren": "Aggiorna modello",
+ "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Ricarica subito il modello di questa stampante invece di attendere il controllo orario."
 }
