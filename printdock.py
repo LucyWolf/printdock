@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.85"
+APP_VERSION = "1.0.86"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -3601,6 +3601,9 @@ class MainWindow(QtWidgets.QMainWindow):
                 w.setVisible(show.get(page, True))
             except RuntimeError:
                 pass
+        # Steht man auf einer Seite, die der (neu gewaehlte) Drucker nicht kann – z. B. Fax beim 178nwg –, zurueck
+        if show.get(self.stack.currentIndex(), True) is False:
+            self.go(self.OVERVIEW)
 
     def printer_has_scanner(self, p):
         if (getattr(p, "template", None) or {}).get("scanner") == "keiner":
@@ -4077,6 +4080,7 @@ class MainWindow(QtWidgets.QMainWindow):
             self.refresh_status()
             self.match_scanner()
             self.load_template(p)
+        self.sync_tiles()   # nach der Vorlage: erst dann steht fest, ob er Fax kann
 
     def load_template(self, p):
         """Vorlage des Modells: gemerkte sofort anwenden, sonst einmal herunterladen."""
