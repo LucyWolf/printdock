@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.81"
+APP_VERSION = "1.0.82"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -1105,6 +1105,20 @@ def remember_etag(p, etag):
             pass
 
 
+TEMPLATE_PENDING = {}   # Vorlagen-Datei -> neuere Fassung auf GitHub (angeboten, noch nicht uebernommen)
+
+
+def template_pending(p):
+    return TEMPLATE_PENDING.get(template_slug(p))
+
+
+def set_template_pending(p, data):
+    if data:
+        TEMPLATE_PENDING[template_slug(p)] = data
+    else:
+        TEMPLATE_PENDING.pop(template_slug(p), None)
+
+
 def check_template_update(p):
     """Nur nachsehen, nichts aendern: gibt die neuere Vorlage auf GitHub zurueck oder None."""
     try:
@@ -1154,6 +1168,8 @@ def fetch_template(p, force=False):
     Ergaenzungen auch bei schon eingebundenen Druckern ankommen. force: jetzt sofort (Knopf „Vorlage aktualisieren“)."""
     path = os.path.join(TEMPLATE_DIR, template_slug(p) + ".json")
     had_official = bool(read_json(path))
+    # vorher bekannt ohne Vorlage: als „keine“ gemerkt oder selbst beschrieben – nur dann „aufgenommen“ melden
+    was_unsupported = (os.path.exists(path) and not had_official) or os.path.exists(own_template_path(p))
     try:
         fresh = not force and time.time() - os.path.getmtime(path) < 3600   # stuendlich
     except OSError:
@@ -1170,11 +1186,14 @@ def fetch_template(p, force=False):
         if data is not None and had_official and not force:
             # Eine vorhandene Vorlage wird nicht still ueberschrieben: ist die neue anders, bietet die Uebersicht
             # „Vorlage aktualisieren“ an. Erst in einer Stunde wieder nachsehen.
-            p.template_pending = data if data and template_newer(data, read_json(path)) else None
+            newer = bool(data) and template_newer(data, read_json(path))
+            set_template_pending(p, data if newer else None)
+            if not newer:
+                remember_etag(p, etag)   # gleiche Fassung: beim naechsten Mal reicht „nicht geaendert“
             os.utime(path)
             data = None
         if data is not None:
-            p.template_pending = None
+            set_template_pending(p, None)
             os.makedirs(TEMPLATE_DIR, exist_ok=True)
             # erst in eine eigene Datei, dann austauschen: Uebersicht und Einrichten holen die Vorlage
             # gleichzeitig, und eine halb geschriebene Datei gaelte sonst kurz als „keine Vorlage“
@@ -1183,7 +1202,7 @@ def fetch_template(p, force=False):
                 json.dump(data, f, ensure_ascii=False, indent=1)
             os.replace(tmp, path)
             remember_etag(p, etag)   # nur fuer uebernommene Fassungen – ein angebotenes Update bleibt sichtbar
-            if data and not had_official and os.path.exists(path):
+            if data and was_unsupported and not getattr(p, "preview_slug", None):
                 # Es gibt jetzt eine offizielle Vorlage: sie loest die selbst beschriebene ab
                 p.newly_supported = True
                 try:
@@ -3146,7 +3165,7 @@ class MainWindow(QtWidgets.QMainWindow):
                                      (f" · v{t['version']}" if t.get("version") else ""))
         tmpl_chip.setObjectName("chip_off")
         chips.addWidget(tmpl_chip)
-        if getattr(p, "template_pending", None):
+        if template_pending(p):
             upd = QtWidgets.QPushButton(tr("⬆ Vorlage aktualisieren"))
             upd.setObjectName("primary")
             upd.setToolTip(tr("Für diesen Drucker gibt es eine neuere Vorlage."))
@@ -3223,7 +3242,7 @@ class MainWindow(QtWidgets.QMainWindow):
             own_btn.clicked.connect(lambda: self.edit_properties(p))
             rep_row.addWidget(own_btn)
         # Wie bei App-Updates: erst nachsehen, dann (nur wenn es eine neuere gibt) aktualisieren
-        pending = getattr(p, "template_pending", None)
+        pending = template_pending(p)
         if pending:
             upd_btn = QtWidgets.QPushButton(tr("⬆ Vorlage aktualisieren") +
                                             (f" (v{pending['version']})" if pending.get("version") else ""))
@@ -4049,7 +4068,7 @@ class MainWindow(QtWidgets.QMainWindow):
         def done(ok, tmpl):
             if ok and p is self.current:
                 self.apply_template(p, tmpl)
-            if ok and getattr(p, "template_pending", None) and p is self.current:
+            if ok and template_pending(p) and p is self.current:
                 self.build_overview()   # „⬆ Vorlage aktualisieren“ oben anzeigen
             if ok and getattr(p, "newly_supported", False):
                 p.newly_supported = False
@@ -4105,7 +4124,7 @@ class MainWindow(QtWidgets.QMainWindow):
             if not ok:
                 self.status.showMessage(tr("Fehlgeschlagen: {0}", res))
             elif res:
-                p.template_pending = res
+                set_template_pending(p, res)
                 self.status.showMessage(tr("Neue Vorlage verfügbar: v{0}", res.get("version") or "?"))
                 if p is self.current:
                     self.build_overview()   # Knoepfe werden zu „⬆ Vorlage aktualisieren“
