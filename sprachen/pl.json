@@ -513,5 +513,8 @@
  "Hole die Vorlage neu …": "Ponowne pobieranie szablonu …",
  "Vorlage aktualisiert: {0}": "Zaktualizowano szablon: {0}",
  "Vorlage aktualisieren": "Aktualizuj szablon",
- "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Pobierz szablon tej drukarki od razu, zamiast czekać na cogodzinne sprawdzenie."
+ "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Pobierz szablon tej drukarki od razu, zamiast czekać na cogodzinne sprawdzenie.",
+ "Vorlage: {0}": "Szablon: {0}",
+ "⬆ Vorlage aktualisieren": "⬆ Aktualizuj szablon",
+ "Für diesen Drucker gibt es eine neuere Vorlage.": "Dla tej drukarki jest nowszy szablon."
 }

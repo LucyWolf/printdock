@@ -513,5 +513,8 @@
  "Hole die Vorlage neu …": "Повторне завантаження шаблону …",
  "Vorlage aktualisiert: {0}": "Шаблон оновлено: {0}",
  "Vorlage aktualisieren": "Оновити шаблон",
- "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Завантажити шаблон цього принтера одразу, не чекаючи щогодинної перевірки."
+ "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Завантажити шаблон цього принтера одразу, не чекаючи щогодинної перевірки.",
+ "Vorlage: {0}": "Шаблон: {0}",
+ "⬆ Vorlage aktualisieren": "⬆ Оновити шаблон",
+ "Für diesen Drucker gibt es eine neuere Vorlage.": "Для цього принтера є новіший шаблон."
 }

@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.66"
+APP_VERSION = "1.0.67"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -1024,6 +1024,7 @@ STANDARD_TEMPLATE = {
     "farbe": None,           # False = druckt nur schwarzweiss, None = beim Drucker nachsehen
     "scanner": None,         # "keiner", "glas", "einzug", "einzug-beidseitig"; None = beim Scanner nachsehen
     "treiber_windows": None, # Windows-Treiber fuer Drucker ohne IPP, z. B. "Microsoft PS Class Driver"
+    "version": None,         # Fassung der Vorlage, z. B. "1.0.3" – bei jeder Aenderung erhoehen, nie rueckwaerts
     "scan_max_dpi": None,    # hoechste echte (optische) Scan-Aufloesung; darueber rechnet das Geraet nur hoch
 }
 
@@ -1067,6 +1068,16 @@ def template_hints(tmpl):
     return tmpl.get("hinweise") or []
 
 
+def template_newer(remote, cached):
+    """Ist die Vorlage auf GitHub neuer? Mit Versionsnummern danach, sonst (aeltere Vorlagen) nach Inhalt."""
+    rv, cv = remote.get("version"), cached.get("version")
+    if rv and cv:
+        return ver_tuple(str(rv)) > ver_tuple(str(cv))
+    if rv and not cv:
+        return True
+    return remote != cached
+
+
 def fetch_template(p, force=False):
     """Passende Vorlage herunterladen und merken (auch „keine vorhanden“); stuendlich neu nachsehen, damit
     Ergaenzungen auch bei schon eingebundenen Druckern ankommen. force: jetzt sofort (Knopf „Vorlage aktualisieren“)."""
@@ -1085,7 +1096,14 @@ def fetch_template(p, force=False):
             data = {} if e.code == 404 else None   # 404: fuer dieses Modell gibt es keine Vorlage
         except (OSError, ValueError):
             data = None                            # kein Netz: beim naechsten Mal nochmal versuchen
+        if data is not None and had_official and not force:
+            # Eine vorhandene Vorlage wird nicht still ueberschrieben: ist die neue anders, bietet die Uebersicht
+            # „Vorlage aktualisieren“ an. Erst in einer Stunde wieder nachsehen.
+            p.template_pending = data if data and template_newer(data, read_json(path)) else None
+            os.utime(path)
+            data = None
         if data is not None:
+            p.template_pending = None
             os.makedirs(TEMPLATE_DIR, exist_ok=True)
             # erst in eine eigene Datei, dann austauschen: Uebersicht und Einrichten holen die Vorlage
             # gleichzeitig, und eine halb geschriebene Datei gaelte sonst kurz als „keine Vorlage“
@@ -2867,6 +2885,17 @@ class MainWindow(QtWidgets.QMainWindow):
         conn = QtWidgets.QLabel(p.connection)
         conn.setObjectName("chip_off")
         chips.addWidget(conn)
+        t = get_template(p)
+        tmpl_chip = QtWidgets.QLabel(tr("Vorlage: {0}", t.get("name", "Standard")) +
+                                     (f" · v{t['version']}" if t.get("version") else ""))
+        tmpl_chip.setObjectName("chip_off")
+        chips.addWidget(tmpl_chip)
+        if getattr(p, "template_pending", None):
+            upd = QtWidgets.QPushButton(tr("⬆ Vorlage aktualisieren"))
+            upd.setObjectName("primary")
+            upd.setToolTip(tr("Für diesen Drucker gibt es eine neuere Vorlage."))
+            upd.clicked.connect(lambda: self.refresh_template(p))
+            chips.addWidget(upd)
         chips.addStretch(1)
         col.addLayout(chips)
         col.addStretch(1)   # Abzeichen nicht in die Hoehe ziehen, wenn das Druckerbild die Karte hoeher macht
@@ -3740,6 +3769,8 @@ class MainWindow(QtWidgets.QMainWindow):
         def done(ok, tmpl):
             if ok and p is self.current:
                 self.apply_template(p, tmpl)
+            if ok and getattr(p, "template_pending", None) and p is self.current:
+                self.build_overview()   # „⬆ Vorlage aktualisieren“ oben anzeigen
             if ok and getattr(p, "newly_supported", False):
                 p.newly_supported = False
                 msg = tr("Dein Drucker „{0}“ ist jetzt in PrintDock aufgenommen – die passende Vorlage wurde geladen.",
@@ -3793,6 +3824,9 @@ class MainWindow(QtWidgets.QMainWindow):
                 self.apply_template(p, tmpl)
                 self.build_overview()
             self.status.showMessage(tr("Vorlage aktualisiert: {0}", tmpl.get("name", "Standard")))
+            if tmpl.get("bild") and not printer_image_path(p):   # Geraetebild gleich mitholen
+                bg(lambda: fetch_printer_image(p, tmpl["bild"]),
+                   lambda ok2, new: ok2 and new and p is self.current and self.build_overview())
         bg(lambda: fetch_template(p, force=True), done)
 
     def check_fax(self, p):

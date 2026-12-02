@@ -513,5 +513,8 @@
  "Hole die Vorlage neu …": "テンプレートを再取得中 …",
  "Vorlage aktualisiert: {0}": "テンプレートを更新しました：{0}",
  "Vorlage aktualisieren": "テンプレートを更新",
- "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "1 時間ごとの確認を待たずに、このプリンターのテンプレートを今すぐ取得します。"
+ "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "1 時間ごとの確認を待たずに、このプリンターのテンプレートを今すぐ取得します。",
+ "Vorlage: {0}": "テンプレート：{0}",
+ "⬆ Vorlage aktualisieren": "⬆ テンプレートを更新",
+ "Für diesen Drucker gibt es eine neuere Vorlage.": "このプリンターには新しいテンプレートがあります。"
 }

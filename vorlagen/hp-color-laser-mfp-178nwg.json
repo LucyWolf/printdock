@@ -1,5 +1,6 @@
 {
  "name": "HP Color Laser MFP 178nwg",
+ "version": "1.0.0",
  "treiber": {},
  "papier": "iso_a4_210x297mm",
  "beidseitig": false,

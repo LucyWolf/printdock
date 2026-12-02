@@ -513,5 +513,8 @@
  "Hole die Vorlage neu …": "正在重新获取模板 …",
  "Vorlage aktualisiert: {0}": "模板已更新：{0}",
  "Vorlage aktualisieren": "更新模板",
- "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "立即重新获取此打印机的模板，而不必等待每小时的检查。"
+ "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "立即重新获取此打印机的模板，而不必等待每小时的检查。",
+ "Vorlage: {0}": "模板：{0}",
+ "⬆ Vorlage aktualisieren": "⬆ 更新模板",
+ "Für diesen Drucker gibt es eine neuere Vorlage.": "此打印机有更新的模板。"
 }

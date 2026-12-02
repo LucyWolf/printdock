@@ -513,5 +513,8 @@
  "Hole die Vorlage neu …": "Sjabloon wordt opnieuw opgehaald …",
  "Vorlage aktualisiert: {0}": "Sjabloon bijgewerkt: {0}",
  "Vorlage aktualisieren": "Sjabloon bijwerken",
- "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Het sjabloon van deze printer meteen opnieuw ophalen in plaats van te wachten op de controle van elk uur."
+ "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Het sjabloon van deze printer meteen opnieuw ophalen in plaats van te wachten op de controle van elk uur.",
+ "Vorlage: {0}": "Sjabloon: {0}",
+ "⬆ Vorlage aktualisieren": "⬆ Sjabloon bijwerken",
+ "Für diesen Drucker gibt es eine neuere Vorlage.": "Er is een nieuwer sjabloon voor deze printer."
 }

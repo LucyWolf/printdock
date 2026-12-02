@@ -513,5 +513,8 @@
  "Hole die Vorlage neu …": "Nuovo caricamento del modello …",
  "Vorlage aktualisiert: {0}": "Modello aggiornato: {0}",
  "Vorlage aktualisieren": "Aggiorna modello",
- "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Ricarica subito il modello di questa stampante invece di attendere il controllo orario."
+ "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Ricarica subito il modello di questa stampante invece di attendere il controllo orario.",
+ "Vorlage: {0}": "Modello: {0}",
+ "⬆ Vorlage aktualisieren": "⬆ Aggiorna modello",
+ "Für diesen Drucker gibt es eine neuere Vorlage.": "Esiste un modello più recente per questa stampante."
 }

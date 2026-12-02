@@ -513,5 +513,8 @@
  "Hole die Vorlage neu …": "Volviendo a cargar la plantilla …",
  "Vorlage aktualisiert: {0}": "Plantilla actualizada: {0}",
  "Vorlage aktualisieren": "Actualizar plantilla",
- "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Cargar ahora mismo la plantilla de esta impresora en lugar de esperar a la comprobación horaria."
+ "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Cargar ahora mismo la plantilla de esta impresora en lugar de esperar a la comprobación horaria.",
+ "Vorlage: {0}": "Plantilla: {0}",
+ "⬆ Vorlage aktualisieren": "⬆ Actualizar plantilla",
+ "Für diesen Drucker gibt es eine neuere Vorlage.": "Hay una plantilla más reciente para esta impresora."
 }

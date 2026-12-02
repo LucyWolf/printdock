@@ -1,0 +1,17 @@
+# Druckervorlagen: bei jeder Aenderung pruefen, ob die Versionsnummer da ist und hochgezaehlt wurde
+name: Vorlagen
+
+on:
+  push:
+    paths: [vorlagen/**]
+  pull_request:
+    paths: [vorlagen/**]
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - run: python3 tools/vorlagen_pruefen.py HEAD~1

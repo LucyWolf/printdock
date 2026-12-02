@@ -513,5 +513,8 @@
  "Hole die Vorlage neu …": "Fetching the template again …",
  "Vorlage aktualisiert: {0}": "Template updated: {0}",
  "Vorlage aktualisieren": "Update template",
- "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Fetch this printer's template right now instead of waiting for the hourly check."
+ "Die Vorlage dieses Druckers sofort neu holen, statt auf den stündlichen Abgleich zu warten.": "Fetch this printer's template right now instead of waiting for the hourly check.",
+ "Vorlage: {0}": "Template: {0}",
+ "⬆ Vorlage aktualisieren": "⬆ Update template",
+ "Für diesen Drucker gibt es eine neuere Vorlage.": "There is a newer template for this printer."
 }

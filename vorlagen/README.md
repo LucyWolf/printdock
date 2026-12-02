@@ -9,6 +9,7 @@ z. B. „HP Officejet Pro 8620“ → `hp-officejet-pro-8620.json`.
 | Feld | Bedeutung | fehlt → |
 |---|---|---|
 | `name` | Anzeigename der Vorlage | „Standard“ |
+| `version` | Fassung der Vorlage, z. B. `1.0.3`. **Bei jeder Änderung erhöhen** (letzte Stelle zählt bis 99, nie rückwärts) – nur dann bieten installierte PrintDocks „Vorlage aktualisieren“ an | keine |
 | `treiber` | Pakete je Distribution (`arch`, `deb`, `rpm`, `suse`), nur für Drucker ohne treiberloses Drucken; `{}` = keine | freie Treiber (Gutenprint, Foomatic) |
 | `treiber_suche` | Suchbegriff für den Treiber | Modellname |
 | `papier` | Standardpapier (IPP-Name, z. B. `iso_a4_210x297mm`) | A4 |
