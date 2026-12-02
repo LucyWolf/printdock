@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.82"
+APP_VERSION = "1.0.83"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -1876,10 +1876,7 @@ COMMON_DPI = [75, 100, 150, 200, 300, 600, 1200]
 SCAN_DPI_STEPS = [75, 100, 150, 200, 300, 400, 600, 800, 1000, 1200, 2400, 4800]   # alle ueblichen Stufen
 
 
-def scanner_options(dev):
-    if dev.startswith("escl:"):
-        return escl_options(dev[5:])
-    rc, out, err = run(["scanimage", "-d", dev, "-A"], 60)
+def _parse_scanimage_opts(out):
     opts = {}
     for line in out.splitlines():
         m = re.match(r"\s+--(mode|resolution|source)\s+(.+?)\s*\[(.*?)\]\s*$", line)
@@ -1893,6 +1890,26 @@ def scanner_options(dev):
         else:
             choices = [v.strip() for v in vals.split("|") if v.strip()]
         opts[name] = (choices, re.sub(r"dpi$", "", cur))
+    return opts
+
+
+def scanner_options(dev):
+    """Optionen des Scanners. SANE meldet die Aufloesungen nur fuer die gerade eingestellte Quelle (beim 8620:
+    Glas bis 1200, Einzug bis 300) – deshalb je Quelle einzeln nachfragen und getrennt merken."""
+    if dev.startswith("escl:"):
+        return escl_options(dev[5:])
+    rc, out, err = run(["scanimage", "-d", dev, "-A"], 60)
+    opts = _parse_scanimage_opts(out)
+    by_source = {}
+    for src in (opts.get("source") or ([], ""))[0]:
+        rc2, out2, _ = run(["scanimage", "-d", dev, "--source", src, "-A"], 60)
+        res = (_parse_scanimage_opts(out2).get("resolution") or ([], ""))[0]
+        if rc2 == 0 and res:
+            by_source[src] = res
+    if by_source:
+        opts["resolution_by_source"] = by_source
+        allres = sorted({r for lst in by_source.values() for r in lst}, key=lambda r: int(float(r)))
+        opts["resolution"] = (allres, (opts.get("resolution") or ([], "300"))[1])
     return opts
 
 
@@ -4914,6 +4931,12 @@ class MainWindow(QtWidgets.QMainWindow):
         key = ("adf-duplex" if self.scan_duplex.isChecked() and self.scan_duplex.isVisible() else "adf") if feeder else "platen"
         c = caps.get(key) or caps.get("adf" if feeder else "platen")
         allres = getattr(self, "scan_res_all", None) or [self.scan_res.itemData(i) for i in range(self.scan_res.count())]
+        by_source = getattr(self, "scan_res_by_source", None) or {}
+        src = self.scan_source.currentData()
+        if key == "adf-duplex" and getattr(self, "duplex_value", None) in by_source:
+            src = self.duplex_value
+        if src in by_source:   # was der Scanner fuer genau diese Quelle kann
+            allres = by_source[src]
         res = [r for r in allres if not c or not c["res"] or int(r) in c["res"]] or allres
         # Mehr als die echte (optische) Aufloesung laut Vorlage gibt es nicht – hoeher waere nur hochgerechnet
         top = (getattr(self.current, "template", None) or {}).get("scan_max_dpi")
@@ -5196,6 +5219,7 @@ class MainWindow(QtWidgets.QMainWindow):
                 combo.setCurrentIndex(max(0, i))
             self.scan_source.setEnabled(self.scan_source.count() > 1)
             self.scan_res_all = [self.scan_res.itemData(i) for i in range(self.scan_res.count())]
+            self.scan_res_by_source = opts.get("resolution_by_source") or {}   # je Quelle, siehe scanner_options
             self.apply_preset()
             self.adf_state = None
             self.source_changed()
