@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.87"
+APP_VERSION = "1.0.88"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -2592,7 +2592,7 @@ DESIGNS = {
                          "dim": "#9BA4B0", "track": "#333944", "line": "#323844", "field": "#14161A"},
                 "light": {"bg": "#EEF1F2", "side": "#E2E7E8", "card": "#FFFFFF", "card_h": "#E7ECEC", "text": "#1F2428",
                           "dim": "#687580", "track": "#DCE2E3", "line": "#C8D0D2", "field": "#FFFFFF"}},
-    "gnome": {"accent": "#3584E4", "r": (12, 14, 6, 6, 18, 6), "font": "Cantarell",
+    "gnome": {"accent": "#3584E4", "r": (12, 14, 6, 6, 16, 6), "font": "Cantarell",
               "dark": {"bg": "#242424", "side": "#2E2E32", "card": "#303030", "card_h": "#3A3A3A", "text": "#FFFFFF",
                        "dim": "#A8A8A8", "track": "#444444", "line": "#3D3D3D", "field": "#1E1E1E"},
               "light": {"bg": "#FAFAFB", "side": "#EBEBED", "card": "#FFFFFF", "card_h": "#F0F0F2", "text": "#2E2E32",
@@ -2654,6 +2654,108 @@ def system_accent(dark, design):
     return None
 
 
+def design_qss(name, t, acc, acc_h, rgb, txt, on_acc, dark):
+    """Was ein Design ueber Farben hinaus anders macht: Rahmen, Knoepfe, Auswahl, Kopfkarte, Schrift."""
+    if name == "kde":   # Breeze: feine Rahmen, Knoepfe mit Kante, Auswahl als getoenter Rahmen, Fokus in Akzentfarbe
+        return f"""
+QFrame#group, QFrame#tile {{ border: 1px solid {t['line']}; }}
+QFrame#tile:hover {{ border: 1px solid {acc}; background: rgba({rgb},0.08); }}
+QFrame#hero {{ border: 1px solid {t['line']}; background: {t['card']}; border-top: 3px solid {acc}; }}
+QLabel#title {{ font-size: 22px; font-weight: 600; }}
+QLabel#big {{ font-size: 28px; font-weight: 600; }}
+QPushButton, QFrame#group QPushButton, QFrame#hero QPushButton {{ border: 1px solid {t['line']};
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {t['card_h']}, stop:1 {t['card']}); padding: 6px 14px; }}
+QPushButton:hover, QFrame#group QPushButton:hover {{ border: 1px solid {acc}; }}
+QPushButton:pressed {{ background: rgba({rgb},0.3); }}
+QPushButton#primary, QFrame#group QPushButton#primary, QFrame#hero QPushButton#primary {{ border: 1px solid {acc_h}; }}
+QListWidget#nav::item:selected, QListWidget#printers::item:selected {{ background: rgba({rgb},0.25);
+    border: 1px solid {acc}; color: {t['text']}; }}
+QComboBox:focus, QLineEdit:focus, QSpinBox:focus, QPlainTextEdit:focus {{ border: 1px solid {acc}; }}
+QComboBox:hover, QLineEdit:hover, QSpinBox:hover {{ border: 1px solid rgba({rgb},0.6); }}
+QCheckBox::indicator {{ width: 14px; height: 14px; border: 1px solid {t['dim']}; border-radius: 3px; background: {t['field']}; }}
+QCheckBox::indicator:checked {{ border: 1px solid {acc}; }}
+QLabel#chip_ok, QLabel#chip_warn, QLabel#chip_off, QLabel#badge {{ border-radius: 4px; }}
+QProgressBar, QProgressBar::chunk {{ border-radius: 2px; }}
+"""
+    if name == "cachyos":   # kantig-modern: Verlaeufe Gruen->Blau, leuchtende Kanten, kraeftige Schrift
+        blue = "#1E9BD7"
+        return f"""
+QWidget#side {{ border-right: 1px solid rgba({rgb},0.25); }}
+QFrame#group, QFrame#tile {{ border: 1px solid rgba({rgb},0.18); }}
+QFrame#tile:hover {{ border: 1px solid {acc}; background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+    stop:0 rgba({rgb},0.16), stop:1 {t['card']}); }}
+QFrame#hero {{ border: 1px solid rgba({rgb},0.45); background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+    stop:0 {t['card']}, stop:0.55 rgba({rgb},{0.25 if dark else 0.18}), stop:1 rgba(30,155,215,{0.35 if dark else 0.22})); }}
+QLabel#title {{ font-size: 28px; font-weight: 800; letter-spacing: 0.5px; }}
+QLabel#big {{ font-weight: 800; }}
+QLabel#h2 {{ font-weight: 800; letter-spacing: 0.4px; }}
+QLabel#accent {{ color: {acc}; }}
+QPushButton#primary, QFrame#group QPushButton#primary, QFrame#hero QPushButton#primary {{
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {acc}, stop:1 {blue}); color: #FFFFFF; }}
+QPushButton#primary:hover, QFrame#group QPushButton#primary:hover {{
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {acc_h}, stop:1 {acc}); }}
+QPushButton:hover, QFrame#group QPushButton:hover {{ border: 1px solid rgba({rgb},0.6); }}
+QListWidget#nav::item:selected, QListWidget#printers::item:selected {{ color: #FFFFFF;
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {acc}, stop:1 {blue}); }}
+QComboBox:focus, QLineEdit:focus, QSpinBox:focus, QPlainTextEdit:focus {{ border: 1px solid {acc}; }}
+QProgressBar::chunk {{ background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {acc}, stop:1 {blue}); }}
+QScrollBar::handle:vertical {{ background: rgba({rgb},0.45); }}
+QLabel#badge {{ border: 1px solid rgba({rgb},0.4); }}
+"""
+    if name == "gnome":   # libadwaita: keine Rahmen, durchscheinende Knoepfe, Pillen, neutrale Seitenleisten-Auswahl
+        return f"""
+QFrame#group, QFrame#tile {{ border: none; border-bottom: 1px solid rgba(0,0,0,{0.35 if dark else 0.08}); }}
+QFrame#tile:hover {{ background: {t['card_h']}; }}
+QFrame#hero {{ background: {t['card']}; border: none; border-bottom: 1px solid rgba(0,0,0,{0.35 if dark else 0.08}); }}
+QLabel#title {{ font-size: 24px; font-weight: 800; }}
+QLabel#h2 {{ font-size: 15px; font-weight: 700; }}
+QPushButton, QFrame#group QPushButton, QFrame#hero QPushButton {{ background: rgba({txt},0.10); padding: 7px 16px;
+    font-weight: 600; }}
+QPushButton:hover, QFrame#group QPushButton:hover {{ background: rgba({txt},0.15); }}
+QPushButton:pressed {{ background: rgba({txt},0.24); }}
+QPushButton#primary, QFrame#group QPushButton#primary, QFrame#hero QPushButton#primary {{ padding: 8px 24px; }}
+QListWidget#nav::item:selected, QListWidget#printers::item:selected {{ background: rgba({txt},0.10);
+    color: {t['text']}; font-weight: 600; }}
+QListWidget#nav::item, QListWidget#printers::item {{ padding: 10px 12px; }}
+QComboBox, QLineEdit, QSpinBox, QPlainTextEdit {{ background: rgba({txt},0.08); border: 2px solid transparent; }}
+QComboBox:focus, QLineEdit:focus, QSpinBox:focus, QPlainTextEdit:focus {{ border: 2px solid rgba({rgb},0.5); }}
+QCheckBox::indicator {{ width: 16px; height: 16px; border: 2px solid rgba({txt},0.25); border-radius: 5px; }}
+QCheckBox::indicator:checked {{ border: 2px solid {acc}; border-radius: 5px; }}
+QLabel#chip_ok, QLabel#chip_warn, QLabel#chip_off, QLabel#badge {{ border-radius: 13px; }}
+QProgressBar {{ border-radius: 4px; }}
+"""
+    if name == "win11":   # Fluent: Karten mit Haarlinie, Knoepfe mit dunklerer Unterkante, Felder mit Akzent-Unterstrich
+        hair = f"rgba({txt},{0.08 if dark else 0.07})"
+        under = f"rgba({txt},{0.18 if dark else 0.22})"
+        return f"""
+QFrame#group, QFrame#tile {{ border: 1px solid {hair}; }}
+QFrame#tile:hover {{ background: {t['card_h']}; border: 1px solid {hair}; }}
+QFrame#hero {{ border: 1px solid {hair}; background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+    stop:0 {t['card']}, stop:1 rgba({rgb},{0.16 if dark else 0.10})); }}
+QLabel#title {{ font-size: 28px; font-weight: 600; }}
+QLabel#big {{ font-size: 32px; font-weight: 600; }}
+QLabel#h2 {{ font-size: 15px; font-weight: 600; }}
+QPushButton, QFrame#group QPushButton, QFrame#hero QPushButton {{ background: {t['field']}; border: 1px solid {hair};
+    border-bottom: 1px solid {under}; padding: 6px 14px; }}
+QPushButton:hover, QFrame#group QPushButton:hover {{ background: {t['card_h']}; }}
+QPushButton:pressed {{ color: {t['dim']}; border-bottom: 1px solid {hair}; }}
+QPushButton#primary, QFrame#group QPushButton#primary, QFrame#hero QPushButton#primary {{
+    border: 1px solid rgba(255,255,255,0.08); border-bottom: 1px solid rgba(0,0,0,0.35); font-weight: 600; }}
+QComboBox, QLineEdit, QSpinBox, QPlainTextEdit {{ border: 1px solid {hair}; border-bottom: 1px solid {under}; }}
+QComboBox:focus, QLineEdit:focus, QSpinBox:focus, QPlainTextEdit:focus {{ border-bottom: 2px solid {acc}; }}
+QListWidget#nav::item:hover, QListWidget#printers::item:hover {{ background: rgba({txt},0.05); }}
+QCheckBox::indicator {{ width: 16px; height: 16px; border: 1px solid {t['dim']}; border-radius: 4px; }}
+QCheckBox::indicator:checked {{ border: 1px solid {acc}; }}
+QLabel#chip_ok, QLabel#chip_warn, QLabel#chip_off, QLabel#badge {{ border-radius: 4px; padding: 3px 10px; }}
+QProgressBar {{ max-height: 4px; border-radius: 2px; }}
+QProgressBar::chunk {{ border-radius: 2px; }}
+QMenu {{ border-radius: 8px; padding: 4px; }}
+QMenu::item {{ padding: 6px 20px; border-radius: 4px; }}
+QMenu::item:selected {{ background: rgba({txt},0.06); color: {t['text']}; }}
+"""
+    return ""
+
+
 def make_qss():
     """Karten ohne Rahmen, Ecken, Schrift und Akzentfarbe je Design; hell oder dunkel wie das System."""
     global ACCENT, ACCENT_H
@@ -2673,6 +2775,9 @@ def make_qss():
     sel = (f"background: {THEME['card_h']}; color: {THEME['text']}; border-left: 3px solid {ACCENT};"
            if ds.get("subtle_select") else f"background: {ACCENT}; color: {on_acc};")
     THEME.update({"on_acc": on_acc})
+    tc = QtGui.QColor(THEME["text"])
+    txt = f"{tc.red()},{tc.green()},{tc.blue()}"
+    extra = design_qss(name, THEME, ACCENT, ACCENT_H, rgb, txt, on_acc, dark)
     t = THEME
     return f"""
 QMainWindow, QDialog, QStackedWidget, QScrollArea, QScrollArea > QWidget > QWidget {{ background: {t['bg']}; }}
@@ -2718,7 +2823,8 @@ QScrollBar::handle:vertical {{ background: {t['line']}; border-radius: 5px; min-
 QScrollBar::add-line, QScrollBar::sub-line {{ height: 0; }}
 QMenu {{ background: {t['card']}; border: 1px solid {t['line']}; }}
 QMenu::item:selected {{ background: {ACCENT}; color: {on_acc}; }}
-"""
+
+""" + extra
 
 
 class ScaledImage(QtWidgets.QLabel):
@@ -3069,7 +3175,8 @@ class MainWindow(QtWidgets.QMainWindow):
         v = QtWidgets.QPushButton(tr("Version {0}  ·  Info", APP_VERSION))
         v.setFlat(True)
         v.setCursor(QtCore.Qt.PointingHandCursor)
-        v.setStyleSheet(f"text-align: left; background: transparent; color: {THEME.get('dim', '#888')}; padding: 4px 0;")
+        v.setObjectName("link")
+        v.setStyleSheet(f"text-align: left; background: transparent; border: none; color: {THEME.get('dim', '#888')}; padding: 4px 0;")
         v.clicked.connect(self.show_info)
         lay.addWidget(v)
         return side
