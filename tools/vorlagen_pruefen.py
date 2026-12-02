@@ -21,9 +21,17 @@ for path in sorted(glob.glob(os.path.join(ROOT, "vorlagen", "*.json"))):
         print(f"FEHLER {rel}: \"version\" fehlt oder hat nicht die Form 1.0.0"); fehler += 1; continue
     if any(int(x) > 99 for x in str(ver).split(".")[1:]):
         print(f"FEHLER {rel}: eine Stelle über 99 ({ver})"); fehler += 1
-    bild = data.get("bild")
-    if bild and not str(bild).startswith("https://") and not os.path.exists(os.path.join(ROOT, "vorlagen", "bilder", bild)):
-        print(f"FEHLER {rel}: Bild vorlagen/bilder/{bild} fehlt"); fehler += 1
+    bild = str(data.get("bild") or "")
+    if bild:
+        import base64
+        try:
+            raw = base64.b64decode(bild.split(",", 1)[1], validate=True) if bild.startswith("data:image/png;base64,") else b""
+        except ValueError:
+            raw = b""
+        if not raw.startswith(b"\x89PNG"):
+            print(f"FEHLER {rel}: \"bild\" muss ein eingebettetes PNG sein (data:image/png;base64,…)"); fehler += 1
+        elif len(raw) > 150 * 1024:
+            print(f"FEHLER {rel}: Bild zu groß ({len(raw) // 1024} KB, höchstens 150 KB)"); fehler += 1
     old = subprocess.run(["git", "-C", ROOT, "show", f"{BASE}:{rel}"], capture_output=True, text=True)
     if old.returncode != 0:
         continue   # neue Vorlage

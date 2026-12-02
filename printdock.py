@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.79"
+APP_VERSION = "1.0.80"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -1073,15 +1073,45 @@ def template_hints(tmpl):
     return tmpl.get("hinweise") or []
 
 
+def download_template(p, conditional=True):
+    """Vorlage von GitHub holen. Mit conditional nur, wenn sie sich geaendert hat (ETag) – Vorlagen enthalten ein
+    Bild, beim stuendlichen Nachsehen soll nicht jedes Mal alles geladen werden.
+    Rueckgabe: (Daten, ETag) – Daten sind „unchanged“, {} (keine Vorlage) oder die Vorlage."""
+    slug = template_slug(p)
+    req = urllib.request.Request(TEMPLATE_URL.format(repo=UPDATE_REPO, slug=slug))
+    if conditional and os.path.exists(os.path.join(TEMPLATE_DIR, slug + ".json")):
+        try:
+            with open(os.path.join(TEMPLATE_DIR, slug + ".etag"), encoding="utf-8") as fh:
+                req.add_header("If-None-Match", fh.read().strip())
+        except OSError:
+            pass
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            return json.loads(r.read().decode("utf-8")), r.headers.get("ETag")
+    except urllib.error.HTTPError as e:
+        if e.code == 304:
+            return "unchanged", None
+        if e.code == 404:
+            return {}, None
+        raise
+
+
+def remember_etag(p, etag):
+    if etag:
+        try:
+            with open(os.path.join(TEMPLATE_DIR, template_slug(p) + ".etag"), "w", encoding="utf-8") as fh:
+                fh.write(etag)
+        except OSError:
+            pass
+
+
 def check_template_update(p):
     """Nur nachsehen, nichts aendern: gibt die neuere Vorlage auf GitHub zurueck oder None."""
-    url = TEMPLATE_URL.format(repo=UPDATE_REPO, slug=template_slug(p))
     try:
-        with urllib.request.urlopen(url, timeout=10) as r:
-            remote = json.loads(r.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        if e.code == 404:
+        remote, _etag = download_template(p)
+        if remote == "unchanged":
             return None
+    except urllib.error.HTTPError as e:
         raise RuntimeError(tr("Server meldet einen Fehler (HTTP {0}).", e.code))
     except (urllib.error.URLError, OSError, ValueError) as e:
         raise RuntimeError(tr("Server nicht erreichbar: {0}", getattr(e, "reason", e)))
@@ -1129,14 +1159,14 @@ def fetch_template(p, force=False):
     except OSError:
         fresh = False
     if not fresh:
-        url = TEMPLATE_URL.format(repo=UPDATE_REPO, slug=template_slug(p))
+        etag = None
         try:
-            with urllib.request.urlopen(url, timeout=10) as r:
-                data = json.loads(r.read().decode("utf-8"))
-        except urllib.error.HTTPError as e:
-            data = {} if e.code == 404 else None   # 404: fuer dieses Modell gibt es keine Vorlage
+            data, etag = download_template(p, conditional=not force)
         except (OSError, ValueError):
             data = None                            # kein Netz: beim naechsten Mal nochmal versuchen
+        if data == "unchanged":                    # nichts Neues: erst in einer Stunde wieder nachsehen
+            os.utime(path)
+            data = None
         if data is not None and had_official and not force:
             # Eine vorhandene Vorlage wird nicht still ueberschrieben: ist die neue anders, bietet die Uebersicht
             # „Vorlage aktualisieren“ an. Erst in einer Stunde wieder nachsehen.
@@ -1152,6 +1182,7 @@ def fetch_template(p, force=False):
             with open(tmp, "w", encoding="utf-8") as f:
                 json.dump(data, f, ensure_ascii=False, indent=1)
             os.replace(tmp, path)
+            remember_etag(p, etag)   # nur fuer uebernommene Fassungen – ein angebotenes Update bleibt sichtbar
             if data and not had_official and os.path.exists(path):
                 # Es gibt jetzt eine offizielle Vorlage: sie loest die selbst beschriebene ab
                 p.newly_supported = True
@@ -2715,7 +2746,9 @@ def fetch_printer_image(p, src, version=""):
     wenn die Vorlage ein anderes nennt oder eine neue Version hat. True = neues Bild gespeichert."""
     if not src:
         return False
-    if src.startswith("https://"):
+    if src.startswith("data:image/"):   # Bild steckt in der Vorlage selbst
+        url = None
+    elif src.startswith("https://"):
         url = src
     elif re.fullmatch(r"[\w.-]+\.(png|jpe?g|webp)", src, re.I):
         url = IMAGE_URL.format(repo=UPDATE_REPO, name=src)
@@ -2723,7 +2756,7 @@ def fetch_printer_image(p, src, version=""):
         return False
     target = printer_image_target(p)
     marker = target + ".quelle"   # woher das Bild stammt: „eigen“ = selbst gewaehlt, sonst Bild + Vorlagen-Version
-    key = f"{src}@{version}"
+    key = f"vorlage@{version}" if url is None else f"{src}@{version}"
     if os.path.exists(target):
         try:
             seen = open(marker, encoding="utf-8").read().strip()
@@ -2732,8 +2765,12 @@ def fetch_printer_image(p, src, version=""):
         if seen in ("eigen", key):
             return False
     try:
-        with urllib.request.urlopen(url, timeout=15) as r:
-            data = r.read(5 * 1024 * 1024 + 1)
+        if url is None:
+            import base64
+            data = base64.b64decode(src.split(",", 1)[1], validate=True)
+        else:
+            with urllib.request.urlopen(url, timeout=15) as r:
+                data = r.read(5 * 1024 * 1024 + 1)
         if len(data) > 5 * 1024 * 1024:
             return False
         import io
