@@ -1,11 +1,12 @@
 {
  "name": "HP OfficeJet Pro 6970",
- "version": "1.0.0",
+ "version": "1.0.1",
  "treiber": {},
  "papier": "iso_a4_210x297mm",
  "beidseitig": true,
  "fax": true,
  "scanner": "einzug-beidseitig",
+ "scan_max_dpi": {"glas": 1200},
  "hinweise": ["Treiberlos – es wird kein Druckertreiber installiert.", "Vorlageneinzug (35 Blatt): beidseitig nur bis A4-Länge.", "Tinte HP 903 / 903XL (Schwarz, Cyan, Magenta, Gelb); 907XL Schwarz passt auch."],
  "hinweise_en": ["Driverless – no printer driver is installed.", "Document feeder (35 sheets): two-sided only up to A4 length.", "Ink HP 903 / 903XL (black, cyan, magenta, yellow); 907XL black also fits."],
  "hinweise_fr": ["Sans pilote – aucun pilote d'impression n'est installé.", "Chargeur de documents (35 feuilles) : recto verso seulement jusqu'à la longueur A4.", "Encre HP 903 / 903XL (noir, cyan, magenta, jaune) ; le 907XL noir convient aussi."],
