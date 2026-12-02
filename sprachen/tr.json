@@ -540,5 +540,7 @@
  "Automatisch ({0})": "Otomatik ({0})",
  "Wie das System": "Sistem gibi",
  "Hell": "Açık",
- "Dunkel": "Koyu"
+ "Dunkel": "Koyu",
+ "vorhanden": "mevcut",
+ "unbekannt": "bilinmiyor"
 }

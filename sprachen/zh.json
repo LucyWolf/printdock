@@ -540,5 +540,7 @@
  "Automatisch ({0})": "自动 ({0})",
  "Wie das System": "跟随系统",
  "Hell": "浅色",
- "Dunkel": "深色"
+ "Dunkel": "深色",
+ "vorhanden": "有",
+ "unbekannt": "未知"
 }

@@ -540,5 +540,7 @@
  "Automatisch ({0})": "Automático ({0})",
  "Wie das System": "Como el sistema",
  "Hell": "Claro",
- "Dunkel": "Oscuro"
+ "Dunkel": "Oscuro",
+ "vorhanden": "disponible",
+ "unbekannt": "desconocido"
 }

@@ -540,5 +540,7 @@
  "Automatisch ({0})": "自動 ({0})",
  "Wie das System": "システムに合わせる",
  "Hell": "ライト",
- "Dunkel": "ダーク"
+ "Dunkel": "ダーク",
+ "vorhanden": "あり",
+ "unbekannt": "不明"
 }

@@ -540,5 +540,7 @@
  "Automatisch ({0})": "Automatycznie ({0})",
  "Wie das System": "Jak system",
  "Hell": "Jasny",
- "Dunkel": "Ciemny"
+ "Dunkel": "Ciemny",
+ "vorhanden": "jest",
+ "unbekannt": "nieznany"
 }

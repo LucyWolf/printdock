@@ -540,5 +540,7 @@
  "Automatisch ({0})": "Automatic ({0})",
  "Wie das System": "Like the system",
  "Hell": "Light",
- "Dunkel": "Dark"
+ "Dunkel": "Dark",
+ "vorhanden": "present",
+ "unbekannt": "unknown"
 }

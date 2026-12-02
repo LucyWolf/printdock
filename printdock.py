@@ -30,7 +30,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.95"
+APP_VERSION = "1.0.96"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -2385,7 +2385,7 @@ class InkBar(QtWidgets.QWidget):
         p.setBrush(QtGui.QColor(THEME.get("track", "#888888")))
         p.drawRoundedRect(r, r.height() / 2, r.height() / 2)
         level = self.m["level"]
-        text = f"{level} %" if level >= 0 else ("vorhanden" if level == -3 else "unbekannt")
+        text = f"{level} %" if level >= 0 else (tr("vorhanden") if level == -3 else tr("unbekannt"))
         if level >= 0 or level == -3:
             fill = QtCore.QRectF(r)
             fill.setWidth(r.width() * (max(level, 4) if level >= 0 else 50) / 100)

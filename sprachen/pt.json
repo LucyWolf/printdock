@@ -540,5 +540,7 @@
  "Automatisch ({0})": "Automático ({0})",
  "Wie das System": "Como o sistema",
  "Hell": "Claro",
- "Dunkel": "Escuro"
+ "Dunkel": "Escuro",
+ "vorhanden": "presente",
+ "unbekannt": "desconhecido"
 }

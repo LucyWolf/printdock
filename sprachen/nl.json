@@ -540,5 +540,7 @@
  "Automatisch ({0})": "Automatisch ({0})",
  "Wie das System": "Zoals het systeem",
  "Hell": "Licht",
- "Dunkel": "Donker"
+ "Dunkel": "Donker",
+ "vorhanden": "aanwezig",
+ "unbekannt": "onbekend"
 }

@@ -540,5 +540,7 @@
  "Automatisch ({0})": "Автоматично ({0})",
  "Wie das System": "Як у системі",
  "Hell": "Світле",
- "Dunkel": "Темне"
+ "Dunkel": "Темне",
+ "vorhanden": "є",
+ "unbekannt": "невідомо"
 }

@@ -540,5 +540,7 @@
  "Automatisch ({0})": "Automatique ({0})",
  "Wie das System": "Comme le système",
  "Hell": "Clair",
- "Dunkel": "Sombre"
+ "Dunkel": "Sombre",
+ "vorhanden": "présent",
+ "unbekannt": "inconnu"
 }

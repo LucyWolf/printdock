@@ -540,5 +540,7 @@
  "Automatisch ({0})": "Automatico ({0})",
  "Wie das System": "Come il sistema",
  "Hell": "Chiaro",
- "Dunkel": "Scuro"
+ "Dunkel": "Scuro",
+ "vorhanden": "presente",
+ "unbekannt": "sconosciuto"
 }
