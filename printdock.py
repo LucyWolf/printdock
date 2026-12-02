@@ -30,7 +30,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.93"
+APP_VERSION = "1.0.94"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -604,6 +604,12 @@ def win_print_files(queue, files, opts):
                 pr.newPage()
             area = painter.viewport()
             size = img.size()
+            if not f.lower().endswith(".pdf"):
+                # echte Groesse: ein 300-dpi-Scan ist auf einem 600-dpi-Drucker sonst nur halb so gross
+                img_dpi = img.dotsPerMeterX() * 0.0254
+                if img_dpi >= 50:
+                    k = pr.resolution() / img_dpi
+                    size = QtCore.QSize(max(1, round(size.width() * k)), max(1, round(size.height() * k)))
             if fit or size.width() > area.width() or size.height() > area.height() or f.lower().endswith(".pdf"):
                 size.scale(area.size(), QtCore.Qt.AspectRatioMode.KeepAspectRatio)
             painter.drawImage(QtCore.QRect(area.x(), area.y(), size.width(), size.height()), img)
@@ -2282,23 +2288,47 @@ def compose_id_card(pairs, dpi, out):
     return out
 
 
-def save_pages(files, path, fmt, dpi):
+def page_dpi(im):
+    """Aufloesung einer Seite: aus dem Bild, sonst so, dass es auf eine A4-Seite passt (z. B. importiertes Foto)."""
+    d = im.info.get("dpi")
+    try:
+        if d and float(d[0]) >= 50:
+            return float(d[0])
+    except (TypeError, ValueError, IndexError):
+        pass
+    return max(im.width / 8.27, im.height / 11.69, 72.0)
+
+
+def save_pages(files, path, fmt, dpi=None):
     imgs = [Image.open(f) for f in files]
     if fmt in ("pdf", "tiff"):
-        conv = [im.convert("RGB") for im in imgs]
+        # PDF/TIFF kennen nur eine Aufloesung fuer alle Seiten: Seiten mit weniger dpi auf die hoechste bringen,
+        # sonst erscheint z. B. eine 300-dpi-Seite neben einer 600-dpi-Seite halb so gross
+        dpis = [page_dpi(im) for im in imgs]
+        top = max(dpis)
+        conv = []
+        for im, d in zip(imgs, dpis):
+            im = im.convert("RGB")
+            if abs(d - top) > 1:
+                im = im.resize((max(1, round(im.width * top / d)), max(1, round(im.height * top / d))), Image.LANCZOS)
+            conv.append(im)
         kw = {"save_all": True, "append_images": conv[1:]}
         if fmt == "pdf":
-            kw["resolution"] = float(dpi or 300)
+            kw["resolution"] = float(top)
         else:
-            kw["dpi"] = (int(dpi or 300),) * 2
+            kw["dpi"] = (round(top),) * 2
         conv[0].save(path, "PDF" if fmt == "pdf" else "TIFF", **kw)
         return [path]
     out = []
     base, _ = os.path.splitext(path)
     for i, im in enumerate(imgs, 1):
         target = path if len(imgs) == 1 else f"{base}_{i}.{fmt}"
+        d = round(page_dpi(im))
         im = im.convert("RGB") if fmt in ("jpg", "bmp") else im
-        im.save(target, {"jpg": "JPEG"}.get(fmt, fmt.upper()), **({"quality": 92} if fmt in ("jpg", "webp") else {}))
+        kw = {"quality": 92} if fmt in ("jpg", "webp") else {}
+        if fmt in ("png", "jpg", "bmp"):
+            kw["dpi"] = (d, d)   # echte Groesse bleibt beim spaeteren Drucken erhalten
+        im.save(target, {"jpg": "JPEG"}.get(fmt, fmt.upper()), **kw)
         out.append(target)
     return out
 
@@ -2836,6 +2866,10 @@ def is_dark():
             hints.setColorScheme(want)
     if mode in ("hell", "dunkel"):
         return mode == "dunkel"
+    # wie das System: die Palette hinkt nach dem Zuruecksetzen einer festen Wahl hinterher, das Farbschema nicht
+    cs = hints.colorScheme() if hasattr(hints, "colorScheme") else None
+    if cs in (QtCore.Qt.ColorScheme.Dark, QtCore.Qt.ColorScheme.Light):
+        return cs == QtCore.Qt.ColorScheme.Dark
     return QtWidgets.QApplication.palette().color(QtGui.QPalette.Window).lightness() < 128
 
 
@@ -3136,6 +3170,9 @@ class MainWindow(QtWidgets.QMainWindow):
         self.setWindowTitle(APP_NAME)
         self.resize(1180, 800)
         self.setStyleSheet(make_qss())
+        hints = QtGui.QGuiApplication.styleHints()
+        if hasattr(hints, "colorSchemeChanged"):   # System wechselt hell/dunkel waehrend PrintDock laeuft
+            hints.colorSchemeChanged.connect(lambda *_: (self.setStyleSheet(make_qss()), self.build_overview()))
         self.printers = []
         self.current = None
         self.scanners = []
@@ -3906,9 +3943,6 @@ class MainWindow(QtWidgets.QMainWindow):
                 w.setVisible(show.get(page, True))
             except RuntimeError:
                 pass
-        # Steht man auf einer Seite, die der (neu gewaehlte) Drucker nicht kann – z. B. Fax beim 178nwg –, zurueck
-        if show.get(self.stack.currentIndex(), True) is False:
-            self.go(self.OVERVIEW)
 
     def printer_has_scanner(self, p):
         if (getattr(p, "template", None) or {}).get("scanner") == "keiner":
@@ -4385,7 +4419,12 @@ class MainWindow(QtWidgets.QMainWindow):
             self.refresh_status()
             self.match_scanner()
             self.load_template(p)
-        self.sync_tiles()   # nach der Vorlage: erst dann steht fest, ob er Fax kann
+        self.sync_tiles()
+        # Beim Wechsel auf einen Drucker ohne Fax nicht im Faxformular stehen bleiben (nach der Vorlage: erst dann
+        # steht fest, ob er Fax kann). Nur hier, nicht bei jedem Abgleich – sonst fliegt man z. B. beim Importieren
+        # ohne erkannten Scanner von der Scan-Seite.
+        if self.stack.currentIndex() == self.FAX and not (p and p.fax):
+            self.go(self.OVERVIEW)
 
     def load_template(self, p):
         """Vorlage des Modells: gemerkte sofort anwenden, sonst einmal herunterladen."""
@@ -5535,6 +5574,14 @@ class MainWindow(QtWidgets.QMainWindow):
         """Scannen; Aufloesungen zwischen zwei Scannerstufen mit der hoeheren scannen und herunterrechnen."""
         real = (getattr(self, "scan_resample", None) or {}).get(res)
         files = scan(dev, mode, real or res, src, area, crop)
+        if not real and res:
+            for path in files:   # Aufloesung in der Datei vermerken, damit PDF-Seiten ihre echte Groesse haben
+                with Image.open(path) as im:
+                    known = im.info.get("dpi")
+                if not known or abs(float(known[0]) - float(res)) > 1:
+                    with Image.open(path) as im:
+                        im.load()
+                        im.save(path, dpi=(int(res), int(res)), **({"quality": "keep"} if im.format == "JPEG" else {}))
         if real:
             f = int(res) / int(real)
             for path in files:
@@ -5610,7 +5657,8 @@ class MainWindow(QtWidgets.QMainWindow):
             compose_id_card(pairs, int(res), out)
             self.scan_dpi = res
             self.add_page_files([out])
-            self.status.showMessage(tr("Ausweis gescannt – beide Seiten auf einer Seite."))
+            self.status.showMessage(tr("Ausweis gescannt – beide Seiten auf einer Seite.") if both and count == 1
+                                    else tr("{0} Seite(n) gescannt.", 1))
 
         def card(n):
             # eine Karte nach der anderen: vorne, (umdrehen, hinten)
