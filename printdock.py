@@ -30,7 +30,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.90"
+APP_VERSION = "1.0.91"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -3198,18 +3198,6 @@ class MainWindow(QtWidgets.QMainWindow):
         self.adf_timer.start(3000)
 
     # ----- Rahmen -----
-    def update_side_logo(self):
-        """In den Bild-Designs das Logo des Systems (aus os-release), sonst das Druckersymbol."""
-        logo = QtGui.QIcon()
-        if DESIGNS[current_design()].get("art") and not WINDOWS:
-            for n in (os_release().get("LOGO"), os_release().get("ID")):
-                if n and not QtGui.QIcon.fromTheme(n).isNull():
-                    logo = QtGui.QIcon.fromTheme(n)
-                    break
-        if logo.isNull():
-            logo = QtGui.QIcon.fromTheme("printer")
-        self.side_logo.setPixmap(logo.pixmap(28, 28))
-
     def build_sidebar(self):
         side = QtWidgets.QWidget()
         side.setFixedWidth(250)
@@ -3219,8 +3207,7 @@ class MainWindow(QtWidgets.QMainWindow):
         lay.setContentsMargins(12, 16, 12, 12)
         head = QtWidgets.QHBoxLayout()
         icon = QtWidgets.QLabel()
-        self.side_logo = icon
-        self.update_side_logo()
+        icon.setPixmap(QtGui.QIcon.fromTheme("printer").pixmap(28, 28))
         head.addWidget(icon)
         t = QtWidgets.QLabel(APP_NAME)
         t.setStyleSheet("font-size: 16px; font-weight: bold;")
@@ -3319,7 +3306,6 @@ class MainWindow(QtWidgets.QMainWindow):
             self.settings.setValue("design", des.currentData())
             self.setStyleSheet(make_qss())
             d.setStyleSheet(make_qss())
-            self.update_side_logo()
             self.build_overview()
         des.currentIndexChanged.connect(set_design)
         des_row.addWidget(des)
