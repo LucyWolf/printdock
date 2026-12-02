@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.71"
+APP_VERSION = "1.0.72"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -1785,6 +1785,34 @@ SCAN_AREAS = [(tr("Gesamter Scanbereich"), None), ("A4", (210, 297)), ("A5", (14
               (tr("Foto 10×15"), (101.6, 152.4)), (tr("Foto 13×18"), (127, 178))]
 
 
+def clean_dark_edges(im, dpi, max_mm=6, fill=None):
+    """Dunkle Streifen am Bildrand (Glasrand, Deckelschatten) weiss machen – auch wenn sie nur einen Teil der
+    Zeile bedecken. Hoechstens max_mm tief; auf einem Blatt steht dort nichts."""
+    g = im.convert("L")
+    w, h = g.size
+    depth = round(max_mm / 25.4 * dpi)
+
+    def dark(box):
+        hist = g.crop(box).histogram()
+        return sum(hist[:70]) / max(1, (box[2] - box[0]) * (box[3] - box[1])) > 0.15
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(im)
+    white = fill if fill is not None else ((255, 255, 255) if im.mode == "RGB" else 255)
+    for side in ("top", "bottom", "left", "right"):
+        n = 0
+        while n < depth:
+            box = {"top": (0, n, w, n + 1), "bottom": (0, h - n - 1, w, h - n),
+                   "left": (n, 0, n + 1, h), "right": (w - n - 1, 0, w - n, h)}[side]
+            if not dark(box):
+                break
+            n += 1
+        if n:
+            n += max(1, round(0.3 / 25.4 * dpi))   # weichen Uebergang mitnehmen
+            d.rectangle({"top": (0, 0, w, n), "bottom": (0, h - n, w, h),
+                         "left": (0, 0, n, h), "right": (w - n, 0, w, h)}[side], fill=white)
+    return im
+
+
 def autocrop(path, dpi=300):
     """Kanten erkennen. Dokumente (Text, locker verteilt) liegen in der Ecke: auf A4 ab der Ecke zuschneiden, ist der
     Inhalt laenger auf Legal – weisses Papier auf weissem Deckel laesst sich sonst nicht vom Hintergrund trennen.
@@ -1797,6 +1825,7 @@ def autocrop(path, dpi=300):
     g = im.convert("L").resize((max(1, int(im.width * f)), max(1, int(im.height * f))), Image.BILINEAR)
     g = _hide_dark_border(g)
     bg = ImageStat.Stat(g).median[0]
+    g = clean_dark_edges(g, small_dpi, fill=int(bg))   # auch nur teilweise dunkle Randstreifen (z. B. oben nur rechts)
     mask = g.point(lambda v: 255 if abs(v - bg) > 28 else 0)
     box = mask.getbbox()
     if not box:
@@ -1809,9 +1838,10 @@ def autocrop(path, dpi=300):
         right, bottom = to_mm(box[2]), to_mm(box[3])
         for w, h in ((210, 297), (216, 356)):   # A4, Legal
             if right <= w + 3 and bottom <= h + 3:
-                if px(w) < im.width or px(h) < im.height:
-                    im.crop((0, 0, min(im.width, px(w)), min(im.height, px(h)))).save(path, **keep)
+                page = im.convert("RGB").crop((0, 0, min(im.width, px(w)), min(im.height, px(h))))
+                clean_dark_edges(page, dpi).save(path, **keep)
                 return
+        clean_dark_edges(im.convert("RGB"), dpi).save(path, **keep)
         return
     pad = 2   # Foto/Karte: eng an der Kante, 1 mm Luft
     box = [round(v / f) for v in (max(0, box[0] - pad), max(0, box[1] - pad), box[2] + pad, box[3] + pad)]
@@ -4641,7 +4671,11 @@ class MainWindow(QtWidgets.QMainWindow):
         for lbl, a in SCAN_AREAS:
             if a is None or not c or (a[0] <= c["w"] + 1 and a[1] <= c["h"] + 1):
                 self.scan_area.addItem(lbl, a)
-        self.scan_area.setCurrentIndex(max(0, self.scan_area.findText(area)))
+        # Standard ist A4 (sonst scannt z. B. der 8620 bis Legal-Laenge); eine eigene Wahl bleibt bestehen
+        i = self.scan_area.findText(area) if area else -1
+        if i < 0:
+            i = next((j for j in range(self.scan_area.count()) if self.scan_area.itemData(j) == (210, 297)), 0)
+        self.scan_area.setCurrentIndex(max(0, i))
 
     def poll_adf(self):
         """Papier im Einzug -> Vorlageneinzug waehlen, Einzug leer -> Scannerglas (nur bei Aenderung).
@@ -4849,8 +4883,8 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def load_scanner_options(self):
         dev = self.scanner_combo.currentData()
-        for c in (self.scan_mode, self.scan_res, self.scan_source):
-            c.clear()
+        for c in (self.scan_mode, self.scan_res, self.scan_source, self.scan_area):
+            c.clear()   # auch der Scanbereich: „Zuruecksetzen“ stellt wieder auf A4
         self.scan_btn.setEnabled(bool(dev))
         if not dev:
             return
