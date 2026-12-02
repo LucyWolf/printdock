@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.67"
+APP_VERSION = "1.0.68"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -4593,8 +4593,15 @@ class MainWindow(QtWidgets.QMainWindow):
         top = (getattr(self.current, "template", None) or {}).get("scan_max_dpi")
         if isinstance(top, dict):   # je Quelle: {"glas": 1000, "einzug": 600}
             top = top.get("einzug" if feeder else "glas")
+        self.scan_resample = {}
         if top:
+            higher = sorted((int(r) for r in res if int(r) > int(top)))
             res = [r for r in res if int(r) <= int(top)] or res
+            # Liegt die Grenze zwischen zwei Stufen des Scanners (z. B. 1000 bei 600/1200), trotzdem anbieten:
+            # mit der naechsthoeheren Stufe scannen und auf die gewuenschte Aufloesung herunterrechnen
+            if higher and str(top) not in res:
+                res.append(str(top))
+                self.scan_resample[str(top)] = str(higher[0])
         cur = self.scan_res.currentData()
         self.scan_res.blockSignals(True)
         self.scan_res.clear()
@@ -4879,6 +4886,18 @@ class MainWindow(QtWidgets.QMainWindow):
                 done(True, opts)
         bg(lambda: scanner_options(dev), fresh)
 
+    def scan_at(self, dev, mode, res, src, area, crop):
+        """Scannen; Aufloesungen zwischen zwei Scannerstufen mit der hoeheren scannen und herunterrechnen."""
+        real = (getattr(self, "scan_resample", None) or {}).get(res)
+        files = scan(dev, mode, real or res, src, area, crop)
+        if real:
+            f = int(res) / int(real)
+            for path in files:
+                im = Image.open(path)
+                im.resize((max(1, round(im.width * f)), max(1, round(im.height * f))), Image.LANCZOS) \
+                    .save(path, dpi=(int(res), int(res)))
+        return files
+
     def do_scan(self):
         dev, mode, res, src, area, crop = self.scan_args()
         if not dev:
@@ -4897,7 +4916,7 @@ class MainWindow(QtWidgets.QMainWindow):
             self.scan_dpi = res or "300"
             self.add_page_files(files)
             self.status.showMessage(tr("{0} Seite(n) gescannt.", len(files)))
-        bg(lambda: scan(dev, mode, res, src, area, crop), done)
+        bg(lambda: self.scan_at(dev, mode, res, src, area, crop), done)
 
     # ----- Erweitert: Ausweis / Karte -----
     def do_id_scan(self):
