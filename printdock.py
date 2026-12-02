@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.84"
+APP_VERSION = "1.0.85"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -4899,10 +4899,6 @@ class MainWindow(QtWidgets.QMainWindow):
         btns = QtWidgets.QVBoxLayout()
         btns.setContentsMargins(18, 0, 18, 0)
         btns.setSpacing(12)
-        self.preview_btn = QtWidgets.QPushButton(tr("Vorschau"))
-        self.preview_btn.setMinimumHeight(34)
-        self.preview_btn.clicked.connect(self.do_preview)
-        btns.addWidget(self.preview_btn)
         self.scan_btn = QtWidgets.QPushButton(tr("Scannen"))
         self.scan_btn.setObjectName("primary")
         self.scan_btn.setMinimumHeight(34)
@@ -5019,31 +5015,6 @@ class MainWindow(QtWidgets.QMainWindow):
             src = self.duplex_value
         return (self.scanner_combo.currentData(), self.scan_mode.currentData(), self.scan_res.currentData(),
                 src, self.scan_area.currentData(), self.scan_crop.isChecked())
-
-    def do_preview(self):
-        dev, mode, res, src, area, crop = self.scan_args()
-        if not dev:
-            return
-        self.preview_btn.setEnabled(False)
-        self.preview_btn.setText(tr("Vorschau läuft…"))
-
-        def done(ok, files):
-            self.preview_btn.setEnabled(True)
-            self.preview_btn.setText(tr("Vorschau"))
-            if not ok:
-                self.status.showMessage(tr("Vorschau fehlgeschlagen: {0}", files))
-                return
-            # gibt es schon Seiten, erscheint die Vorschau gross neben ihnen; sonst allein
-            if self.page_view.count():
-                self.page_view.setCurrentItem(None)
-                self.page_big.set_image(files[0])
-            else:
-                self.preview_label.set_image(files[0])
-                self.scan_area_stack.setCurrentIndex(1)
-        # Vorschau immer von der Glasscheibe, niedrige Aufloesung, nicht in die Seiten
-        flat = src if not (src and re.search(r"adf|feeder|duplex", src, re.I)) else None
-        bg(lambda: scan(dev, mode, "75" if "75" in [self.scan_res.itemData(i) for i in range(self.scan_res.count())]
-                        else res, flat, area, crop), done)
 
     def add_page_files(self, files):
         for f in files:
