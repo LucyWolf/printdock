@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.80"
+APP_VERSION = "1.0.81"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -2198,6 +2198,27 @@ def crop_card(path, dpi, out):
         card = card.rotate(90, expand=True)
     card.save(out)
     return out
+
+
+def page_preview(path, max_side=1800):
+    """Verkleinerte Vorschau eines Scans fuer die Anzeige. Ein A4-Scan mit 1200 dpi hat rund 10.000 × 14.000 Pixel –
+    das laedt Qt gar nicht erst (Grenze 256 MB), die Seite bliebe leer. Gespeichert wird weiter das volle Bild."""
+    if not path or Image is None:
+        return path
+    prev = path + ".vorschau.png"
+    try:
+        if os.path.exists(prev) and os.path.getmtime(prev) >= os.path.getmtime(path):
+            return prev
+        im = Image.open(path)
+        if max(im.size) <= max_side:
+            return path
+        im.draft("RGB", (max_side, max_side))   # JPEG: gleich verkleinert einlesen
+        im = im.convert("RGB")
+        im.thumbnail((max_side, max_side))
+        im.save(prev)
+        return prev
+    except Exception:
+        return path
 
 
 def compose_id_card(pairs, dpi, out):
@@ -4982,7 +5003,7 @@ class MainWindow(QtWidgets.QMainWindow):
     def add_page_files(self, files):
         for f in files:
             self.pages.append(f)
-            item = QtWidgets.QListWidgetItem(QtGui.QIcon(QtGui.QPixmap(f).scaled(260, 360, QtCore.Qt.KeepAspectRatio,
+            item = QtWidgets.QListWidgetItem(QtGui.QIcon(QtGui.QPixmap(page_preview(f)).scaled(260, 360, QtCore.Qt.KeepAspectRatio,
                                                                                   QtCore.Qt.SmoothTransformation)),
                                              tr("Seite {0}", self.page_view.count() + 1))
             item.setData(QtCore.Qt.UserRole, f)
@@ -4995,7 +5016,7 @@ class MainWindow(QtWidgets.QMainWindow):
             self.scan_area_stack.setCurrentIndex(2)
 
     def show_page(self, item, _prev=None):
-        self.page_big.set_image(item.data(QtCore.Qt.UserRole) if item else None)
+        self.page_big.set_image(page_preview(item.data(QtCore.Qt.UserRole)) if item else None)
         if getattr(self, "undo_btn", None) is not None:
             self.undo_btn.setEnabled(bool(item and item.data(QtCore.Qt.UserRole + 1)))
 
@@ -5005,7 +5026,7 @@ class MainWindow(QtWidgets.QMainWindow):
         history.append(item.data(QtCore.Qt.UserRole))
         item.setData(QtCore.Qt.UserRole + 1, history)
         item.setData(QtCore.Qt.UserRole, new_path)
-        item.setIcon(QtGui.QIcon(QtGui.QPixmap(new_path).scaled(260, 360, QtCore.Qt.KeepAspectRatio,
+        item.setIcon(QtGui.QIcon(QtGui.QPixmap(page_preview(new_path)).scaled(260, 360, QtCore.Qt.KeepAspectRatio,
                                                                  QtCore.Qt.SmoothTransformation)))
         self.scan_saved = False
         self.show_page(item)
@@ -5024,6 +5045,9 @@ class MainWindow(QtWidgets.QMainWindow):
         src = item.data(QtCore.Qt.UserRole)
         im = Image.open(src)
         dpi = im.info.get("dpi")
+        shown = self.page_big._pix.width() or im.width   # angezeigt wird ggf. die verkleinerte Vorschau
+        k = im.width / shown
+        rect = QtCore.QRect(round(rect.x() * k), round(rect.y() * k), round(rect.width() * k), round(rect.height() * k))
         im = im.convert("RGB")
         from PIL import ImageDraw
         ImageDraw.Draw(im).rectangle([rect.x(), rect.y(), rect.x() + rect.width(), rect.y() + rect.height()], fill="black")
@@ -5039,7 +5063,7 @@ class MainWindow(QtWidgets.QMainWindow):
         prev = history.pop()
         item.setData(QtCore.Qt.UserRole + 1, history)
         item.setData(QtCore.Qt.UserRole, prev)
-        item.setIcon(QtGui.QIcon(QtGui.QPixmap(prev).scaled(260, 360, QtCore.Qt.KeepAspectRatio,
+        item.setIcon(QtGui.QIcon(QtGui.QPixmap(page_preview(prev)).scaled(260, 360, QtCore.Qt.KeepAspectRatio,
                                                              QtCore.Qt.SmoothTransformation)))
         self.show_page(item)
 
@@ -5464,6 +5488,7 @@ def main():
         os.execv(sys.executable, [sys.executable, moved] + sys.argv[1:])
     app = QtWidgets.QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
+    QtGui.QImageReader.setAllocationLimit(2048)   # MB – grosse Scans (1200 dpi) nicht still verwerfen
     app.setDesktopFileName("printdock")
     _bridge = Bridge()
     _bridge.call.connect(lambda fn: fn(), QtCore.Qt.QueuedConnection)
