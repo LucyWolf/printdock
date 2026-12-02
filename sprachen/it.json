@@ -535,5 +535,7 @@
  "Suche nach Vorlagen-Update …": "Ricerca aggiornamento modello …",
  "Neue Vorlage verfügbar: v{0}": "Nuovo modello disponibile: v{0}",
  "Vorlage ist aktuell (v{0}).": "Il modello è aggiornato (v{0}).",
- "Vorlage ist aktuell.": "Il modello è aggiornato."
+ "Vorlage ist aktuell.": "Il modello è aggiornato.",
+ "Design": "Tema",
+ "Automatisch ({0})": "Automatico ({0})"
 }

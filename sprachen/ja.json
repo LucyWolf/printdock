@@ -535,5 +535,7 @@
  "Suche nach Vorlagen-Update …": "テンプレートの更新を確認中 …",
  "Neue Vorlage verfügbar: v{0}": "新しいテンプレートがあります：v{0}",
  "Vorlage ist aktuell (v{0}).": "テンプレートは最新です（v{0}）。",
- "Vorlage ist aktuell.": "テンプレートは最新です。"
+ "Vorlage ist aktuell.": "テンプレートは最新です。",
+ "Design": "デザイン",
+ "Automatisch ({0})": "自動 ({0})"
 }

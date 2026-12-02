@@ -3,6 +3,7 @@
 # Eigenstaendig, ohne Herstellersoftware: CUPS und IPP (Drucken, Status, Tinte), SANE mit sane-airscan/eSCL
 # (Scannen), bei HP-Geraeten deren eingebaute Weboberflaeche (Reinigung, Berichte).
 import json
+import math
 import os
 import re
 import shlex
@@ -29,7 +30,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.89"
+APP_VERSION = "1.0.90"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -2572,29 +2573,294 @@ class SetupWizard(QtWidgets.QDialog):
                    tr("\n\nTestseite gesendet.") if ok else tr("\n\nTestseite fehlgeschlagen: {0}", res))))
 
 
-# ---------- Optik: schlicht, folgt dem Systemthema (hell/dunkel wie im Desktop eingestellt) ----------
+# ---------- Optik: Designs passend zum System, jeweils hell und dunkel wie im Desktop eingestellt ----------
 ACCENT, ACCENT_H = "#12A594", "#0E8C7E"
 THEME = {}
+# r = Ecken (Karte, Kopfkarte, Feld, Knopf, Hauptknopf, Listeneintrag); accent None = Akzentfarbe des Systems
+# art = eigenes Kopfbild, leuchtender Fensterhintergrund, Logo und farbige Kachel-Symbole
+DESIGNS = {
+    "printdock": {"accent": "#12A594", "r": (16, 20, 10, 10, 18, 10), "font": "",
+                  "dark": {"bg": "#121418", "side": "#0C0E11", "card": "#1C1F25", "card_h": "#252A32", "text": "#EEF1F5",
+                           "dim": "#9AA3AE", "track": "#2E333C", "line": "#2A2F37", "field": "#16191E"},
+                  "light": {"bg": "#F3F5F8", "side": "#E8ECF1", "card": "#FFFFFF", "card_h": "#F0F3F7", "text": "#1A1D22",
+                            "dim": "#6B7480", "track": "#E2E6EB", "line": "#DDE2E8", "field": "#FFFFFF"}},
+    "cachyos": {"accent": "#1E9FF2", "r": (12, 14, 8, 8, 8, 8), "font": "", "art": True,
+                "dark": {"bg": "#081226", "side": "#0A1630", "card": "#0F1D3A", "card_h": "#152849", "text": "#E8F1FF",
+                         "dim": "#8EA4C6", "track": "#1B2E52", "line": "#1F3762", "field": "#0B172F"},
+                "light": {"bg": "#E7F1FC", "side": "#DCEAFA", "card": "#F6FAFF", "card_h": "#E8F2FD", "text": "#0F213C",
+                          "dim": "#566C8C", "track": "#D0E1F5", "line": "#BFD6F0", "field": "#FFFFFF"}},
+    "mint": {"accent": "#6DB33F", "r": (12, 14, 8, 8, 8, 8), "font": "", "art": True,
+             "dark": {"bg": "#1B1E1C", "side": "#171A18", "card": "#242925", "card_h": "#2C322D", "text": "#EEF3EC",
+                      "dim": "#A3AD9F", "track": "#343B35", "line": "#38403A", "field": "#191C1A"},
+             "light": {"bg": "#ECF2E8", "side": "#E1EADB", "card": "#FAFCF8", "card_h": "#EEF5E8", "text": "#1C2818",
+                       "dim": "#62705B", "track": "#D8E4CF", "line": "#C8D8BC", "field": "#FFFFFF"}},
+    "win11": {"accent": None, "fallback": "#0067C0", "fallback_dark": "#4CC2FF", "r": (8, 10, 4, 4, 4, 6),
+              "font": "Segoe UI Variable Text", "art": True,
+              "dark": {"bg": "#0C1730", "side": "#0B1529", "card": "#14213D", "card_h": "#1B2B4D", "text": "#F2F6FF",
+                       "dim": "#A8B6D0", "track": "#22355A", "line": "#273C64", "field": "#101B33"},
+              "light": {"bg": "#E9F0FB", "side": "#E0EAF8", "card": "#F8FBFF", "card_h": "#ECF2FC", "text": "#13203A",
+                        "dim": "#5A6A86", "track": "#D4E0F3", "line": "#C6D6EE", "field": "#FFFFFF"}},
+}
+DESIGN_NAMES = {"printdock": "PrintDock", "cachyos": "CachyOS", "mint": "Linux Mint", "win11": "Windows 11"}
+
+
+def os_release():
+    try:
+        return dict(re.findall(r'^([A-Z_]+)="?([^"\n]*)"?', open("/etc/os-release", encoding="utf-8").read(), re.M))
+    except OSError:
+        return {}
+
+
+def detect_design():
+    """Welches Design passt zum laufenden System."""
+    if WINDOWS:
+        return "win11"
+    rel = os_release()
+    ids = (rel.get("ID", "") + " " + rel.get("ID_LIKE", "")).lower()
+    if "cachyos" in ids:
+        return "cachyos"
+    if "linuxmint" in ids or "mint" in rel.get("NAME", "").lower():
+        return "mint"
+    return "printdock"
+
+
+def current_design():
+    d = QtCore.QSettings("printdock", "printdock").value("design", "auto") or "auto"
+    return detect_design() if d not in DESIGNS else d
+
+
+def system_accent(dark, design):
+    """Akzentfarbe aus Windows (Registry); None, wenn keine eingestellt oder kein Windows-Design."""
+    if design != "win11" or not WINDOWS:
+        return None
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\DWM") as k:
+            v = winreg.QueryValueEx(k, "AccentColor")[0] & 0xFFFFFF   # ABGR
+        c = QtGui.QColor(v & 0xFF, (v >> 8) & 0xFF, (v >> 16) & 0xFF)
+        return (c.lighter(160) if dark else c).name()   # wie Windows: im Dunkeln die helle Abstufung
+    except Exception:
+        return None
+
+
+def design_qss(name, t, acc, acc_h, rgb, txt, on_acc, dark):
+    """Was die Bild-Designs ueber Farben hinaus anders machen: leuchtender Grund, Rahmen in Akzentfarbe."""
+    if not DESIGNS[name].get("art"):
+        return ""
+    bgc = QtGui.QColor(t["bg"])
+    glow = f"rgba({rgb},{0.30 if dark else 0.22})"
+    return f"""
+QMainWindow {{ background: qradialgradient(cx:0.85, cy:0.0, radius:1.1, fx:0.85, fy:0.0,
+    stop:0 {glow}, stop:0.6 {t['bg']}, stop:1 {t['bg']}); }}
+QStackedWidget, QScrollArea, QScrollArea > QWidget > QWidget {{ background: transparent; }}
+QWidget#side {{ background: rgba({bgc.red()},{bgc.green()},{bgc.blue()},0.55); border-right: 1px solid rgba({rgb},0.25); }}
+QFrame#group, QFrame#tile {{ border: 1px solid rgba({rgb},{0.28 if dark else 0.30}); }}
+QFrame#tile:hover {{ border: 1px solid {acc}; background: rgba({rgb},{0.16 if dark else 0.10}); }}
+QFrame#hero {{ background: transparent; border: none; }}
+QLabel#big {{ font-weight: 700; }}
+QPushButton, QFrame#group QPushButton, QFrame#hero QPushButton {{ border: 1px solid rgba({rgb},0.30);
+    background: rgba({rgb},{0.10 if dark else 0.06}); }}
+QPushButton:hover, QFrame#group QPushButton:hover {{ border: 1px solid {acc}; background: rgba({rgb},0.18); }}
+QPushButton#primary, QFrame#group QPushButton#primary, QFrame#hero QPushButton#primary {{ border: 1px solid {acc}; }}
+QListWidget#nav::item:selected, QListWidget#printers::item:selected {{ background: rgba({rgb},{0.22 if dark else 0.16});
+    border: 1px solid rgba({rgb},0.65); color: {t['text']}; }}
+QListWidget#nav::item:hover, QListWidget#printers::item:hover {{ background: rgba({rgb},0.10); }}
+QComboBox, QLineEdit, QSpinBox, QPlainTextEdit {{ border: 1px solid rgba({rgb},0.30); }}
+QComboBox:focus, QLineEdit:focus, QSpinBox:focus, QPlainTextEdit:focus {{ border: 1px solid {acc}; }}
+QLabel#chip_ok {{ background: {acc}; color: {on_acc}; }}
+QLabel#chip_off, QLabel#badge {{ background: rgba({rgb},{0.14 if dark else 0.10}); color: {t['text']};
+    border: 1px solid rgba({rgb},0.30); font-weight: 500; }}
+QProgressBar {{ background: rgba({rgb},0.15); }}
+QStatusBar {{ background: transparent; }}
+QScrollBar::handle:vertical {{ background: rgba({rgb},0.45); }}
+"""
+
+
+def _leaf(painter, cx, cy, length, width, angle, color, vein):
+    path = QtGui.QPainterPath(QtCore.QPointF(0, 0))
+    path.quadTo(length * 0.5, -width, length, 0)
+    path.quadTo(length * 0.5, width, 0, 0)
+    painter.save()
+    painter.translate(cx, cy)
+    painter.rotate(angle)
+    painter.setPen(QtCore.Qt.NoPen)
+    painter.setBrush(color)
+    painter.drawPath(path)
+    painter.setPen(QtGui.QPen(vein, max(1.0, width * 0.06)))
+    painter.drawLine(QtCore.QPointF(0, 0), QtCore.QPointF(length * 0.92, 0))
+    painter.restore()
+
+
+def paint_hero_art(painter, rect, name, dark, accent):
+    """Hintergrund der Kopfkarte: Lichtstrahlen und Berge (CachyOS), Blaetter (Mint), Bluete (Windows 11)."""
+    r = DESIGNS[name]["r"][1]
+    w, h = rect.width(), rect.height()
+    painter.setRenderHint(QtGui.QPainter.Antialiasing)
+    clip = QtGui.QPainterPath()
+    clip.addRoundedRect(QtCore.QRectF(rect).adjusted(0.5, 0.5, -0.5, -0.5), r, r)
+    painter.setClipPath(clip)
+    acc = QtGui.QColor(accent)
+    C = lambda col, a: QtGui.QColor(col.red(), col.green(), col.blue(), int(a * 255)) if isinstance(col, QtGui.QColor) \
+        else QtGui.QColor(*(list(QtGui.QColor(col).getRgb()[:3]) + [int(a * 255)]))
+    g = QtGui.QLinearGradient(0, 0, w, h)
+    if name == "cachyos":
+        g.setColorAt(0, QtGui.QColor("#0B1C3A" if dark else "#F1F7FF"))
+        g.setColorAt(1, QtGui.QColor("#0D3F7C" if dark else "#CBE3FA"))
+        painter.fillRect(rect, g)
+        # Lichtstrahlen von oben rechts
+        src = QtCore.QPointF(w * 0.78, -h * 0.25)
+        for k, (a0, a1, al) in enumerate(((95, 103, 0.20), (108, 112, 0.14), (118, 128, 0.12), (134, 138, 0.10),
+                                          (80, 86, 0.12), (66, 70, 0.08))):
+            poly = QtGui.QPolygonF([src])
+            for a in (a0, a1):
+                rad = math.radians(a)
+                poly.append(QtCore.QPointF(src.x() + math.cos(rad) * w * 1.6, src.y() + math.sin(rad) * w * 1.6))
+            rg = QtGui.QRadialGradient(src, h * 1.6)
+            rg.setColorAt(0, C("#8FDBFF" if dark else "#FFFFFF", al * (1.6 if dark else 3.0)))
+            rg.setColorAt(1, C("#8FDBFF" if dark else "#FFFFFF", 0))
+            painter.setPen(QtCore.Qt.NoPen)
+            painter.setBrush(rg)
+            painter.drawPolygon(poly)
+        # Berge unten
+        for base, peaks, col in ((0.78, ((0.30, 0.52), (0.55, 0.38), (0.80, 0.55), (1.0, 0.45)), C(acc, 0.22 if dark else 0.25)),
+                                 (0.90, ((0.20, 0.70), (0.48, 0.62), (0.72, 0.74), (1.0, 0.66)),
+                                  C("#051026" if dark else "#9CC6EE", 0.75 if dark else 0.45))):
+            path = QtGui.QPainterPath(QtCore.QPointF(w * 0.18, h))
+            path.lineTo(w * 0.18, h * base)
+            for px, py in peaks:
+                path.lineTo(w * px, h * py)
+            path.lineTo(w, h)
+            path.closeSubpath()
+            painter.setBrush(col)
+            painter.drawPath(path)
+    elif name == "mint":
+        g.setColorAt(0, QtGui.QColor("#202523" if dark else "#F6FAF2"))
+        g.setColorAt(1, QtGui.QColor("#263826" if dark else "#DCEECF"))
+        painter.fillRect(rect, g)
+        rg = QtGui.QRadialGradient(QtCore.QPointF(w * 0.82, h * 0.4), h * 1.1)
+        rg.setColorAt(0, C(acc, 0.28 if dark else 0.30))
+        rg.setColorAt(1, C(acc, 0))
+        painter.fillRect(rect, rg)
+        for cx, cy, ln, wd, ang, al in ((0.70, 1.05, 1.05, 0.30, -58, 0.30), (0.82, 1.10, 0.95, 0.26, -82, 0.38),
+                                        (0.93, 0.95, 0.80, 0.24, -110, 0.30), (0.60, 0.95, 0.70, 0.20, -35, 0.20),
+                                        (1.00, 0.55, 0.60, 0.18, -150, 0.22)):
+            _leaf(painter, w * cx, h * cy, h * ln, h * wd, ang, C(acc, al * (1.0 if dark else 0.9)),
+                  C("#FFFFFF" if dark else "#3E7A1E", 0.18 if dark else 0.25))
+    else:   # Windows 11: Bluete aus durchscheinenden Blaettern
+        g.setColorAt(0, QtGui.QColor("#0A1838" if dark else "#F2F7FE"))
+        g.setColorAt(1, QtGui.QColor("#0F2F70" if dark else "#D2E3FA"))
+        painter.fillRect(rect, g)
+        center = QtCore.QPointF(w * 0.86, h * 0.62)
+        for k in range(7):
+            painter.save()
+            painter.translate(center)
+            painter.rotate(-150 + k * 24)
+            petal = QtCore.QRectF(-h * 0.08, -h * 0.20, h * 1.15, h * 0.40)
+            lg = QtGui.QLinearGradient(petal.topLeft(), petal.bottomRight())
+            lg.setColorAt(0, C(acc, min(1.0, (0.14 + 0.06 * k) * (1.6 if dark else 1.3))))
+            lg.setColorAt(1, C("#7FD3FF" if dark else "#FFFFFF", 0.12 if dark else 0.40))
+            painter.setPen(QtGui.QPen(C("#FFFFFF", 0.10 if dark else 0.45), 1))
+            painter.setBrush(lg)
+            painter.drawEllipse(petal)
+            painter.restore()
+    painter.setClipping(False)
+    painter.setPen(QtGui.QPen(C(acc, 0.55), 1))
+    painter.setBrush(QtCore.Qt.NoBrush)
+    painter.drawRoundedRect(QtCore.QRectF(rect).adjusted(0.5, 0.5, -0.5, -0.5), r, r)
+
+
+class HeroArt(QtCore.QObject):
+    """Malt das Kopfbild unter die Kopfkarte, bevor Qt die Karte und ihren Inhalt zeichnet."""
+    def eventFilter(self, obj, ev):
+        if ev.type() == QtCore.QEvent.Paint:
+            name = current_design()
+            if DESIGNS[name].get("art"):
+                p = QtGui.QPainter(obj)
+                dark = QtWidgets.QApplication.palette().color(QtGui.QPalette.Window).lightness() < 128
+                paint_hero_art(p, obj.rect(), name, dark, ACCENT)
+                p.end()
+        return False
+
+
+HERO_ART = None
+
+
+def design_icon(icon_name, size=32):
+    """Kachel-Symbol: in den Bild-Designs in der Akzentfarbe; ohne Symbolthema (Windows) selbst gezeichnet."""
+    art = DESIGNS[current_design()].get("art")
+    icon = QtGui.QIcon.fromTheme(icon_name)
+    pix = QtGui.QPixmap(size * 2, size * 2)
+    pix.fill(QtCore.Qt.transparent)
+    p = QtGui.QPainter(pix)
+    p.setRenderHint(QtGui.QPainter.Antialiasing)
+    if not icon.isNull():
+        p.drawPixmap(0, 0, icon.pixmap(size * 2, size * 2))
+    elif art:
+        s = size * 2
+        p.setPen(QtGui.QPen(QtGui.QColor(ACCENT), s * 0.08, QtCore.Qt.SolidLine, QtCore.Qt.RoundCap, QtCore.Qt.RoundJoin))
+        p.setBrush(QtCore.Qt.NoBrush)
+        f = lambda *v: QtCore.QRectF(*(x * s for x in v))
+        if icon_name == "document-print":
+            p.drawRoundedRect(f(0.12, 0.38, 0.76, 0.34), s * 0.06, s * 0.06)
+            p.drawRect(f(0.28, 0.14, 0.44, 0.24))
+            p.drawRect(f(0.28, 0.60, 0.44, 0.28))
+        elif icon_name == "scanner":
+            p.drawRoundedRect(f(0.10, 0.40, 0.80, 0.36), s * 0.06, s * 0.06)
+            p.drawLine(QtCore.QPointF(s * 0.20, s * 0.56), QtCore.QPointF(s * 0.80, s * 0.56))
+            p.drawLine(QtCore.QPointF(s * 0.18, s * 0.38), QtCore.QPointF(s * 0.70, s * 0.16))
+        elif icon_name == "mail-send":
+            p.drawRoundedRect(f(0.12, 0.24, 0.76, 0.52), s * 0.05, s * 0.05)
+            p.drawPolyline(QtGui.QPolygonF([QtCore.QPointF(s * 0.14, s * 0.27), QtCore.QPointF(s * 0.5, s * 0.55),
+                                            QtCore.QPointF(s * 0.86, s * 0.27)]))
+        else:   # Wartung: Regler
+            for y, x in ((0.30, 0.62), (0.50, 0.36), (0.70, 0.56)):
+                p.drawLine(QtCore.QPointF(s * 0.14, s * y), QtCore.QPointF(s * 0.86, s * y))
+                p.setBrush(QtGui.QColor(ACCENT))
+                p.drawEllipse(QtCore.QPointF(s * x, s * y), s * 0.07, s * 0.07)
+                p.setBrush(QtCore.Qt.NoBrush)
+    else:
+        p.end()
+        return None
+    if art and not icon.isNull():   # Themen-Symbol in Akzentfarbe einfaerben
+        p.setCompositionMode(QtGui.QPainter.CompositionMode_SourceIn)
+        p.fillRect(pix.rect(), QtGui.QColor(ACCENT))
+    p.end()
+    pix.setDevicePixelRatio(2)
+    return pix
 
 
 def make_qss():
-    """Modernes Schema: Karten ohne Rahmen, runde Ecken, eigene Akzentfarbe; hell oder dunkel wie das System."""
+    """Karten ohne Rahmen, Ecken, Schrift und Akzentfarbe je Design; hell oder dunkel wie das System."""
+    global ACCENT, ACCENT_H
     win = QtWidgets.QApplication.palette().color(QtGui.QPalette.Window)
     dark = win.lightness() < 128
-    THEME.update({"bg": "#121418", "side": "#0C0E11", "card": "#1C1F25", "card_h": "#252A32", "text": "#EEF1F5",
-                  "dim": "#9AA3AE", "track": "#2E333C", "line": "#2A2F37", "field": "#16191E"} if dark else
-                 {"bg": "#F3F5F8", "side": "#E8ECF1", "card": "#FFFFFF", "card_h": "#F0F3F7", "text": "#1A1D22",
-                  "dim": "#6B7480", "track": "#E2E6EB", "line": "#DDE2E8", "field": "#FFFFFF"})
+    name = current_design()
+    ds = DESIGNS[name]
+    THEME.clear()
+    THEME.update(ds["dark" if dark else "light"])
+    acc = ds["accent"] or system_accent(dark, name) or (ds.get("fallback_dark") if dark else None) or ds["fallback"]
+    c = QtGui.QColor(acc)
+    ACCENT, ACCENT_H = c.name(), (c.lighter(115) if dark else c.darker(115)).name()
+    on_acc = "#000000" if c.lightnessF() > 0.62 else "#FFFFFF"   # Schrift auf der Akzentfarbe lesbar
+    rgb = f"{c.red()},{c.green()},{c.blue()}"
+    rc, rh, rf, rb, rp, ri = ds["r"]
+    font = f"font-family: '{ds['font']}';" if ds["font"] else ""
+    sel = (f"background: {THEME['card_h']}; color: {THEME['text']}; border-left: 3px solid {ACCENT};"
+           if ds.get("subtle_select") else f"background: {ACCENT}; color: {on_acc};")
+    THEME.update({"on_acc": on_acc})
+    tc = QtGui.QColor(THEME["text"])
+    txt = f"{tc.red()},{tc.green()},{tc.blue()}"
+    extra = design_qss(name, THEME, ACCENT, ACCENT_H, rgb, txt, on_acc, dark)
     t = THEME
     return f"""
 QMainWindow, QDialog, QStackedWidget, QScrollArea, QScrollArea > QWidget > QWidget {{ background: {t['bg']}; }}
-QWidget {{ color: {t['text']}; font-size: 14px; }}
+QWidget {{ color: {t['text']}; font-size: 14px; {font} }}
 QWidget#side {{ background: {t['side']}; }}
 QLabel {{ background: transparent; }}
-QFrame#group, QFrame#tile {{ background: {t['card']}; border: none; border-radius: 16px; }}
+QFrame#group, QFrame#tile {{ background: {t['card']}; border: none; border-radius: {rc}px; }}
 QFrame#tile:hover {{ background: {t['card_h']}; }}
-QFrame#hero {{ border: none; border-radius: 20px;
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 {t['card']}, stop:1 rgba(18,165,148,0.22)); }}
+QFrame#hero {{ border: none; border-radius: {rh}px;
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 {t['card']}, stop:1 rgba({rgb},0.22)); }}
 QLabel#title {{ font-size: 26px; font-weight: 700; }}
 QLabel#big {{ font-size: 34px; font-weight: 700; }}
 QLabel#h2 {{ font-size: 16px; font-weight: 700; }}
@@ -2604,23 +2870,23 @@ QLabel#chip_ok, QLabel#chip_warn, QLabel#chip_off, QLabel#badge {{ border-radius
 QLabel#chip_ok {{ background: rgba(46,158,91,0.18); color: #2FAE66; }}
 QLabel#chip_warn {{ background: rgba(217,119,6,0.18); color: #E08A0B; }}
 QLabel#chip_off {{ background: {t['track']}; color: {t['dim']}; }}
-QLabel#badge {{ background: rgba(18,165,148,0.14); color: {ACCENT}; font-weight: 500; }}
+QLabel#badge {{ background: rgba({rgb},0.14); color: {ACCENT}; font-weight: 500; }}
 QListWidget#nav, QListWidget#printers {{ border: none; background: transparent; outline: none; }}
-QListWidget#nav::item, QListWidget#printers::item {{ padding: 9px 10px; border-radius: 10px; margin: 1px 0; }}
+QListWidget#nav::item, QListWidget#printers::item {{ padding: 9px 10px; border-radius: {ri}px; margin: 1px 0; }}
 QListWidget#nav::item:hover, QListWidget#printers::item:hover {{ background: {t['card_h']}; }}
-QListWidget#nav::item:selected, QListWidget#printers::item:selected {{ background: {ACCENT}; color: #FFFFFF; }}
-QPushButton {{ background: {t['card_h']}; border: none; border-radius: 10px; padding: 8px 14px; }}
+QListWidget#nav::item:selected, QListWidget#printers::item:selected {{ {sel} }}
+QPushButton {{ background: {t['card_h']}; border: none; border-radius: {rb}px; padding: 8px 14px; }}
 QFrame#group QPushButton, QFrame#hero QPushButton {{ background: {t['track']}; }}
 QPushButton:hover, QFrame#group QPushButton:hover {{ background: {t['line']}; }}
 QPushButton:disabled {{ color: {t['dim']}; }}
 QPushButton#primary, QFrame#group QPushButton#primary, QFrame#hero QPushButton#primary {{
-    background: {ACCENT}; color: #FFFFFF; border-radius: 18px; padding: 8px 20px; font-weight: 700; }}
+    background: {ACCENT}; color: {on_acc}; border-radius: {rp}px; padding: 8px 20px; font-weight: 700; }}
 QPushButton#primary:hover, QFrame#group QPushButton#primary:hover {{ background: {ACCENT_H}; }}
 QPushButton#primary:disabled {{ background: {t['track']}; color: {t['dim']}; }}
 QComboBox, QLineEdit, QSpinBox, QPlainTextEdit, QListWidget {{ background: {t['field']}; border: 1px solid {t['line']};
-    border-radius: 10px; padding: 6px 8px; }}
-QComboBox QAbstractItemView {{ background: {t['card']}; selection-background-color: {ACCENT}; selection-color: #FFFFFF; }}
-QListWidget::item:selected {{ background: {ACCENT}; color: #FFFFFF; border-radius: 6px; }}
+    border-radius: {rf}px; padding: 6px 8px; }}
+QComboBox QAbstractItemView {{ background: {t['card']}; selection-background-color: {ACCENT}; selection-color: {on_acc}; }}
+QListWidget::item:selected {{ background: {ACCENT}; color: {on_acc}; border-radius: 6px; }}
 QCheckBox::indicator:checked {{ background: {ACCENT}; border-radius: 4px; }}
 QProgressBar {{ background: {t['track']}; border: none; border-radius: 4px; max-height: 8px; }}
 QProgressBar::chunk {{ background: {ACCENT}; border-radius: 4px; }}
@@ -2629,8 +2895,9 @@ QScrollBar:vertical {{ background: transparent; width: 10px; }}
 QScrollBar::handle:vertical {{ background: {t['line']}; border-radius: 5px; min-height: 30px; }}
 QScrollBar::add-line, QScrollBar::sub-line {{ height: 0; }}
 QMenu {{ background: {t['card']}; border: 1px solid {t['line']}; }}
-QMenu::item:selected {{ background: {ACCENT}; color: #FFFFFF; }}
-"""
+QMenu::item:selected {{ background: {ACCENT}; color: {on_acc}; }}
+
+""" + extra
 
 
 class ScaledImage(QtWidgets.QLabel):
@@ -2717,10 +2984,10 @@ def tile(title, desc, icon_name, cb):
     t.setMinimumHeight(118)
     lay = QtWidgets.QVBoxLayout(t)
     lay.setContentsMargins(20, 18, 20, 16)
-    icon = QtGui.QIcon.fromTheme(icon_name)
-    if not icon.isNull():
+    pix = design_icon(icon_name)
+    if pix is not None:
         ic = QtWidgets.QLabel()
-        ic.setPixmap(icon.pixmap(32, 32))
+        ic.setPixmap(pix)
         lay.addWidget(ic)
     lay.addStretch(1)
     h = QtWidgets.QLabel(title)
@@ -2931,6 +3198,18 @@ class MainWindow(QtWidgets.QMainWindow):
         self.adf_timer.start(3000)
 
     # ----- Rahmen -----
+    def update_side_logo(self):
+        """In den Bild-Designs das Logo des Systems (aus os-release), sonst das Druckersymbol."""
+        logo = QtGui.QIcon()
+        if DESIGNS[current_design()].get("art") and not WINDOWS:
+            for n in (os_release().get("LOGO"), os_release().get("ID")):
+                if n and not QtGui.QIcon.fromTheme(n).isNull():
+                    logo = QtGui.QIcon.fromTheme(n)
+                    break
+        if logo.isNull():
+            logo = QtGui.QIcon.fromTheme("printer")
+        self.side_logo.setPixmap(logo.pixmap(28, 28))
+
     def build_sidebar(self):
         side = QtWidgets.QWidget()
         side.setFixedWidth(250)
@@ -2940,7 +3219,8 @@ class MainWindow(QtWidgets.QMainWindow):
         lay.setContentsMargins(12, 16, 12, 12)
         head = QtWidgets.QHBoxLayout()
         icon = QtWidgets.QLabel()
-        icon.setPixmap(QtGui.QIcon.fromTheme("printer").pixmap(28, 28))
+        self.side_logo = icon
+        self.update_side_logo()
         head.addWidget(icon)
         t = QtWidgets.QLabel(APP_NAME)
         t.setStyleSheet("font-size: 16px; font-weight: bold;")
@@ -2981,7 +3261,8 @@ class MainWindow(QtWidgets.QMainWindow):
         v = QtWidgets.QPushButton(tr("Version {0}  ·  Info", APP_VERSION))
         v.setFlat(True)
         v.setCursor(QtCore.Qt.PointingHandCursor)
-        v.setStyleSheet(f"text-align: left; background: transparent; color: {THEME.get('dim', '#888')}; padding: 4px 0;")
+        v.setObjectName("link")
+        v.setStyleSheet(f"text-align: left; background: transparent; border: none; color: {THEME.get('dim', '#888')}; padding: 4px 0;")
         v.clicked.connect(self.show_info)
         lay.addWidget(v)
         return side
@@ -3025,6 +3306,25 @@ class MainWindow(QtWidgets.QMainWindow):
         lang_row.addWidget(lang)
         lang_row.addStretch(1)
         lay.addLayout(lang_row)
+        # Design: passend zum System (KDE, CachyOS, GNOME, Windows 11) oder das eigene; hell/dunkel folgt dem System
+        des_row = QtWidgets.QHBoxLayout()
+        des_row.addWidget(QtWidgets.QLabel("🎨  " + tr("Design")))
+        des = QtWidgets.QComboBox()
+        des.addItem(tr("Automatisch ({0})", DESIGN_NAMES[detect_design()]), "auto")
+        for code, name in DESIGN_NAMES.items():
+            des.addItem(name, code)
+        des.setCurrentIndex(max(0, des.findData(self.settings.value("design", "auto") or "auto")))
+
+        def set_design(_i):
+            self.settings.setValue("design", des.currentData())
+            self.setStyleSheet(make_qss())
+            d.setStyleSheet(make_qss())
+            self.update_side_logo()
+            self.build_overview()
+        des.currentIndexChanged.connect(set_design)
+        des_row.addWidget(des)
+        des_row.addStretch(1)
+        lay.addLayout(des_row)
         sg, sl = group(tr("PrintDock-Server"))
         srow = QtWidgets.QHBoxLayout()
         if self.settings.value("server/token", ""):
@@ -3156,6 +3456,9 @@ class MainWindow(QtWidgets.QMainWindow):
             return
         hero_frame = QtWidgets.QFrame()
         hero_frame.setObjectName("hero")
+        global HERO_ART
+        HERO_ART = HERO_ART or HeroArt()
+        hero_frame.installEventFilter(HERO_ART)
         head = QtWidgets.QHBoxLayout(hero_frame)
         head.setContentsMargins(28, 24, 28, 24)
         col = QtWidgets.QVBoxLayout()

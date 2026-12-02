@@ -535,5 +535,7 @@
  "Suche nach Vorlagen-Update …": "正在检查模板更新 …",
  "Neue Vorlage verfügbar: v{0}": "有新模板可用：v{0}",
  "Vorlage ist aktuell (v{0}).": "模板已是最新（v{0}）。",
- "Vorlage ist aktuell.": "模板已是最新。"
+ "Vorlage ist aktuell.": "模板已是最新。",
+ "Design": "主题",
+ "Automatisch ({0})": "自动 ({0})"
 }
