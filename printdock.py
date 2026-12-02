@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.73"
+APP_VERSION = "1.0.74"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -1386,13 +1386,26 @@ def paperless_token(url, user, password):
     return _paperless_url(url), token
 
 
+def scan_file_name(path, ext):
+    """Endung passend zum gewaehlten Format: fehlt sie, anhaengen; ist es eine andere Bild-/PDF-Endung, ersetzen."""
+    base, old = os.path.splitext(path)
+    if old.lower().lstrip(".") in ("pdf", "jpg", "jpeg", "png", "bmp", "tif", "tiff", "webp"):
+        path = base
+    return f"{path}.{ext}"
+
+
+def safe_file_title(title):
+    """Titel als Dateiname: ohne Zeichen, die Windows oder Linux in Dateinamen nicht erlauben."""
+    return re.sub(r'[\\/:*?"<>|\x00-\x1f]+', "-", title).strip(" .-") or "Scan"
+
+
 def paperless_upload(url, token, pdf, title):
     """PDF hochladen (POST /api/documents/post_document/); Paperless verarbeitet es danach selbst."""
     boundary = "printdock" + os.urandom(8).hex()
     with open(pdf, "rb") as fh:
         content = fh.read()
     body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\n{title}\r\n"
-            f"--{boundary}\r\nContent-Disposition: form-data; name=\"document\"; filename=\"scan.pdf\"\r\n"
+            f"--{boundary}\r\nContent-Disposition: form-data; name=\"document\"; filename=\"{safe_file_title(title)}.pdf\"\r\n"
             f"Content-Type: application/pdf\r\n\r\n").encode("utf-8") + content + f"\r\n--{boundary}--\r\n".encode()
     req = urllib.request.Request(url.rstrip("/") + "/api/documents/post_document/", data=body, method="POST",
                                  headers={"Content-Type": f"multipart/form-data; boundary={boundary}",
@@ -5209,7 +5222,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.status.showMessage(tr("Sende an Paperless …"))
 
         def work():
-            pdf = os.path.join(tempfile.mkdtemp(prefix="dz-paperless-"), "scan.pdf")
+            pdf = os.path.join(tempfile.mkdtemp(prefix="dz-paperless-"), safe_file_title(title) + ".pdf")
             save_pages(files, pdf, "pdf", dpi)
             return paperless_upload(url, token, pdf, title.strip() or "Scan")
 
@@ -5231,15 +5244,18 @@ class MainWindow(QtWidgets.QMainWindow):
             self.status.showMessage(tr("python-pillow fehlt."))
             return
         ext = self.save_fmt.currentData()
-        start = os.path.join(QtCore.QStandardPaths.writableLocation(QtCore.QStandardPaths.DocumentsLocation)
-                             or os.path.expanduser("~"), f"Scan.{ext}")
+        # Name mit Datum und Uhrzeit (ohne Doppelpunkt – den verbietet Windows), im zuletzt benutzten Ordner
+        folder = self.settings.value("scan/folder", "") or \
+            QtCore.QStandardPaths.writableLocation(QtCore.QStandardPaths.DocumentsLocation) or os.path.expanduser("~")
+        start = os.path.join(folder, f"Scan {time.strftime('%Y-%m-%d %H-%M')}.{ext}")
         path, _ = QtWidgets.QFileDialog.getSaveFileName(self, tr("Scan speichern"), start, f"{ext.upper()} (*.{ext})")
         if not path:
             return
-        if not path.lower().endswith("." + ext):
-            path += "." + ext
+        path = scan_file_name(path, ext)
+        self.settings.setValue("scan/folder", os.path.dirname(path))
+
         def done(ok, res):
-            self.status.showMessage(("Gespeichert: " + ", ".join(res)) if ok else tr("Speichern fehlgeschlagen: {0}", res))
+            self.status.showMessage(tr("Gespeichert: {0}", ", ".join(res)) if ok else tr("Speichern fehlgeschlagen: {0}", res))
             if ok:
                 self.scan_saved = True
         bg(lambda: save_pages(files, path, ext, self.scan_dpi), done)
