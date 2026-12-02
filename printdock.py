@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.77"
+APP_VERSION = "1.0.78"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -2706,11 +2706,32 @@ def printer_image_path(p):
     return path if os.path.exists(path) else None
 
 
-def fetch_printer_image(p, url):
-    """Geraetebild aus der Vorlage holen, wenn noch keins da ist (ein eigenes Bild hat immer Vorrang).
-    Liegt danach nur auf diesem PC. True = neues Bild gespeichert."""
-    if not url or not url.startswith("https://") or printer_image_path(p):
+IMAGE_URL = "https://raw.githubusercontent.com/{repo}/main/vorlagen/bilder/{name}"
+
+
+def fetch_printer_image(p, src, version=""):
+    """Geraetebild aus der Vorlage holen. src ist ein Dateiname unter vorlagen/bilder/ im Projekt (oder eine
+    https-Adresse). Ein selbst gewaehltes Bild hat immer Vorrang; ein Bild aus der Vorlage wird ausgetauscht,
+    wenn die Vorlage ein anderes nennt oder eine neue Version hat. True = neues Bild gespeichert."""
+    if not src:
         return False
+    if src.startswith("https://"):
+        url = src
+    elif re.fullmatch(r"[\w.-]+\.(png|jpe?g|webp)", src, re.I):
+        url = IMAGE_URL.format(repo=UPDATE_REPO, name=src)
+    else:
+        return False
+    target = printer_image_target(p)
+    marker = target + ".quelle"   # woher das Bild stammt; fehlt es neben einem Bild, ist es ein eigenes
+    key = f"{src}@{version}"
+    if os.path.exists(target):
+        if not os.path.exists(marker):
+            return False
+        try:
+            if open(marker, encoding="utf-8").read().strip() == key:
+                return False
+        except OSError:
+            pass
     try:
         with urllib.request.urlopen(url, timeout=15) as r:
             data = r.read(5 * 1024 * 1024 + 1)
@@ -2722,9 +2743,10 @@ def fetch_printer_image(p, url):
             return False
         img = img.convert("RGBA")
         img.thumbnail((600, 400))
-        target = printer_image_target(p)
         os.makedirs(os.path.dirname(target), exist_ok=True)
         img.save(target)
+        with open(marker, "w", encoding="utf-8") as fh:
+            fh.write(key)
         return True
     except Exception:
         return False
@@ -3982,8 +4004,8 @@ class MainWindow(QtWidgets.QMainWindow):
                     self.build_overview()
             if p is self.current:
                 self.check_fax(p)
-            if ok and tmpl.get("bild") and not printer_image_path(p):
-                bg(lambda: fetch_printer_image(p, tmpl["bild"]),
+            if ok and tmpl.get("bild"):
+                bg(lambda: fetch_printer_image(p, tmpl["bild"], tmpl.get("version") or ""),
                    lambda ok2, new: ok2 and new and p is self.current and self.build_overview())
         bg(lambda: fetch_template(p), done)
 
@@ -4046,8 +4068,8 @@ class MainWindow(QtWidgets.QMainWindow):
                 self.apply_template(p, tmpl)
                 self.build_overview()
             self.status.showMessage(tr("Vorlage aktualisiert: {0}", tmpl.get("name", "Standard")))
-            if tmpl.get("bild") and not printer_image_path(p):   # Geraetebild gleich mitholen
-                bg(lambda: fetch_printer_image(p, tmpl["bild"]),
+            if tmpl.get("bild"):   # Geraetebild gleich mitholen (bzw. austauschen)
+                bg(lambda: fetch_printer_image(p, tmpl["bild"], tmpl.get("version") or ""),
                    lambda ok2, new: ok2 and new and p is self.current and self.build_overview())
         bg(lambda: fetch_template(p, force=True), done)
 
@@ -4190,6 +4212,10 @@ class MainWindow(QtWidgets.QMainWindow):
         target = printer_image_target(p)
         os.makedirs(os.path.dirname(target), exist_ok=True)
         Image.open(path).convert("RGBA").save(target)
+        try:
+            os.remove(target + ".quelle")   # selbst gewaehlt: Vorlagen-Updates tauschen es nicht mehr aus
+        except OSError:
+            pass
         self.build_overview()
         self.status.showMessage(tr("Bild gespeichert – gilt für alle Drucker dieses Typs."))
 

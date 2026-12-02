@@ -1,6 +1,6 @@
 {
  "name": "HP OfficeJet Pro 8620",
- "version": "1.0.1",
+ "version": "1.0.2",
  "treiber": {},
  "papier": "iso_a4_210x297mm",
  "beidseitig": true,
@@ -20,5 +20,5 @@
  "hinweise_zh": ["免驱动 – 不安装打印机驱动程序。", "输稿器：双面仅支持 A4 长度以内，最高 600 dpi。", "传真：电话线接到打印机背面的“1-LINE”插孔。"],
  "hinweise_ja": ["ドライバー不要 – プリンタードライバーはインストールされません。", "原稿送り装置：両面は A4 の長さまで、最大 600 dpi。", "ファクス：電話回線をプリンター背面の「1-LINE」端子に接続。"],
  "scan_max_dpi": {"glas": 600, "einzug": 600},
- "bild": "https://ssl-product-images.www8-hp.com/digmedialib/prodimg/lowres/c04637673.png"
+ "bild": "hp-officejet-pro-8620.png"
 }

@@ -22,7 +22,7 @@ z. B. „HP Officejet Pro 8620“ → `hp-officejet-pro-8620.json`.
 | `farbe` | `false` = druckt nur schwarzweiß | beim Drucker nachsehen |
 | `scanner` | `keiner`, `glas`, `einzug` oder `einzug-beidseitig` | beim Scanner nachsehen |
 | `hinweise_<sprache>` | dieselben Hinweise übersetzt, z. B. `hinweise_en`, `hinweise_fr` (Kürzel wie in `sprachen/`) | Englisch, sonst `hinweise` |
-| `bild` | Adresse (https) eines Gerätebilds, z. B. beim Hersteller. Nur der Link steht hier, das Bild lädt jeder PC selbst; ein eigenes Bild hat Vorrang | Druckersymbol |
+| `bild` | Dateiname des Gerätebilds unter `vorlagen/bilder/` (PNG mit durchsichtigem Hintergrund, höchstens 600 px). Lädt PrintDock mit der Vorlage; bei neuer Vorlagen-Version wird es ausgetauscht, ein selbst gewähltes Bild bleibt | Druckersymbol |
 
 Eine neue Vorlage ist nach dem Hochladen sofort für alle da – ohne neue App-Version.
 Bereits gemerkte Vorlagen liegen unter `~/.local/share/printdock/vorlagen/` und werden stündlich neu geholt.
