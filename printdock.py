@@ -29,7 +29,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.63"
+APP_VERSION = "1.0.64"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -4536,6 +4536,8 @@ class MainWindow(QtWidgets.QMainWindow):
         res = [r for r in allres if not c or not c["res"] or int(r) in c["res"]] or allres
         # Mehr als die echte (optische) Aufloesung laut Vorlage gibt es nicht – hoeher waere nur hochgerechnet
         top = (getattr(self.current, "template", None) or {}).get("scan_max_dpi")
+        if isinstance(top, dict):   # je Quelle: {"glas": 1000, "einzug": 600}
+            top = top.get("einzug" if feeder else "glas")
         if top:
             res = [r for r in res if int(r) <= int(top)] or res
         cur = self.scan_res.currentData()
