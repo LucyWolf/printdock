@@ -30,7 +30,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.92"
+APP_VERSION = "1.0.93"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -2786,18 +2786,17 @@ HERO_ART = None
 
 
 def design_icon(icon_name, size=32):
-    """Kachel-Symbol: in den Bild-Designs in der Akzentfarbe; ohne Symbolthema (Windows) selbst gezeichnet."""
-    art = DESIGNS[current_design()].get("art")
+    """Kachel-Symbol, selbst gezeichnet in der Akzentfarbe – in jedem Design und auch unter Windows."""
     # in den Bild-Designs immer selbst gezeichnet: Themen-Symbole sind teils volle Bilder (Scanner bei Breeze),
     # eingefaerbt wird daraus ein Quadrat
-    icon = QtGui.QIcon() if art else QtGui.QIcon.fromTheme(icon_name)
+    icon = QtGui.QIcon()   # alle Designs: eigene Symbole statt der uneinheitlichen aus dem Symbolthema
     pix = QtGui.QPixmap(size * 2, size * 2)
     pix.fill(QtCore.Qt.transparent)
     p = QtGui.QPainter(pix)
     p.setRenderHint(QtGui.QPainter.Antialiasing)
     if not icon.isNull():
         p.drawPixmap(0, 0, icon.pixmap(size * 2, size * 2))
-    elif art:
+    else:
         s = size * 2
         p.setPen(QtGui.QPen(QtGui.QColor(ACCENT), s * 0.08, QtCore.Qt.SolidLine, QtCore.Qt.RoundCap, QtCore.Qt.RoundJoin))
         p.setBrush(QtCore.Qt.NoBrush)
@@ -2820,9 +2819,6 @@ def design_icon(icon_name, size=32):
                 p.setBrush(QtGui.QColor(ACCENT))
                 p.drawEllipse(QtCore.QPointF(s * x, s * y), s * 0.07, s * 0.07)
                 p.setBrush(QtCore.Qt.NoBrush)
-    else:
-        p.end()
-        return None
     p.end()
     pix.setDevicePixelRatio(2)
     return pix
