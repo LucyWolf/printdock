@@ -30,7 +30,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.94"
+APP_VERSION = "1.0.95"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -596,6 +596,9 @@ def win_print_files(queue, files, opts):
         for img in imgs:
             if img.isNull():
                 continue
+            # Querformat-Seiten quer drucken statt verkleinert aufs Hochformat (unter Linux dreht das CUPS)
+            pr.setPageOrientation(QtGui.QPageLayout.Orientation.Landscape if img.width() > img.height()
+                                  else QtGui.QPageLayout.Orientation.Portrait)
             if first:
                 if not painter.begin(pr):
                     raise RuntimeError(tr("Drucker „{0}“ lässt sich nicht öffnen.", queue))
