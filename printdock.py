@@ -20,6 +20,18 @@ import webbrowser
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
+
+class _PlainLabel(QtWidgets.QLabel):
+    """Texte in PrintDock sind Klartext. Qt raet sonst bei jedem Text, ob er HTML ist – ein Druckername, eine
+    Druckermeldung oder eine Server-Antwort wie „<img src=…>“ / „<a href=…>“ wuerde dann als HTML ausgewertet.
+    Wo PrintDock selbst HTML braucht, wird es ausdruecklich eingeschaltet (setTextFormat(RichText))."""
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.setTextFormat(QtCore.Qt.TextFormat.PlainText)
+
+
+QtWidgets.QLabel = _PlainLabel
+
 try:
     import cups
 except ImportError:
@@ -30,7 +42,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.96"
+APP_VERSION = "1.0.97"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -1044,7 +1056,7 @@ STANDARD_TEMPLATE = {
 
 def template_slug(p):
     if getattr(p, "preview_slug", None):
-        return p.preview_slug
+        return re.sub(r"[^a-z0-9-]+", "-", p.preview_slug.lower()).strip("-") or "drucker"
     return re.sub(r"[^a-z0-9]+", "-", real_name(p).lower()).strip("-") or "drucker"
 
 
@@ -1249,7 +1261,9 @@ def ensure_packages(by_distro):
     key, install, have = package_tool()
     if not key:
         return
-    missing = [x for x in (by_distro or {}).get(key, []) if run(have + [x], 30)[0] != 0]
+    # nur echte Paketnamen: nichts, was der Paketmanager (mit Root-Rechten) als Option, Pfad oder Adresse liest
+    wanted = [x for x in (by_distro or {}).get(key, []) if isinstance(x, str) and re.fullmatch(r"[a-z0-9][a-z0-9+._-]{0,99}", x)]
+    missing = [x for x in wanted if run(have + [x], 30)[0] != 0]
     if missing:
         rc, out, err = run(["pkexec"] + install + missing, 1800)
         if rc != 0:
@@ -1291,6 +1305,16 @@ def server_insecure(url):
     return url.startswith("http://") and not re.match(r"http://(localhost|127\.0\.0\.1)(:|/|$)", url)
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Anmeldedaten nie einer Umleitung hinterherschicken: urllib gibt den Authorization-Kopf an das neue Ziel
+    weiter – auch an einen fremden Rechner. Server und Paperless antworten direkt; eine Umleitung ist ein Fehler."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, tr("Umleitung nach {0} abgelehnt", newurl), headers, fp)
+
+
+_auth_opener = urllib.request.build_opener(_NoRedirect)
+
+
 def server_request(method, path, data=None, token=None, url=None):
     url = (url or server_url()).rstrip("/")
     if not url:
@@ -1305,7 +1329,7 @@ def server_request(method, path, data=None, token=None, url=None):
     if token:
         req.add_header("Authorization", "Bearer " + token)
     try:
-        with urllib.request.urlopen(req, timeout=15) as r:
+        with _auth_opener.open(req, timeout=15) as r:
             body = r.read(2 * 1024 * 1024)
     except urllib.error.HTTPError as e:
         if e.code == 401:
@@ -1348,6 +1372,13 @@ def server_printers():
         p.location = str(d.get("location") or "")
         p.host = str(d.get("host") or "")
         uri = str(d.get("uri") or "")
+        # nur Rechnernamen/IP-Adressen und schlichte IPP-Adressen – das landet in der Druckereinrichtung
+        if p.host and not re.fullmatch(r"[A-Za-z0-9.-]{1,253}|\[[0-9A-Fa-f:.]+\]", p.host):
+            continue
+        if uri and not re.fullmatch(r"ipps?://[A-Za-z0-9.\-\[\]:]+(:\d+)?(/[A-Za-z0-9._~/%-]*)?", uri):
+            uri = ""
+        if not uri and not p.host:
+            continue
         if not uri.startswith(("ipp://", "ipps://")):
             uri = f"ipp://{p.host}:631/ipp/print"   # nur treiberlose Netzwerkdrucker kommen vom Server
         p.uris = [uri]
@@ -1475,14 +1506,14 @@ def paperless_token(url, user, password):
                                  data=json.dumps({"username": user, "password": password}).encode("utf-8"),
                                  headers={"Content-Type": "application/json", "Accept": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=15) as r:
-            token = json.loads(r.read().decode("utf-8")).get("token")
+        with _auth_opener.open(req, timeout=15) as r:
+            token = json.loads(r.read(1024 * 1024).decode("utf-8")).get("token")
     except urllib.error.HTTPError as e:
         raise RuntimeError(tr("Anmeldung abgelaufen oder falsch – bitte neu anmelden.") if e.code in (400, 401, 403)
                            else tr("Server meldet einen Fehler (HTTP {0}).", e.code))
     except (urllib.error.URLError, OSError, ValueError) as e:
         raise RuntimeError(tr("Server nicht erreichbar: {0}", getattr(e, "reason", e)))
-    if not token:
+    if not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,256}", token):
         raise RuntimeError(tr("Unerwartete Antwort vom Server."))
     return _paperless_url(url), token
 
@@ -1503,6 +1534,8 @@ def safe_file_title(title):
 def paperless_upload(url, token, pdf, title):
     """PDF hochladen (POST /api/documents/post_document/); Paperless verarbeitet es danach selbst."""
     boundary = "printdock" + os.urandom(8).hex()
+    # Titel ohne Steuerzeichen/Zeilenumbrueche: sonst liessen sich eigene Formularfelder einschleusen
+    title = re.sub(r"[\x00-\x1f\x7f]+", " ", title).strip()[:128] or "Scan"
     with open(pdf, "rb") as fh:
         content = fh.read()
     body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\n{title}\r\n"
@@ -1512,8 +1545,8 @@ def paperless_upload(url, token, pdf, title):
                                  headers={"Content-Type": f"multipart/form-data; boundary={boundary}",
                                           "Authorization": "Token " + token, "Accept": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=120) as r:
-            return r.read().decode("utf-8", "replace").strip().strip('"')   # Kennung der Verarbeitung
+        with _auth_opener.open(req, timeout=120) as r:
+            return r.read(64 * 1024).decode("utf-8", "replace").strip().strip('"')[:200]   # Kennung der Verarbeitung
     except urllib.error.HTTPError as e:
         if e.code in (401, 403):
             raise RuntimeError(tr("Anmeldung abgelaufen oder falsch – bitte neu anmelden."))
@@ -3390,7 +3423,9 @@ class MainWindow(QtWidgets.QMainWindow):
             who.setWordWrap(True)
             prow.addWidget(who, 1)
             off = QtWidgets.QPushButton(tr("Trennen"))
-            off.clicked.connect(lambda: (self.settings.remove("paperless/token"), self.sync_paperless(), d.accept()))
+            off.clicked.connect(lambda: (self.settings.remove("paperless/token"), self.sync_paperless(), d.accept(),
+                                         self.status.showMessage(tr("Getrennt. Das Token gilt in Paperless weiter – wer "
+                                                                    "sichergehen will, erzeugt es dort im Profil neu."))))
             prow.addWidget(off)
         else:
             prow.addWidget(QtWidgets.QLabel(tr("Gescannte Dokumente direkt an Paperless schicken.")), 1)
@@ -4366,6 +4401,7 @@ class MainWindow(QtWidgets.QMainWindow):
                 self.settings.setValue("server/url", u)
                 self.settings.setValue("server/user", user.text().strip())
                 self.settings.setValue("server/token", token)
+                protect_settings()
                 self.settings.setValue("server/name", name)
                 self.settings.setValue("server/role", role)
                 d.accept()
@@ -5063,6 +5099,7 @@ class MainWindow(QtWidgets.QMainWindow):
         hint.setAlignment(QtCore.Qt.AlignCenter)
         hint.setWordWrap(True)
         hint.setStyleSheet("font-size: 17px;")
+        hint.setTextFormat(QtCore.Qt.TextFormat.RichText)   # eigener Text mit Link, nichts von aussen
         hint.linkActivated.connect(lambda _: self.import_pages())
         hint_box = QtWidgets.QWidget()
         hl = QtWidgets.QVBoxLayout(hint_box)
@@ -5728,6 +5765,13 @@ class MainWindow(QtWidgets.QMainWindow):
         warn.setStyleSheet(f"color: {STATE_COLORS['err']};")
         warn.hide()
         lay.addWidget(warn)
+        insecure = QtWidgets.QLabel(tr("Achtung: ohne https gehen Passwort und Anmeldung unverschlüsselt durchs Netz."))
+        insecure.setWordWrap(True)
+        insecure.setStyleSheet(f"color: {STATE_COLORS['err']};")
+        lay.addWidget(insecure)
+        url.textChanged.connect(lambda: insecure.setVisible(bool(url.text().strip()) and
+                                                             server_insecure(_paperless_url(url.text()))))
+        insecure.setVisible(bool(url.text().strip()) and server_insecure(_paperless_url(url.text())))
         row = QtWidgets.QHBoxLayout()
         cancel = QtWidgets.QPushButton(tr("Abbrechen"))
         go = QtWidgets.QPushButton(tr("Anmelden"))
@@ -5755,6 +5799,7 @@ class MainWindow(QtWidgets.QMainWindow):
                 self.settings.setValue("paperless/url", res[0])
                 self.settings.setValue("paperless/user", user.text().strip())
                 self.settings.setValue("paperless/token", res[1])
+                protect_settings()
                 self.sync_paperless()
                 self.status.showMessage(tr("Verbunden mit {0}", res[0]))
                 d.accept()
@@ -5859,6 +5904,22 @@ def migrate_old_install():
     return target if target != me else None
 
 
+def protect_settings():
+    """Die Einstellungsdatei enthaelt Anmelde-Tokens (PrintDock-Server, Paperless): nur fuer den eigenen Benutzer
+    lesbar machen. Unter Windows liegen die Einstellungen in der Registry des Benutzers."""
+    if WINDOWS:
+        return
+    try:
+        st = QtCore.QSettings("printdock", "printdock")
+        st.sync()
+        path = st.fileName()
+        if os.path.exists(path):
+            os.chmod(path, 0o600)
+            os.chmod(os.path.dirname(path), 0o700)
+    except OSError:
+        pass
+
+
 def main():
     global _bridge
     moved = None if WINDOWS else migrate_old_install()
@@ -5870,6 +5931,7 @@ def main():
     app.setDesktopFileName("printdock")
     _bridge = Bridge()
     _bridge.call.connect(lambda fn: fn(), QtCore.Qt.QueuedConnection)
+    protect_settings()
     win = MainWindow()
     win.show()
     bg(refresh_languages)   # neue Uebersetzungen fuer das naechste Mal holen

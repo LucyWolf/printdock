@@ -542,5 +542,7 @@
  "Hell": "Світле",
  "Dunkel": "Темне",
  "vorhanden": "є",
- "unbekannt": "невідомо"
+ "unbekannt": "невідомо",
+ "Umleitung nach {0} abgelehnt": "Переспрямування на {0} відхилено",
+ "Getrennt. Das Token gilt in Paperless weiter – wer sichergehen will, erzeugt es dort im Profil neu.": "Від'єднано. Токен у Paperless залишається дійсним – для певності створіть новий у профілі."
 }

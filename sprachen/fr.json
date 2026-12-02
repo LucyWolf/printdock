@@ -542,5 +542,7 @@
  "Hell": "Clair",
  "Dunkel": "Sombre",
  "vorhanden": "présent",
- "unbekannt": "inconnu"
+ "unbekannt": "inconnu",
+ "Umleitung nach {0} abgelehnt": "Redirection vers {0} refusée",
+ "Getrennt. Das Token gilt in Paperless weiter – wer sichergehen will, erzeugt es dort im Profil neu.": "Déconnecté. Le jeton reste valable dans Paperless – par sécurité, régénérez-le dans votre profil."
 }
