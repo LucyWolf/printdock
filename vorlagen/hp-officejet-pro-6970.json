@@ -1,0 +1,23 @@
+{
+ "name": "HP OfficeJet Pro 6970",
+ "version": "1.0.0",
+ "treiber": {},
+ "papier": "iso_a4_210x297mm",
+ "beidseitig": true,
+ "fax": true,
+ "scanner": "einzug-beidseitig",
+ "hinweise": ["Treiberlos – es wird kein Druckertreiber installiert.", "Vorlageneinzug (35 Blatt): beidseitig nur bis A4-Länge.", "Tinte HP 903 / 903XL (Schwarz, Cyan, Magenta, Gelb); 907XL Schwarz passt auch."],
+ "hinweise_en": ["Driverless – no printer driver is installed.", "Document feeder (35 sheets): two-sided only up to A4 length.", "Ink HP 903 / 903XL (black, cyan, magenta, yellow); 907XL black also fits."],
+ "hinweise_fr": ["Sans pilote – aucun pilote d'impression n'est installé.", "Chargeur de documents (35 feuilles) : recto verso seulement jusqu'à la longueur A4.", "Encre HP 903 / 903XL (noir, cyan, magenta, jaune) ; le 907XL noir convient aussi."],
+ "hinweise_es": ["Sin controlador: no se instala ningún controlador de impresora.", "Alimentador de documentos (35 hojas): doble cara solo hasta longitud A4.", "Tinta HP 903 / 903XL (negro, cian, magenta, amarillo); el 907XL negro también sirve."],
+ "hinweise_it": ["Senza driver – non viene installato alcun driver di stampa.", "Alimentatore di documenti (35 fogli): fronte-retro solo fino alla lunghezza A4.", "Inchiostro HP 903 / 903XL (nero, ciano, magenta, giallo); va bene anche il 907XL nero."],
+ "hinweise_pt": ["Sem controlador – não é instalado nenhum controlador de impressora.", "Alimentador de documentos (35 folhas): frente e verso só até ao comprimento A4.", "Tinta HP 903 / 903XL (preto, ciano, magenta, amarelo); o 907XL preto também serve."],
+ "hinweise_nl": ["Zonder stuurprogramma – er wordt geen printerstuurprogramma geïnstalleerd.", "Documentinvoer (35 vel): dubbelzijdig alleen tot A4-lengte.", "Inkt HP 903 / 903XL (zwart, cyaan, magenta, geel); 907XL zwart past ook."],
+ "hinweise_pl": ["Bez sterownika – nie jest instalowany żaden sterownik drukarki.", "Podajnik dokumentów (35 kartek): dwustronnie tylko do długości A4.", "Tusz HP 903 / 903XL (czarny, cyjan, magenta, żółty); pasuje też czarny 907XL."],
+ "hinweise_tr": ["Sürücüsüz – yazıcı sürücüsü kurulmaz.", "Belge besleyici (35 sayfa): çift taraflı yalnızca A4 uzunluğuna kadar.", "Mürekkep HP 903 / 903XL (siyah, camgöbeği, macenta, sarı); 907XL siyah da uyar."],
+ "hinweise_ru": ["Без драйвера – драйвер принтера не устанавливается.", "Автоподатчик (35 листов): двусторонне только до длины A4.", "Чернила HP 903 / 903XL (чёрный, голубой, пурпурный, жёлтый); чёрный 907XL тоже подходит."],
+ "hinweise_uk": ["Без драйвера – драйвер принтера не встановлюється.", "Автоподавач (35 аркушів): двобічно лише до довжини A4.", "Чорнило HP 903 / 903XL (чорний, блакитний, пурпуровий, жовтий); чорний 907XL теж підходить."],
+ "hinweise_zh": ["免驱动 – 不安装打印机驱动程序。", "输稿器（35 张）：双面仅支持 A4 长度以内。", "墨水 HP 903 / 903XL（黑、青、品红、黄）；907XL 黑色也适用。"],
+ "hinweise_ja": ["ドライバー不要 – プリンタードライバーはインストールされません。", "原稿送り装置（35 枚）：両面は A4 の長さまで。", "インク HP 903 / 903XL（ブラック、シアン、マゼンタ、イエロー）。907XL ブラックも使えます。"],
+ "bild": "https://www.printer-care.de/media/images/org/hp-officejet-pro-6970_200HPGO-OJ-PRO-6970_1.jpg"
+}
