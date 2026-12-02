@@ -535,7 +535,5 @@
  "Suche nach Vorlagen-Update …": "Checking for template update …",
  "Neue Vorlage verfügbar: v{0}": "New template available: v{0}",
  "Vorlage ist aktuell (v{0}).": "Template is up to date (v{0}).",
- "Vorlage ist aktuell.": "Template is up to date.",
- "Design": "Theme",
- "Automatisch ({0})": "Automatic ({0})"
+ "Vorlage ist aktuell.": "Template is up to date."
 }

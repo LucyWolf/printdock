@@ -535,7 +535,5 @@
  "Suche nach Vorlagen-Update …": "Zoeken naar sjabloon-update …",
  "Neue Vorlage verfügbar: v{0}": "Nieuw sjabloon beschikbaar: v{0}",
  "Vorlage ist aktuell (v{0}).": "Sjabloon is actueel (v{0}).",
- "Vorlage ist aktuell.": "Sjabloon is actueel.",
- "Design": "Thema",
- "Automatisch ({0})": "Automatisch ({0})"
+ "Vorlage ist aktuell.": "Sjabloon is actueel."
 }

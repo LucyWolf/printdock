@@ -535,7 +535,5 @@
  "Suche nach Vorlagen-Update …": "Şablon güncellemesi aranıyor …",
  "Neue Vorlage verfügbar: v{0}": "Yeni şablon var: v{0}",
  "Vorlage ist aktuell (v{0}).": "Şablon güncel (v{0}).",
- "Vorlage ist aktuell.": "Şablon güncel.",
- "Design": "Tema",
- "Automatisch ({0})": "Otomatik ({0})"
+ "Vorlage ist aktuell.": "Şablon güncel."
 }

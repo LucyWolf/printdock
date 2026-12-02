@@ -535,7 +535,5 @@
  "Suche nach Vorlagen-Update …": "Sprawdzanie aktualizacji szablonu …",
  "Neue Vorlage verfügbar: v{0}": "Dostępny nowy szablon: v{0}",
  "Vorlage ist aktuell (v{0}).": "Szablon jest aktualny (v{0}).",
- "Vorlage ist aktuell.": "Szablon jest aktualny.",
- "Design": "Motyw",
- "Automatisch ({0})": "Automatycznie ({0})"
+ "Vorlage ist aktuell.": "Szablon jest aktualny."
 }
