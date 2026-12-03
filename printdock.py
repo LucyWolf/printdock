@@ -42,7 +42,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.0.99"
+APP_VERSION = "1.1.0"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -3035,6 +3035,49 @@ class HeroArt(QtCore.QObject):
         return False
 
 
+class BusyButton(QtCore.QObject):
+    """Ladeanzeige im Knopf, solange etwas läuft: drehender Kreis + Sekunden, damit man sieht, dass es arbeitet."""
+    def __init__(self, btn, text):
+        super().__init__(btn)
+        self.btn, self.text, self.angle = btn, text, 0
+        self.clock = QtCore.QElapsedTimer()
+        self.clock.start()
+        self.timer = QtCore.QTimer(self)
+        self.timer.timeout.connect(self.tick)
+        btn.setEnabled(False)
+        btn.setIconSize(QtCore.QSize(16, 16))
+        self.tick()
+        self.timer.start(60)
+
+    def tick(self):
+        self.angle = (self.angle + 30) % 360
+        px = QtGui.QPixmap(32, 32)
+        px.fill(QtCore.Qt.transparent)
+        p = QtGui.QPainter(px)
+        p.setRenderHint(QtGui.QPainter.Antialiasing)
+        col = self.btn.palette().color(QtGui.QPalette.Disabled, QtGui.QPalette.ButtonText)
+        ring = QtGui.QColor(col)
+        ring.setAlphaF(0.25)
+        p.setPen(QtGui.QPen(ring, 4))
+        p.drawEllipse(QtCore.QRectF(4, 4, 24, 24))
+        p.setPen(QtGui.QPen(col, 4, QtCore.Qt.SolidLine, QtCore.Qt.RoundCap))
+        p.drawArc(QtCore.QRectF(4, 4, 24, 24), -self.angle * 16, 100 * 16)
+        p.end()
+        icon = QtGui.QIcon()
+        icon.addPixmap(px, QtGui.QIcon.Disabled)
+        icon.addPixmap(px, QtGui.QIcon.Normal)
+        self.btn.setIcon(icon)
+        secs = self.clock.elapsed() // 1000
+        self.btn.setText(self.text + (f"  {secs} s" if secs else ""))
+
+    def stop(self, text):
+        self.timer.stop()
+        self.btn.setIcon(QtGui.QIcon())
+        self.btn.setText(text)
+        self.btn.setEnabled(True)
+        self.deleteLater()
+
+
 HERO_ART = None
 
 
@@ -5821,12 +5864,10 @@ class MainWindow(QtWidgets.QMainWindow):
         dev, mode, res, src, area, crop = self.scan_args()
         if not dev:
             return
-        self.scan_btn.setEnabled(False)
-        self.scan_btn.setText(tr("Scanne…"))
+        busy = BusyButton(self.scan_btn, tr("Scanne…"))
 
         def done(ok, files):
-            self.scan_btn.setEnabled(True)
-            self.scan_btn.setText(tr("Scannen"))
+            busy.stop(tr("Scannen"))
             if not ok:
                 problem = getattr(self, "adf_problem", None)
                 self.status.showMessage(tr("Scan fehlgeschlagen: {0}", problem or files))
@@ -5859,12 +5900,10 @@ class MainWindow(QtWidgets.QMainWindow):
             return box.clickedButton() is go
 
         def one_side(then):
-            self.scan_btn.setEnabled(False)
-            self.scan_btn.setText(tr("Scanne…"))
+            busy = BusyButton(self.scan_btn, tr("Scanne…"))
 
             def done(ok, files):
-                self.scan_btn.setEnabled(True)
-                self.scan_btn.setText(tr("Scannen"))
+                busy.stop(tr("Scannen"))
                 if not ok:
                     self.status.showMessage(tr("Scan fehlgeschlagen: {0}", files))
                     return
