@@ -551,5 +551,6 @@
  "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "下载的文件没有 PrintDock 签名——已中止，未安装任何内容。",
  "Drucke…": "正在打印…",
  "{0} Drucker sind noch nicht im System eingerichtet – PDF-Betrachter, Browser und andere Programme sehen sie deshalb nicht:\n\n{1}\n\nJetzt einrichten?": "{0} 台打印机尚未在系统中设置——PDF 阅读器、浏览器和其他程序因此看不到它们：\n\n{1}\n\n现在设置吗？",
- "Ein Fenster fragt einmal nach deinem Passwort.": "会弹出一个窗口，只需输入一次密码。"
+ "Ein Fenster fragt einmal nach deinem Passwort.": "会弹出一个窗口，只需输入一次密码。",
+ "Schon geöffnete Programme (z. B. der Browser) sehen neue Drucker erst nach einem Neustart.": "已打开的程序（例如浏览器）需重新启动后才能看到新打印机。"
 }

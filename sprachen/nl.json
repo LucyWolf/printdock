@@ -551,5 +551,6 @@
  "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "Het gedownloade bestand is niet door PrintDock ondertekend – afgebroken, niets geïnstalleerd.",
  "Drucke…": "Afdrukken…",
  "{0} Drucker sind noch nicht im System eingerichtet – PDF-Betrachter, Browser und andere Programme sehen sie deshalb nicht:\n\n{1}\n\nJetzt einrichten?": "{0} printer(s) zijn nog niet in het systeem ingesteld – pdf-viewers, browsers en andere programma's zien ze daarom niet:\n\n{1}\n\nNu instellen?",
- "Ein Fenster fragt einmal nach deinem Passwort.": "Een venster vraagt één keer om je wachtwoord."
+ "Ein Fenster fragt einmal nach deinem Passwort.": "Een venster vraagt één keer om je wachtwoord.",
+ "Schon geöffnete Programme (z. B. der Browser) sehen neue Drucker erst nach einem Neustart.": "Programma's die al open zijn (bijv. de browser) zien nieuwe printers pas na een herstart."
 }

@@ -551,5 +551,6 @@
  "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "Pobrany plik nie jest podpisany przez PrintDock – przerwano, nic nie zainstalowano.",
  "Drucke…": "Drukowanie…",
  "{0} Drucker sind noch nicht im System eingerichtet – PDF-Betrachter, Browser und andere Programme sehen sie deshalb nicht:\n\n{1}\n\nJetzt einrichten?": "{0} drukarek nie jest jeszcze skonfigurowanych w systemie – przeglądarki PDF, przeglądarki internetowe i inne programy ich nie widzą:\n\n{1}\n\nSkonfigurować teraz?",
- "Ein Fenster fragt einmal nach deinem Passwort.": "Okno poprosi o hasło tylko raz."
+ "Ein Fenster fragt einmal nach deinem Passwort.": "Okno poprosi o hasło tylko raz.",
+ "Schon geöffnete Programme (z. B. der Browser) sehen neue Drucker erst nach einem Neustart.": "Już otwarte programy (np. przeglądarka) widzą nowe drukarki dopiero po ponownym uruchomieniu."
 }

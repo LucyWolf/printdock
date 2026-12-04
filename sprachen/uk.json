@@ -551,5 +551,6 @@
  "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "Завантажений файл не підписаний PrintDock – перервано, нічого не встановлено.",
  "Drucke…": "Друк…",
  "{0} Drucker sind noch nicht im System eingerichtet – PDF-Betrachter, Browser und andere Programme sehen sie deshalb nicht:\n\n{1}\n\nJetzt einrichten?": "{0} принтер(ів) ще не налаштовано в системі – переглядачі PDF, браузери та інші програми їх не бачать:\n\n{1}\n\nНалаштувати зараз?",
- "Ein Fenster fragt einmal nach deinem Passwort.": "Вікно один раз запитає ваш пароль."
+ "Ein Fenster fragt einmal nach deinem Passwort.": "Вікно один раз запитає ваш пароль.",
+ "Schon geöffnete Programme (z. B. der Browser) sehen neue Drucker erst nach einem Neustart.": "Уже відкриті програми (напр. браузер) бачать нові принтери лише після перезапуску."
 }

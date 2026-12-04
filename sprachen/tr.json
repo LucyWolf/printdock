@@ -551,5 +551,6 @@
  "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "İndirilen dosya PrintDock tarafından imzalanmamış – iptal edildi, hiçbir şey kurulmadı.",
  "Drucke…": "Yazdırılıyor…",
  "{0} Drucker sind noch nicht im System eingerichtet – PDF-Betrachter, Browser und andere Programme sehen sie deshalb nicht:\n\n{1}\n\nJetzt einrichten?": "{0} yazıcı henüz sistemde kurulu değil – PDF görüntüleyiciler, tarayıcılar ve diğer programlar onları göremez:\n\n{1}\n\nŞimdi kurulsun mu?",
- "Ein Fenster fragt einmal nach deinem Passwort.": "Bir pencere parolanızı bir kez soracak."
+ "Ein Fenster fragt einmal nach deinem Passwort.": "Bir pencere parolanızı bir kez soracak.",
+ "Schon geöffnete Programme (z. B. der Browser) sehen neue Drucker erst nach einem Neustart.": "Zaten açık olan programlar (ör. tarayıcı) yeni yazıcıları ancak yeniden başlatıldıktan sonra görür."
 }
