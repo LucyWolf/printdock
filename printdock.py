@@ -42,7 +42,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.1.1"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -3040,6 +3040,7 @@ class BusyButton(QtCore.QObject):
     def __init__(self, btn, text):
         super().__init__(btn)
         self.btn, self.text, self.angle = btn, text, 0
+        self.icon = btn.icon()   # eigenes Symbol (Drucker) danach zurück
         self.clock = QtCore.QElapsedTimer()
         self.clock.start()
         self.timer = QtCore.QTimer(self)
@@ -3072,7 +3073,7 @@ class BusyButton(QtCore.QObject):
 
     def stop(self, text):
         self.timer.stop()
-        self.btn.setIcon(QtGui.QIcon())
+        self.btn.setIcon(self.icon)
         self.btn.setText(text)
         self.btn.setEnabled(True)
         self.deleteLater()
@@ -5172,7 +5173,10 @@ class MainWindow(QtWidgets.QMainWindow):
             conn = cups.Connection()
             return conn.printFiles(p.queue, files, os.path.basename(files[0]), opts)
 
+        busy = BusyButton(self.print_btn, tr("Drucke…"))
+
         def done(ok, res):
+            busy.stop(tr("Drucken"))
             self.status.showMessage(tr("Druckauftrag {0} gesendet.", res) if ok else tr("Drucken fehlgeschlagen: {0}", res))
             if ok:
                 QtCore.QTimer.singleShot(3000, self.refresh_status)

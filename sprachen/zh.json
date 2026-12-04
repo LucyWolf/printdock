@@ -548,5 +548,6 @@
  "Unverschlüsselte Verbindung (http) ins Internet abgelehnt – bitte die https-Adresse nehmen.": "已拒绝到互联网的未加密连接 (http)——请使用 https 地址。",
  "Vorlage nicht vertrauenswürdig (Signatur fehlt oder passt nicht).": "模板不可信（缺少签名或签名不匹配）。",
  "Update nicht vertrauenswürdig (Signatur fehlt oder passt nicht) – nichts verändert.": "更新不可信（缺少签名或签名不匹配）——未做任何更改。",
- "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "下载的文件没有 PrintDock 签名——已中止，未安装任何内容。"
+ "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "下载的文件没有 PrintDock 签名——已中止，未安装任何内容。",
+ "Drucke…": "正在打印…"
 }

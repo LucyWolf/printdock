@@ -548,5 +548,6 @@
  "Unverschlüsselte Verbindung (http) ins Internet abgelehnt – bitte die https-Adresse nehmen.": "İnternete şifresiz (http) bağlantı reddedildi – lütfen https adresini kullan.",
  "Vorlage nicht vertrauenswürdig (Signatur fehlt oder passt nicht).": "Şablon güvenilir değil (imza eksik ya da geçersiz).",
  "Update nicht vertrauenswürdig (Signatur fehlt oder passt nicht) – nichts verändert.": "Güncelleme güvenilir değil (imza eksik ya da geçersiz) – hiçbir şey değiştirilmedi.",
- "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "İndirilen dosya PrintDock tarafından imzalanmamış – iptal edildi, hiçbir şey kurulmadı."
+ "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "İndirilen dosya PrintDock tarafından imzalanmamış – iptal edildi, hiçbir şey kurulmadı.",
+ "Drucke…": "Yazdırılıyor…"
 }

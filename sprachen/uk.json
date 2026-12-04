@@ -548,5 +548,6 @@
  "Unverschlüsselte Verbindung (http) ins Internet abgelehnt – bitte die https-Adresse nehmen.": "Незашифроване з'єднання (http) з інтернетом відхилено – використайте адресу https.",
  "Vorlage nicht vertrauenswürdig (Signatur fehlt oder passt nicht).": "Шаблон не довірений (підпис відсутній або неправильний).",
  "Update nicht vertrauenswürdig (Signatur fehlt oder passt nicht) – nichts verändert.": "Оновлення не довірене (підпис відсутній або неправильний) – нічого не змінено.",
- "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "Завантажений файл не підписаний PrintDock – перервано, нічого не встановлено."
+ "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "Завантажений файл не підписаний PrintDock – перервано, нічого не встановлено.",
+ "Drucke…": "Друк…"
 }

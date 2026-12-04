@@ -548,5 +548,6 @@
  "Unverschlüsselte Verbindung (http) ins Internet abgelehnt – bitte die https-Adresse nehmen.": "Odrzucono nieszyfrowane połączenie (http) z internetem – użyj adresu https.",
  "Vorlage nicht vertrauenswürdig (Signatur fehlt oder passt nicht).": "Szablon niezaufany (brak podpisu lub podpis nieprawidłowy).",
  "Update nicht vertrauenswürdig (Signatur fehlt oder passt nicht) – nichts verändert.": "Aktualizacja niezaufana (brak podpisu lub podpis nieprawidłowy) – nic nie zmieniono.",
- "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "Pobrany plik nie jest podpisany przez PrintDock – przerwano, nic nie zainstalowano."
+ "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "Pobrany plik nie jest podpisany przez PrintDock – przerwano, nic nie zainstalowano.",
+ "Drucke…": "Drukowanie…"
 }

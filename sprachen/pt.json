@@ -548,5 +548,6 @@
  "Unverschlüsselte Verbindung (http) ins Internet abgelehnt – bitte die https-Adresse nehmen.": "Ligação não cifrada (http) à Internet recusada – use o endereço https.",
  "Vorlage nicht vertrauenswürdig (Signatur fehlt oder passt nicht).": "Modelo não fidedigno (assinatura em falta ou inválida).",
  "Update nicht vertrauenswürdig (Signatur fehlt oder passt nicht) – nichts verändert.": "Atualização não fidedigna (assinatura em falta ou inválida) – nada foi alterado.",
- "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "O ficheiro transferido não está assinado pelo PrintDock – cancelado, nada foi instalado."
+ "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "O ficheiro transferido não está assinado pelo PrintDock – cancelado, nada foi instalado.",
+ "Drucke…": "A imprimir…"
 }

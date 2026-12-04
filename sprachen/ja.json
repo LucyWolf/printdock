@@ -548,5 +548,6 @@
  "Unverschlüsselte Verbindung (http) ins Internet abgelehnt – bitte die https-Adresse nehmen.": "インターネットへの暗号化されていない接続 (http) を拒否しました。https のアドレスを使ってください。",
  "Vorlage nicht vertrauenswürdig (Signatur fehlt oder passt nicht).": "テンプレートは信頼できません（署名がないか一致しません）。",
  "Update nicht vertrauenswürdig (Signatur fehlt oder passt nicht) – nichts verändert.": "アップデートは信頼できません（署名がないか一致しません）。何も変更していません。",
- "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "ダウンロードしたファイルは PrintDock の署名がありません。中止しました。何もインストールしていません。"
+ "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "ダウンロードしたファイルは PrintDock の署名がありません。中止しました。何もインストールしていません。",
+ "Drucke…": "印刷中…"
 }

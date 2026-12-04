@@ -548,5 +548,6 @@
  "Unverschlüsselte Verbindung (http) ins Internet abgelehnt – bitte die https-Adresse nehmen.": "Onversleutelde verbinding (http) naar internet geweigerd – gebruik het https-adres.",
  "Vorlage nicht vertrauenswürdig (Signatur fehlt oder passt nicht).": "Sjabloon niet vertrouwd (handtekening ontbreekt of klopt niet).",
  "Update nicht vertrauenswürdig (Signatur fehlt oder passt nicht) – nichts verändert.": "Update niet vertrouwd (handtekening ontbreekt of klopt niet) – niets gewijzigd.",
- "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "Het gedownloade bestand is niet door PrintDock ondertekend – afgebroken, niets geïnstalleerd."
+ "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "Het gedownloade bestand is niet door PrintDock ondertekend – afgebroken, niets geïnstalleerd.",
+ "Drucke…": "Afdrukken…"
 }

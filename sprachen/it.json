@@ -548,5 +548,6 @@
  "Unverschlüsselte Verbindung (http) ins Internet abgelehnt – bitte die https-Adresse nehmen.": "Connessione non cifrata (http) verso Internet rifiutata – usa l'indirizzo https.",
  "Vorlage nicht vertrauenswürdig (Signatur fehlt oder passt nicht).": "Modello non attendibile (firma mancante o non valida).",
  "Update nicht vertrauenswürdig (Signatur fehlt oder passt nicht) – nichts verändert.": "Aggiornamento non attendibile (firma mancante o non valida) – nulla è stato modificato.",
- "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "Il file scaricato non è firmato da PrintDock – annullato, nulla è stato installato."
+ "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "Il file scaricato non è firmato da PrintDock – annullato, nulla è stato installato.",
+ "Drucke…": "Stampa…"
 }

@@ -548,5 +548,6 @@
  "Unverschlüsselte Verbindung (http) ins Internet abgelehnt – bitte die https-Adresse nehmen.": "Connexion non chiffrée (http) vers Internet refusée – utilisez l'adresse https.",
  "Vorlage nicht vertrauenswürdig (Signatur fehlt oder passt nicht).": "Modèle non fiable (signature absente ou invalide).",
  "Update nicht vertrauenswürdig (Signatur fehlt oder passt nicht) – nichts verändert.": "Mise à jour non fiable (signature absente ou invalide) – rien n'a été modifié.",
- "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "Le fichier téléchargé n'est pas signé par PrintDock – annulé, rien n'a été installé."
+ "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "Le fichier téléchargé n'est pas signé par PrintDock – annulé, rien n'a été installé.",
+ "Drucke…": "Impression…"
 }
