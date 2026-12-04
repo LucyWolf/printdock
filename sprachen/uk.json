@@ -549,5 +549,7 @@
  "Vorlage nicht vertrauenswürdig (Signatur fehlt oder passt nicht).": "Шаблон не довірений (підпис відсутній або неправильний).",
  "Update nicht vertrauenswürdig (Signatur fehlt oder passt nicht) – nichts verändert.": "Оновлення не довірене (підпис відсутній або неправильний) – нічого не змінено.",
  "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "Завантажений файл не підписаний PrintDock – перервано, нічого не встановлено.",
- "Drucke…": "Друк…"
+ "Drucke…": "Друк…",
+ "{0} Drucker sind noch nicht im System eingerichtet – PDF-Betrachter, Browser und andere Programme sehen sie deshalb nicht:\n\n{1}\n\nJetzt einrichten?": "{0} принтер(ів) ще не налаштовано в системі – переглядачі PDF, браузери та інші програми їх не бачать:\n\n{1}\n\nНалаштувати зараз?",
+ "Ein Fenster fragt einmal nach deinem Passwort.": "Вікно один раз запитає ваш пароль."
 }

@@ -549,5 +549,7 @@
  "Vorlage nicht vertrauenswürdig (Signatur fehlt oder passt nicht).": "Modèle non fiable (signature absente ou invalide).",
  "Update nicht vertrauenswürdig (Signatur fehlt oder passt nicht) – nichts verändert.": "Mise à jour non fiable (signature absente ou invalide) – rien n'a été modifié.",
  "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "Le fichier téléchargé n'est pas signé par PrintDock – annulé, rien n'a été installé.",
- "Drucke…": "Impression…"
+ "Drucke…": "Impression…",
+ "{0} Drucker sind noch nicht im System eingerichtet – PDF-Betrachter, Browser und andere Programme sehen sie deshalb nicht:\n\n{1}\n\nJetzt einrichten?": "{0} imprimante(s) ne sont pas encore configurées dans le système – les lecteurs PDF, navigateurs et autres programmes ne les voient pas :\n\n{1}\n\nLes configurer maintenant ?",
+ "Ein Fenster fragt einmal nach deinem Passwort.": "Une fenêtre demandera ton mot de passe une seule fois."
 }

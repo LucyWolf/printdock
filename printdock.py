@@ -42,7 +42,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.1"
+APP_VERSION = "1.1.2"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -4533,7 +4533,43 @@ class MainWindow(QtWidgets.QMainWindow):
             for p in res:
                 if p is not self.current:
                     self.refresh_status(p)
-        bg(self.discover_with_server, lambda ok, res: (done(ok, res), self.after_server_sync()))
+        bg(self.discover_with_server, lambda ok, res: (done(ok, res), self.after_server_sync(),
+                                                       ok and self.offer_system_setup()))
+
+    def offer_system_setup(self):
+        """Gefundene Netzwerkdrucker, die das System noch nicht kennt, mit einer Passwortabfrage einrichten.
+        Sonst druckt nur PrintDock auf sie – ein PDF-Betrachter oder Browser sieht sie nicht. Abgelehnte
+        Drucker werden gemerkt, damit nicht jede Suche erneut fragt; „Einrichten“ geht weiterhin einzeln."""
+        if getattr(self, "_offering", False):
+            return
+        try:
+            declined = set(json.loads(self.settings.value("system_abgelehnt", "[]") or "[]"))
+        except ValueError:
+            declined = set()
+        todo = [p for p in self.printers if not p.queue and not p.preview_slug and not p.server_id
+                and (p.best_setup_uri() or "").startswith(("ipp://", "ipps://"))
+                and printer_key(p) not in declined]
+        if not todo:
+            return
+        self._offering = True
+        try:
+            names = "\n".join("•  " + real_name(p) for p in todo)
+            text = tr("{0} Drucker sind noch nicht im System eingerichtet – PDF-Betrachter, Browser und andere "
+                      "Programme sehen sie deshalb nicht:\n\n{1}\n\nJetzt einrichten?", len(todo), names)
+            if not WINDOWS:
+                text += "\n\n" + tr("Ein Fenster fragt einmal nach deinem Passwort.")
+            yes = QtWidgets.QMessageBox.question(self, APP_NAME, text) == QtWidgets.QMessageBox.Yes
+        finally:
+            self._offering = False
+        if not yes:
+            declined.update(printer_key(p) for p in todo)
+            self.settings.setValue("system_abgelehnt", json.dumps(sorted(declined)))
+            return
+        self.status.showMessage(tr("Richte Drucker ein…"))
+        bg(lambda: setup_printers_batch(todo),
+           lambda ok, n: (self.status.showMessage(tr("{0} Drucker eingerichtet.", n) if ok
+                                                  else tr("Einrichten fehlgeschlagen: {0}", n)),
+                          ok and QtCore.QTimer.singleShot(1500, self.search)))
 
     def discover_with_server(self):
         """Suche wie bisher; ist die App bei einem PrintDock-Server angemeldet, kommen dessen Drucker dazu.

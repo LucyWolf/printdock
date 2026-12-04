@@ -549,5 +549,7 @@
  "Vorlage nicht vertrauenswürdig (Signatur fehlt oder passt nicht).": "Modello non attendibile (firma mancante o non valida).",
  "Update nicht vertrauenswürdig (Signatur fehlt oder passt nicht) – nichts verändert.": "Aggiornamento non attendibile (firma mancante o non valida) – nulla è stato modificato.",
  "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "Il file scaricato non è firmato da PrintDock – annullato, nulla è stato installato.",
- "Drucke…": "Stampa…"
+ "Drucke…": "Stampa…",
+ "{0} Drucker sind noch nicht im System eingerichtet – PDF-Betrachter, Browser und andere Programme sehen sie deshalb nicht:\n\n{1}\n\nJetzt einrichten?": "{0} stampante/i non sono ancora configurate nel sistema: visualizzatori PDF, browser e altri programmi non le vedono:\n\n{1}\n\nConfigurarle ora?",
+ "Ein Fenster fragt einmal nach deinem Passwort.": "Una finestra chiederà la password una sola volta."
 }

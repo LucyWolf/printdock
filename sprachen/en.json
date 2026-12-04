@@ -549,5 +549,7 @@
  "Vorlage nicht vertrauenswürdig (Signatur fehlt oder passt nicht).": "Template not trusted (signature missing or invalid).",
  "Update nicht vertrauenswürdig (Signatur fehlt oder passt nicht) – nichts verändert.": "Update not trusted (signature missing or invalid) – nothing changed.",
  "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "The downloaded file is not signed by PrintDock – aborted, nothing installed.",
- "Drucke…": "Printing…"
+ "Drucke…": "Printing…",
+ "{0} Drucker sind noch nicht im System eingerichtet – PDF-Betrachter, Browser und andere Programme sehen sie deshalb nicht:\n\n{1}\n\nJetzt einrichten?": "{0} printer(s) are not set up in the system yet – PDF viewers, browsers and other programs can't see them:\n\n{1}\n\nSet them up now?",
+ "Ein Fenster fragt einmal nach deinem Passwort.": "A window will ask for your password once."
 }
