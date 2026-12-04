@@ -42,7 +42,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.3"
+APP_VERSION = "1.1.4"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -1590,16 +1590,13 @@ def merge_server_printers(found, assigned):
 
 
 def needs_default_printer():
-    """Hat das System noch keinen Standarddrucker? Dann wird der neu eingerichtete einer – sonst steht im
-    Druckdialog von Browsern und PDF-Betrachtern nur „Als PDF speichern“ vorne."""
+    """Hat das System noch keinen Standarddrucker? Dann wird der neu eingerichtete einer. Brave/Chromium zeigen
+    im Druckdialog nur zuletzt benutzte Ziele und den Standarddrucker – ohne ihn steht dort nur „Als PDF
+    speichern“, obwohl der Drucker in CUPS eingerichtet ist (am echten Brave nachgeprüft)."""
     try:
         return cups is not None and not cups.Connection().getDefault()
     except Exception:
         return False
-
-
-def restart_hint():
-    return tr("Schon geöffnete Programme (z. B. der Browser) sehen neue Drucker erst nach einem Neustart.")
 
 
 def setup_printers_batch(printers):
@@ -1786,7 +1783,7 @@ def setup_printer(p):
     rc, out, err = run(cmd, 120)
     if rc != 0:
         raise RuntimeError((err or out or tr("lpadmin fehlgeschlagen")).strip())
-    return tr("Eingerichtet als „{0}“.", name) + " " + restart_hint()
+    return tr("Eingerichtet als „{0}“.", name)
 
 
 # ---------- Fax: MH-Kodierung (ITU-T T.4, eindimensional) ----------
@@ -4551,7 +4548,20 @@ class MainWindow(QtWidgets.QMainWindow):
                 if p is not self.current:
                     self.refresh_status(p)
         bg(self.discover_with_server, lambda ok, res: (done(ok, res), self.after_server_sync(),
+                                                       ok and self.ensure_default_printer(),
                                                        ok and self.offer_system_setup()))
+
+    def ensure_default_printer(self):
+        """Ohne Standarddrucker bietet Brave/Chromium im Druckdialog nur „Als PDF speichern“ an. Ist keiner gesetzt,
+        wird der eingerichtete Drucker, den man in PrintDock gewählt hat (sonst der erste), Standard – nur für
+        den eigenen Benutzer (lpoptions), ohne Passwort. Einen vorhandenen Standard fasst PrintDock nie an."""
+        if WINDOWS:
+            return
+        queues = [p.queue for p in self.printers if p.queue and not p.preview_slug]
+        if not queues:
+            return
+        want = self.current.queue if self.current and self.current.queue else queues[0]
+        bg(lambda: needs_default_printer() and run(["lpoptions", "-d", want], 15))
 
     def offer_system_setup(self):
         """Gefundene Netzwerkdrucker, die das System noch nicht kennt, mit einer Passwortabfrage einrichten.
@@ -4584,7 +4594,7 @@ class MainWindow(QtWidgets.QMainWindow):
             return
         self.status.showMessage(tr("Richte Drucker ein…"))
         bg(lambda: setup_printers_batch(todo),
-           lambda ok, n: (self.status.showMessage(tr("{0} Drucker eingerichtet.", n) + ("" if WINDOWS else " " + restart_hint()) if ok
+           lambda ok, n: (self.status.showMessage(tr("{0} Drucker eingerichtet.", n) if ok
                                                   else tr("Einrichten fehlgeschlagen: {0}", n)),
                           ok and QtCore.QTimer.singleShot(1500, self.search)))
 
@@ -4725,7 +4735,7 @@ class MainWindow(QtWidgets.QMainWindow):
                 return
             self.status.showMessage(tr("Richte Drucker ein…"))
             bg(lambda: setup_printers_batch(todo),
-               lambda ok2, n: (self.status.showMessage(tr("{0} Drucker eingerichtet.", n) + ("" if WINDOWS else " " + restart_hint()) if ok2
+               lambda ok2, n: (self.status.showMessage(tr("{0} Drucker eingerichtet.", n) if ok2
                                                        else tr("Einrichten fehlgeschlagen: {0}", n)),
                                QtCore.QTimer.singleShot(1500, self.search)))
         bg(self.discover_with_server, got)

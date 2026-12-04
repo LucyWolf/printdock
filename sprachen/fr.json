@@ -551,6 +551,5 @@
  "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "Le fichier téléchargé n'est pas signé par PrintDock – annulé, rien n'a été installé.",
  "Drucke…": "Impression…",
  "{0} Drucker sind noch nicht im System eingerichtet – PDF-Betrachter, Browser und andere Programme sehen sie deshalb nicht:\n\n{1}\n\nJetzt einrichten?": "{0} imprimante(s) ne sont pas encore configurées dans le système – les lecteurs PDF, navigateurs et autres programmes ne les voient pas :\n\n{1}\n\nLes configurer maintenant ?",
- "Ein Fenster fragt einmal nach deinem Passwort.": "Une fenêtre demandera ton mot de passe une seule fois.",
- "Schon geöffnete Programme (z. B. der Browser) sehen neue Drucker erst nach einem Neustart.": "Les programmes déjà ouverts (p. ex. le navigateur) ne voient les nouvelles imprimantes qu'après un redémarrage."
+ "Ein Fenster fragt einmal nach deinem Passwort.": "Une fenêtre demandera ton mot de passe une seule fois."
 }

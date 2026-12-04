@@ -551,6 +551,5 @@
  "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "ダウンロードしたファイルは PrintDock の署名がありません。中止しました。何もインストールしていません。",
  "Drucke…": "印刷中…",
  "{0} Drucker sind noch nicht im System eingerichtet – PDF-Betrachter, Browser und andere Programme sehen sie deshalb nicht:\n\n{1}\n\nJetzt einrichten?": "{0} 台のプリンターがまだシステムに設定されていません。PDF ビューアーやブラウザーなどのプログラムからは見えません：\n\n{1}\n\n今すぐ設定しますか？",
- "Ein Fenster fragt einmal nach deinem Passwort.": "パスワードの入力を一度だけ求められます。",
- "Schon geöffnete Programme (z. B. der Browser) sehen neue Drucker erst nach einem Neustart.": "すでに開いているプログラム（ブラウザーなど）は、再起動するまで新しいプリンターを認識しません。"
+ "Ein Fenster fragt einmal nach deinem Passwort.": "パスワードの入力を一度だけ求められます。"
 }
