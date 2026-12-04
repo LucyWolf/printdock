@@ -62,19 +62,25 @@ Click **Version · Info** at the bottom left, then **Check for updates**. If a n
 
 On the first start a wizard guides you: switch on the printer, connect it by USB or to the same network, **search**, **set up** (one password prompt) and give it a name – leave it empty to use the device name. A test page can be printed right away. More printers can be added later with **Add** in the sidebar.
 
+**Other programs can print too:** printers set up in PrintDock are entered in the system (CUPS), so browsers, PDF viewers and office programs find them. If PrintDock finds a network printer that the system does not know yet, it offers to set it up – all of them with one password prompt. If there is no default printer yet, the printer becomes the default; Chromium-based browsers like Brave or Chrome only offer the default printer and recently used ones in their print dialog. An existing default is never changed. On Windows, Windows manages this itself.
+
 ## Using it
 
 The sidebar lists your printers; the dot shows the state (green ready, orange message, grey not set up). The **overview** shows status, messages and ink or toner. The tiles lead to the functions, **← Overview** goes back. *Scan* and *Fax* only appear if the printer has them.
 
 - **Print:** several files at once; copies, pages, color or black and white, paper size (only what the printer offers, e.g. A4, photo 10×15, envelopes, borderless), quality. *Print double-sided* is ticked by default if the printer can do it.
-- **Scan:** source *document feeder* or *scanner glass* – the app notices paper in the feeder and switches by itself. Color by default; *Document* scans at 300 dpi, *Photo* at 600 dpi. Resolution and scan area only offer what the chosen source supports. Preview, edge detection, import of existing images, reorder pages; save as **PDF** (multi-page), **JPG, PNG, BMP, TIFF** or **WEBP**. Unsaved scans are not lost by accident – the app asks first.
+- **Scan:** source *document feeder* or *scanner glass* – the app notices paper in the feeder and switches by itself. Color by default; *Document* scans at 300 dpi, *Photo* at 600 dpi. Resolution and scan area only offer what the chosen source supports. Scanned pages appear on the right; edge detection, import of existing images, reorder pages; save as **PDF** (multi-page), **JPG, PNG, BMP, TIFF** or **WEBP**. Unsaved scans are not lost by accident – the app asks first.
 - **Fax** (HP printers with PC fax, e.g. OfficeJet Pro): number, documents (PDF, images) or scanned pages, *Send*; the app shows dialing, connecting and sending and can cancel. A phone line must be connected to the printer.
 - **Maintenance:** print jobs (view, cancel), test page, printer web interface, rename the printer, choose a picture for the printer type (stays on this PC), setup wizard, remove the printer. For HP printers additionally:
   - **Clean printhead** – starts with level 1; when the printer is done the app asks whether the print looks fine and only then goes to the next, more thorough level
   - print quality diagnostics, line feed calibration
   - reports: printer status, diagnostics, network/Wi-Fi, usage
 
+While scanning or printing, the button shows a spinning circle and the seconds passed.
+
 ![Scan](docs/scan.png)
+
+**Appearance:** under *Version · Info* you choose a design – PrintDock, CachyOS, Linux Mint or Windows 11 – and *light*, *dark* or *like the system*. On the first start the design matching your system is chosen.
 
 ## Printer templates
 
@@ -165,19 +171,25 @@ Links unten auf **Version · Info** klicken, dann **Nach Updates suchen**. Gibt 
 
 Beim ersten Start führt ein Assistent durch: Drucker einschalten, per USB oder ins selbe Netz bringen, **suchen**, **einrichten** (eine Passwortabfrage) und einen Namen geben – leer lassen nimmt den Gerätenamen. Danach lässt sich gleich eine Testseite drucken. Weitere Drucker kommen später über **Hinzufügen** in der Seitenleiste dazu.
 
+**Auch andere Programme können drucken:** In PrintDock eingerichtete Drucker werden im System (CUPS) eingetragen, damit Browser, PDF-Betrachter und Office-Programme sie finden. Findet PrintDock einen Netzwerkdrucker, den das System noch nicht kennt, bietet es an, ihn einzurichten – alle zusammen mit einer Passwortabfrage. Gibt es noch keinen Standarddrucker, wird der Drucker Standard; Browser auf Chromium-Basis wie Brave oder Chrome bieten im Druckdialog nur den Standarddrucker und zuletzt benutzte an. Ein vorhandener Standard wird nie geändert. Unter Windows regelt das Windows selbst.
+
 ## Bedienung
 
 Die Seitenleiste zeigt deine Drucker; der Punkt zeigt den Zustand (grün bereit, orange Meldung, grau nicht eingerichtet). Die **Übersicht** zeigt Status, Meldungen und Tinte oder Toner. Die Kacheln führen zu den Funktionen, **← Übersicht** zurück. *Scannen* und *Fax* erscheinen nur, wenn der Drucker sie hat.
 
 - **Drucken:** mehrere Dateien auf einmal; Kopien, Seiten, Farbe oder Schwarzweiß, Papierformat (nur was der Drucker anbietet, z. B. A4, Foto 10×15, Umschläge, randlos), Qualität. *Beidseitig drucken* ist angehakt, wenn der Drucker es kann.
-- **Scannen:** Quelle *Vorlageneinzug* oder *Scannerglas* – die App merkt, wenn Papier im Einzug liegt, und schaltet selbst um. Standard ist Farbe; *Dokument* scannt mit 300 dpi, *Foto* mit 600 dpi. Auflösung und Scanbereich bieten nur an, was die gewählte Quelle kann. Vorschau, Kanten erkennen, vorhandene Bilder importieren, Seiten sortieren; speichern als **PDF** (mehrseitig), **JPG, PNG, BMP, TIFF** oder **WEBP**. Ungespeicherte Scans gehen nicht versehentlich verloren – die App fragt vorher.
+- **Scannen:** Quelle *Vorlageneinzug* oder *Scannerglas* – die App merkt, wenn Papier im Einzug liegt, und schaltet selbst um. Standard ist Farbe; *Dokument* scannt mit 300 dpi, *Foto* mit 600 dpi. Auflösung und Scanbereich bieten nur an, was die gewählte Quelle kann. Gescannte Seiten erscheinen rechts; Kanten erkennen, vorhandene Bilder importieren, Seiten sortieren; speichern als **PDF** (mehrseitig), **JPG, PNG, BMP, TIFF** oder **WEBP**. Ungespeicherte Scans gehen nicht versehentlich verloren – die App fragt vorher.
 - **Fax** (HP-Drucker mit PC-Fax, z. B. OfficeJet Pro): Nummer, Dokumente (PDF, Bilder) oder gescannte Seiten, *Senden*; die App zeigt Wählen, Verbinden und Senden an und kann abbrechen. Am Drucker muss eine Telefonleitung angeschlossen sein.
 - **Wartung:** Druckaufträge (ansehen, abbrechen), Testseite, Weboberfläche des Druckers, Drucker umbenennen, Bild für den Druckertyp wählen (bleibt auf diesem PC), Einrichtungs-Assistent, Drucker entfernen. Bei HP-Druckern zusätzlich:
   - **Druckkopf reinigen** – beginnt mit Stufe 1; ist der Drucker fertig, fragt die App, ob das Druckbild in Ordnung ist, und geht erst dann zur nächsten, gründlicheren Stufe
   - Druckqualitäts-Diagnose, Zeilenvorschub kalibrieren
   - Berichte: Druckerstatus, Diagnose, Netzwerk/WLAN, Nutzung
 
+Beim Scannen und Drucken zeigt der Knopf einen drehenden Kreis und die vergangenen Sekunden.
+
 ![Scannen](docs/scan.png)
+
+**Aussehen:** Unter *Version · Info* wählst du ein Design – PrintDock, CachyOS, Linux Mint oder Windows 11 – und *Hell*, *Dunkel* oder *Wie das System*. Beim ersten Start wird das Design passend zum System gewählt.
 
 ## Druckervorlagen
 
