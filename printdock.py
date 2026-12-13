@@ -43,7 +43,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.10"
+APP_VERSION = "1.1.11"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -1384,8 +1384,13 @@ def fetch_template(p, force=False):
         etag = None
         try:
             data, etag = download_template(p, conditional=not force)
-        except (OSError, ValueError):
-            data = None                            # kein Netz: beim naechsten Mal nochmal versuchen
+        except (OSError, ValueError, RuntimeError) as e:
+            if force and isinstance(e, RuntimeError):
+                raise   # selbst angestossen („Vorlage aktualisieren“): den Grund zeigen
+            # kein Netz oder Signatur passt (noch) nicht – raw.githubusercontent liefert nach einer Aenderung
+            # kurz neue Vorlage und alte Signatur: gemerkte Vorlage weiterbenutzen, spaeter nochmal versuchen.
+            # Vorher brach das Einrichten in dieser Zeit ganz ab.
+            data = None
         if data == "unchanged":                    # nichts Neues: erst in einer Stunde wieder nachsehen
             os.utime(path)
             data = None
@@ -5016,7 +5021,7 @@ class MainWindow(QtWidgets.QMainWindow):
             if p is self.current:
                 self.apply_template(p, tmpl)
                 self.build_overview()
-            self.status.showMessage(tr("Vorlage aktualisiert: {0}", tmpl.get("name", "Standard")))
+            self.status.showMessage(tr("Vorlage aktualisiert: {0}", tmpl.get("name") or tr("Standard")))
             if tmpl.get("bild"):   # Geraetebild gleich mitholen (bzw. austauschen)
                 bg(lambda: fetch_printer_image(p, tmpl["bild"], tmpl.get("version") or ""),
                    lambda ok2, new: ok2 and new and p is self.current and self.build_overview())
