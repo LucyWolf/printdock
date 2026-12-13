@@ -43,7 +43,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.11"
+APP_VERSION = "1.1.12"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -1572,10 +1572,14 @@ def server_login(url, user, password):
         url = "https://" + url
     res = server_request("POST", "/api/v1/login", {"username": user, "password": password}, token="", url=url)
     token = res.get("token") if isinstance(res, dict) else None
-    if not token:
+    # wie bei Paperless nur ein schlichtes Token: es landet in jedem Anfragekopf, ein Zeilenumbruch darin
+    # liesse eigene Kopfzeilen einschleusen, etwas anderes als Text liess spaeter jede Anfrage scheitern
+    if not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9._~+/=-]{1,1024}", token):
         raise RuntimeError(tr("Unerwartete Antwort vom Server."))
-    u = res.get("user") or {}
-    return url, token, u.get("name") or user, u.get("role") or "user"
+    u = res.get("user") if isinstance(res.get("user"), dict) else {}
+    name, role = u.get("name"), u.get("role")
+    return url, token, (name if isinstance(name, str) and name.strip() else user)[:100], \
+        role if role in ("user", "admin") else "user"
 
 
 def server_printers():
