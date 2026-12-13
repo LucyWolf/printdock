@@ -1003,10 +1003,18 @@ def discover():
                 return p
             if uri in p.uris:
                 return p
-            # gleiches Modell im Netz (dnssd und hp:/net beschreiben dasselbe Geraet)
-            if model and norm(model) == norm(p.model) and "usb" not in uri and "usb" not in p.uri:
+            # gleiches Modell im Netz (dnssd und ipp:// beschreiben dasselbe Geraet) – aber nur, wenn nichts
+            # dagegen spricht: zwei gleiche Drucker im Buero haben verschiedene Adressen, uuids, Seriennummern
+            if model and norm(model) == norm(p.model) and "usb" not in uri and "usb" not in p.uri \
+                    and not identity_conflict(p, uuid, serial, host):
                 return p
         return None
+
+    def identity_conflict(p, uuid, serial, host):
+        ip = re.compile(r"\d+\.\d+\.\d+\.\d+$")
+        p_uuids = {m.group(1) for m in (re.search(r"uuid=([^&]+)", u) for u in p.uris) if m}
+        return bool((uuid and p_uuids and uuid not in p_uuids) or (serial and p.serial and serial != p.serial)
+                    or (host and p.host and ip.match(host) and ip.match(p.host) and host != p.host))
 
     def add(uri, model, info, queue=None):
         if uri.startswith(("hp:", "hpfax:", "hpaio:")):
