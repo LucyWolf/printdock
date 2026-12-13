@@ -552,5 +552,7 @@
  "Drucke…": "印刷中…",
  "{0} Drucker sind noch nicht im System eingerichtet – PDF-Betrachter, Browser und andere Programme sehen sie deshalb nicht:\n\n{1}\n\nJetzt einrichten?": "{0} 台のプリンターがまだシステムに設定されていません。PDF ビューアーやブラウザーなどのプログラムからは見えません：\n\n{1}\n\n今すぐ設定しますか？",
  "Ein Fenster fragt einmal nach deinem Passwort.": "パスワードの入力を一度だけ求められます。",
- "Im Vorlageneinzug liegt kein Papier. Papier einlegen oder als Quelle das Scannerglas wählen.": "原稿送り装置に用紙がありません。用紙をセットするか、読み取り元としてスキャナーガラスを選んでください。"
+ "Im Vorlageneinzug liegt kein Papier. Papier einlegen oder als Quelle das Scannerglas wählen.": "原稿送り装置に用紙がありません。用紙をセットするか、読み取り元としてスキャナーガラスを選んでください。",
+ "Entfernt.": "削除しました。",
+ "„{0}“ gibt es schon. Ersetzen?": "「{0}」は既に存在します。置き換えますか？"
 }

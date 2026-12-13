@@ -42,7 +42,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.6"
+APP_VERSION = "1.1.7"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -855,6 +855,15 @@ def escl_options(base):
             "source": (srcs or ["Flatbed"], (srcs or ["Flatbed"])[0])}
 
 
+def escl_cancel(job):
+    """Abgebrochenen Auftrag beim Scanner loeschen. Sonst haelt ihn z. B. ein HP-Geraet fest und meldet
+    beim naechsten Versuch „beschaeftigt“, bis er von selbst abläuft."""
+    try:
+        escl_open(job, method="DELETE", timeout=10).close()
+    except Exception:
+        pass
+
+
 def escl_scan(base, mode, res, source, area=None, crop=False):
     feeder = bool(source) and bool(re.search(r"adf|feeder", source, re.I))
     duplex = feeder and "duplex" in source.lower()
@@ -904,7 +913,11 @@ def escl_scan(base, mode, res, source, area=None, crop=False):
                 continue
             if e.code == 404 and files:   # keine weiteren Seiten
                 break
-            raise RuntimeError(tr("Scan fehlgeschlagen: {0}", f"HTTP {e.code}"))
+            escl_cancel(job)
+            raise RuntimeError(f"HTTP {e.code}")
+        except Exception:
+            escl_cancel(job)
+            raise
         f = os.path.join(tmp, f"seite{len(files) + 1:03d}.jpg")
         with open(f, "wb") as fh:
             fh.write(data)
@@ -1589,6 +1602,25 @@ def merge_server_printers(found, assigned):
     return found
 
 
+def existing_queues():
+    """Namen der Warteschlangen, die es schon gibt (Linux). lpadmin -p mit einem vergebenen Namen
+    ueberschreibt die vorhandene Warteschlange – bei zwei Druckern gleichen Modells war die erste weg."""
+    if WINDOWS or cups is None:
+        return set()
+    try:
+        return set(cups.Connection().getPrinters())
+    except Exception:
+        return set()
+
+
+def free_queue_name(name, taken):
+    base, n = name, 2
+    while name in taken:
+        name = f"{base}_{n}"
+        n += 1
+    return name
+
+
 def needs_default_printer():
     """Hat das System noch keinen Standarddrucker? Dann wird der neu eingerichtete einer. Brave/Chromium zeigen
     im Druckdialog nur zuletzt benutzte Ziele und den Standarddrucker – ohne ihn steht dort nur „Als PDF
@@ -1602,13 +1634,13 @@ def needs_default_printer():
 def setup_printers_batch(printers):
     """Mehrere Netzwerkdrucker mit einer einzigen Passwortabfrage einrichten (treiberlos)."""
     cmds, names = [], []
+    taken = existing_queues()
     for p in printers:
         uri = p.best_setup_uri()
         if not uri or not uri.startswith(("ipp://", "ipps://")):
             continue
         name = re.sub(r"[^A-Za-z0-9_-]+", "_", p.info or p.model or "Drucker").strip("_")[:60] or "Drucker"
-        while name in names:
-            name += "_2"
+        name = free_queue_name(name, taken | set(names))
         names.append(name)
         cmds.append("lpadmin -p " + shlex.quote(name) + " -E -v " + shlex.quote(uri) + " -m everywhere")
     if not cmds:
@@ -1755,6 +1787,7 @@ def paperless_upload(url, token, pdf, title):
 def setup_printer(p):
     uri = p.best_setup_uri()
     name = re.sub(r"[^A-Za-z0-9_-]+", "_", p.model or p.info or "Drucker").strip("_")[:60] or tr("Drucker")
+    name = free_queue_name(name, existing_queues())
     if WINDOWS:
         if not p.host:
             raise RuntimeError(tr("USB-Drucker richtet Windows selbst ein – einfach anstecken."))
@@ -1985,8 +2018,20 @@ def fax_send(ip, number, files, progress, cancel):
             time.sleep(2)
         return tr("Fax an {0} übergeben – der Drucker sendet noch (siehe Faxprotokoll am Drucker).", number)
     except InterruptedError:
-        fax_http(ip, "PUT", job, (FAX_CANCEL_XML % job).encode())
+        fax_cancel_job(ip, job)
         raise RuntimeError(tr("Fax abgebrochen."))
+    except Exception:
+        # Auch bei Fehlern (keine Antwort, Seite abgelehnt, Zeitueberschreitung) den Auftrag beenden – sonst
+        # wartet der Drucker weiter auf Seiten und nimmt den naechsten Faxauftrag nicht an.
+        fax_cancel_job(ip, job)
+        raise
+
+
+def fax_cancel_job(ip, job):
+    try:
+        fax_http(ip, "PUT", job, (FAX_CANCEL_XML % job).encode())
+    except Exception:
+        pass
 
 
 # ---------- Wartung ----------
@@ -2282,7 +2327,8 @@ def scan(dev, mode, res, source, area=None, crop=False):
     rc, out, err = run(args, 600, cwd=tmp)
     files = sorted(os.path.join(tmp, f) for f in os.listdir(tmp) if f.endswith(".png"))
     if not files:
-        raise RuntimeError((err or out or tr("Scan fehlgeschlagen")).strip().splitlines()[-1])
+        lines = (err or out or "").strip().splitlines()
+        raise RuntimeError(lines[-1] if lines else tr("Scan fehlgeschlagen"))
     if crop and Image is not None:
         for f in files:
             autocrop(f, int(res or 300))
@@ -3060,6 +3106,7 @@ class BusyButton(QtCore.QObject):
         self.timer = QtCore.QTimer(self)
         self.timer.timeout.connect(self.tick)
         btn.setEnabled(False)
+        btn.installEventFilter(self)   # bleibt aus, auch wenn anderer Code ihn zwischendurch einschaltet
         btn.setIconSize(QtCore.QSize(16, 16))
         self.tick()
         self.timer.start(60)
@@ -3085,11 +3132,19 @@ class BusyButton(QtCore.QObject):
         secs = self.clock.elapsed() // 1000
         self.btn.setText(self.text + (f"  {secs} s" if secs else ""))
 
-    def stop(self, text):
+    def eventFilter(self, obj, ev):
+        # Waehrend gearbeitet wird, schalteten z. B. Druckerwechsel oder neu geladene Scanner-Optionen den Knopf
+        # wieder ein: doppelt gescannt/gedruckt, und die Einzug-Erkennung hielt den Scan fuer beendet.
+        if ev.type() == QtCore.QEvent.EnabledChange and obj.isEnabled() and self.timer.isActive():
+            obj.setEnabled(False)
+        return False
+
+    def stop(self, text, enabled=True):
         self.timer.stop()
+        self.btn.removeEventFilter(self)
         self.btn.setIcon(self.icon)
         self.btn.setText(text)
-        self.btn.setEnabled(True)
+        self.btn.setEnabled(enabled)
         self.deleteLater()
 
 
@@ -4578,8 +4633,8 @@ class MainWindow(QtWidgets.QMainWindow):
         """Gefundene Netzwerkdrucker, die das System noch nicht kennt, mit einer Passwortabfrage einrichten.
         Sonst druckt nur PrintDock auf sie – ein PDF-Betrachter oder Browser sieht sie nicht. Abgelehnte
         Drucker werden gemerkt, damit nicht jede Suche erneut fragt; „Einrichten“ geht weiterhin einzeln."""
-        if getattr(self, "_offering", False):
-            return
+        if getattr(self, "_offering", False) or not self.settings.value("setup_done", False, type=bool):
+            return   # beim ersten Start richtet der Assistent ein – keine zweite Abfrage obendrauf
         try:
             declined = set(json.loads(self.settings.value("system_abgelehnt", "[]") or "[]"))
         except ValueError:
@@ -5059,6 +5114,8 @@ class MainWindow(QtWidgets.QMainWindow):
             return
         if QtWidgets.QMessageBox.question(self.top_parent(), APP_NAME, tr("Auf {0} aktualisieren?\n\nDas Programm startet danach neu.", self.update_tag)) != QtWidgets.QMessageBox.Yes:
             return
+        if not self.leave_scan_ok(discard=True):   # der Neustart verwirft ungespeicherte Scans – wie beim Sprachwechsel
+            return
         self.update_btn.setEnabled(False)
         self.update_btn.setText(tr("Lade Update…"))
 
@@ -5250,8 +5307,10 @@ class MainWindow(QtWidgets.QMainWindow):
         busy = BusyButton(self.print_btn, tr("Drucke…"))
 
         def done(ok, res):
-            busy.stop(tr("Drucken"))
+            busy.stop(tr("Drucken"), bool(self.current and self.current.queue))
             self.status.showMessage(tr("Druckauftrag {0} gesendet.", res) if ok else tr("Drucken fehlgeschlagen: {0}", res))
+            if not ok:   # in der Statusleiste ging es unter
+                QtWidgets.QMessageBox.warning(self.top_parent(), tr("Drucken"), tr("Drucken fehlgeschlagen: {0}", res))
             if ok:
                 QtCore.QTimer.singleShot(3000, self.refresh_status)
         bg(work, done)
@@ -5295,8 +5354,17 @@ class MainWindow(QtWidgets.QMainWindow):
         if QtWidgets.QMessageBox.question(self.top_parent(), APP_NAME, tr("Warteschlange „{0}“ entfernen?\nDer Drucker selbst bleibt unverändert.", p.queue)) \
                 != QtWidgets.QMessageBox.Yes:
             return
-        bg(lambda: remove_queue(p.queue),
-           lambda ok, res: (self.status.showMessage("Entfernt." if ok else tr("Entfernen fehlgeschlagen: {0}", res)), ok and self.search()))
+        def removed(ok, res):
+            self.status.showMessage(tr("Entfernt.") if ok else tr("Entfernen fehlgeschlagen: {0}", res))
+            if ok:   # wer ihn gerade entfernt hat, will ihn nicht gleich wieder eingerichtet bekommen
+                try:
+                    declined = set(json.loads(self.settings.value("system_abgelehnt", "[]") or "[]"))
+                except ValueError:
+                    declined = set()
+                declined.add(printer_key(p))
+                self.settings.setValue("system_abgelehnt", json.dumps(sorted(declined)))
+                self.search()
+        bg(lambda: remove_queue(p.queue), removed)
 
     def open_web(self):
         if self.current and self.current.host:
@@ -5963,7 +6031,7 @@ class MainWindow(QtWidgets.QMainWindow):
             return self.scan_at(dev, mode, res, src, area, crop)
 
         def done(ok, files):
-            busy.stop(tr("Scannen"))
+            busy.stop(tr("Scannen"), bool(self.scanner_combo.currentData()))
             if not ok:
                 problem = getattr(self, "adf_problem", None)
                 self.scan_failed(problem or files)
@@ -5999,7 +6067,7 @@ class MainWindow(QtWidgets.QMainWindow):
             busy = BusyButton(self.scan_btn, tr("Scanne…"))
 
             def done(ok, files):
-                busy.stop(tr("Scannen"))
+                busy.stop(tr("Scannen"), bool(self.scanner_combo.currentData()))
                 if not ok:
                     self.scan_failed(files)
                     return
@@ -6156,6 +6224,7 @@ class MainWindow(QtWidgets.QMainWindow):
                 self.status.showMessage(tr("An Paperless gesendet: {0}", title))
             else:
                 self.status.showMessage(tr("Paperless: {0}", res))
+                QtWidgets.QMessageBox.warning(self.top_parent(), tr("An Paperless"), tr("Paperless: {0}", res))
         bg(work, done)
 
     def save_scan(self):
@@ -6174,13 +6243,20 @@ class MainWindow(QtWidgets.QMainWindow):
         path, _ = QtWidgets.QFileDialog.getSaveFileName(self, tr("Scan speichern"), start, f"{ext.upper()} (*.{ext})")
         if not path:
             return
-        path = scan_file_name(path, ext)
+        chosen, path = path, scan_file_name(path, ext)
+        # Die Endung wird hier angepasst – die Rueckfrage des Dialogs galt dem eingetippten Namen, nicht diesem
+        if path != chosen and os.path.exists(path) and QtWidgets.QMessageBox.question(
+                self.top_parent(), tr("Scan speichern"), tr("„{0}“ gibt es schon. Ersetzen?", os.path.basename(path))) \
+                != QtWidgets.QMessageBox.Yes:
+            return
         self.settings.setValue("scan/folder", os.path.dirname(path))
 
         def done(ok, res):
             self.status.showMessage(tr("Gespeichert: {0}", ", ".join(res)) if ok else tr("Speichern fehlgeschlagen: {0}", res))
             if ok:
                 self.scan_saved = True
+            else:
+                QtWidgets.QMessageBox.warning(self.top_parent(), tr("Scan speichern"), tr("Speichern fehlgeschlagen: {0}", res))
         bg(lambda: save_pages(files, path, ext, self.scan_dpi), done)
 
 def migrate_old_install():

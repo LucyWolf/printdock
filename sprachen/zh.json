@@ -552,5 +552,7 @@
  "Drucke…": "正在打印…",
  "{0} Drucker sind noch nicht im System eingerichtet – PDF-Betrachter, Browser und andere Programme sehen sie deshalb nicht:\n\n{1}\n\nJetzt einrichten?": "{0} 台打印机尚未在系统中设置——PDF 阅读器、浏览器和其他程序因此看不到它们：\n\n{1}\n\n现在设置吗？",
  "Ein Fenster fragt einmal nach deinem Passwort.": "会弹出一个窗口，只需输入一次密码。",
- "Im Vorlageneinzug liegt kein Papier. Papier einlegen oder als Quelle das Scannerglas wählen.": "自动进纸器中没有纸。请放入纸张，或选择扫描仪玻璃板作为来源。"
+ "Im Vorlageneinzug liegt kein Papier. Papier einlegen oder als Quelle das Scannerglas wählen.": "自动进纸器中没有纸。请放入纸张，或选择扫描仪玻璃板作为来源。",
+ "Entfernt.": "已删除。",
+ "„{0}“ gibt es schon. Ersetzen?": "“{0}”已存在。要替换吗？"
 }

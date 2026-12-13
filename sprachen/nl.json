@@ -552,5 +552,7 @@
  "Drucke…": "Afdrukken…",
  "{0} Drucker sind noch nicht im System eingerichtet – PDF-Betrachter, Browser und andere Programme sehen sie deshalb nicht:\n\n{1}\n\nJetzt einrichten?": "{0} printer(s) zijn nog niet in het systeem ingesteld – pdf-viewers, browsers en andere programma's zien ze daarom niet:\n\n{1}\n\nNu instellen?",
  "Ein Fenster fragt einmal nach deinem Passwort.": "Een venster vraagt één keer om je wachtwoord.",
- "Im Vorlageneinzug liegt kein Papier. Papier einlegen oder als Quelle das Scannerglas wählen.": "Er ligt geen papier in de documentinvoer. Leg papier in of kies de glasplaat als bron."
+ "Im Vorlageneinzug liegt kein Papier. Papier einlegen oder als Quelle das Scannerglas wählen.": "Er ligt geen papier in de documentinvoer. Leg papier in of kies de glasplaat als bron.",
+ "Entfernt.": "Verwijderd.",
+ "„{0}“ gibt es schon. Ersetzen?": "‘{0}’ bestaat al. Vervangen?"
 }
