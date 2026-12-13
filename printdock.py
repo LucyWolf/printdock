@@ -42,7 +42,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.4"
+APP_VERSION = "1.1.5"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -3962,19 +3962,27 @@ class MainWindow(QtWidgets.QMainWindow):
                 for port in (631, 9100):
                     try:
                         socket.create_connection((host, port), timeout=3).close()
-                        return port
                     except OSError:
                         continue
-                return None
+                    real = ""
+                    if port == 631:   # das Geraet selbst nach seinem Modell fragen
+                        try:
+                            real = str(ipp_get_attributes(host, ["printer-make-and-model"], timeout=5)
+                                       .get("printer-make-and-model") or "")
+                        except Exception:
+                            pass
+                    return port, real
+                return None, ""
 
-            def done(ok, port):
+            def done(ok, res):
                 go.setEnabled(True)
                 go.setText(tr("Weiter"))
-                if not ok or not port:
+                port, real = res if ok else (None, "")
+                if not port:
                     warn.setText(tr("Unter {0} antwortet kein Drucker. Ist er eingeschaltet und die Adresse richtig?", host))
                     warn.show()
                     return
-                result["host"], result["port"] = host, port
+                result["host"], result["port"], result["real"] = host, port, real
                 d.accept()
             bg(probe, done)
         go.clicked.connect(check)
@@ -3982,7 +3990,10 @@ class MainWindow(QtWidgets.QMainWindow):
         if d.exec() != QtWidgets.QDialog.Accepted:
             return
         p = Printer()
-        p.model = p.info = model.text().strip()
+        # Was der Drucker selbst als Modell meldet, gilt vor dem Eingetippten: danach richtet sich die Vorlage.
+        # Stand dort ein Spitzname („Müll“), fand PrintDock die vorhandene Vorlage nicht.
+        p.model = re.sub(r"\s+-\s+.*$", "", result.get("real") or "").strip() or model.text().strip()
+        p.info = model.text().strip() or p.model
         p.host = result["host"]
         p.uris = [f"ipp://{p.host}:631/ipp/print" if result["port"] == 631 else f"socket://{p.host}:9100"]
         if WINDOWS and result["port"] != 631:
