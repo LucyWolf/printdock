@@ -555,5 +555,6 @@
  "Im Vorlageneinzug liegt kein Papier. Papier einlegen oder als Quelle das Scannerglas wählen.": "W podajniku dokumentów nie ma papieru. Włóż papier lub wybierz szybę skanera jako źródło.",
  "Entfernt.": "Usunięto.",
  "„{0}“ gibt es schon. Ersetzen?": "„{0}” już istnieje. Zastąpić?",
- "„{0}“ aus der Liste entfernen?": "Usunąć „{0}” z listy?"
+ "„{0}“ aus der Liste entfernen?": "Usunąć „{0}” z listy?",
+ "Installiert – wirksam erst nach einem Neustart des Rechners.": "Zainstalowano – zadziała dopiero po ponownym uruchomieniu komputera."
 }

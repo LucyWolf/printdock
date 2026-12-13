@@ -555,5 +555,6 @@
  "Im Vorlageneinzug liegt kein Papier. Papier einlegen oder als Quelle das Scannerglas wählen.": "Il n'y a pas de papier dans le chargeur de documents. Mets du papier ou choisis la vitre du scanner comme source.",
  "Entfernt.": "Supprimé.",
  "„{0}“ gibt es schon. Ersetzen?": "« {0} » existe déjà. Le remplacer ?",
- "„{0}“ aus der Liste entfernen?": "Retirer « {0} » de la liste ?"
+ "„{0}“ aus der Liste entfernen?": "Retirer « {0} » de la liste ?",
+ "Installiert – wirksam erst nach einem Neustart des Rechners.": "Installé – effectif seulement après le redémarrage de l'ordinateur."
 }

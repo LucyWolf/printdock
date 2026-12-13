@@ -555,5 +555,6 @@
  "Im Vorlageneinzug liegt kein Papier. Papier einlegen oder als Quelle das Scannerglas wählen.": "Er ligt geen papier in de documentinvoer. Leg papier in of kies de glasplaat als bron.",
  "Entfernt.": "Verwijderd.",
  "„{0}“ gibt es schon. Ersetzen?": "‘{0}’ bestaat al. Vervangen?",
- "„{0}“ aus der Liste entfernen?": "‘{0}’ uit de lijst verwijderen?"
+ "„{0}“ aus der Liste entfernen?": "‘{0}’ uit de lijst verwijderen?",
+ "Installiert – wirksam erst nach einem Neustart des Rechners.": "Geïnstalleerd – pas actief na een herstart van de computer."
 }

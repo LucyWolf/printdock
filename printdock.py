@@ -2,6 +2,7 @@
 # PrintDock (frueher Druckzentrale) – Drucken, Scannen, Fax, Tintenstand und Wartung fuer Drucker (alle Marken).
 # Eigenstaendig, ohne Herstellersoftware: CUPS und IPP (Drucken, Status, Tinte), SANE mit sane-airscan/eSCL
 # (Scannen), bei HP-Geraeten deren eingebaute Weboberflaeche (Reinigung, Berichte).
+import glob
 import json
 import math
 import os
@@ -42,7 +43,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.9"
+APP_VERSION = "1.1.10"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -1435,6 +1436,16 @@ def package_tool():
         if shutil.which(exe):
             return key, install, have
     return None, None, None
+
+
+# Was PrintDock selbst braucht, je Paketverwaltung – dieselben Namen wie im Linux-Installer
+DEP_PACKAGES = {
+    "pycups": {"arch": "python-pycups", "deb": "python3-cups", "rpm": "python3-cups", "suse": "python3-pycups"},
+    "pillow": {"arch": "python-pillow", "deb": "python3-pil", "rpm": "python3-pillow", "suse": "python3-Pillow"},
+    "sane": {"arch": "sane", "deb": "sane-utils", "rpm": "sane-backends", "suse": "sane-backends"},
+    "sane-airscan": {k: "sane-airscan" for k in ("arch", "deb", "rpm", "suse")},
+    "ipp-usb": {k: "ipp-usb" for k in ("arch", "deb", "rpm", "suse")},
+}
 
 
 def ensure_packages(by_distro):
@@ -4960,7 +4971,7 @@ class MainWindow(QtWidgets.QMainWindow):
         if i >= 0:
             self.media.setCurrentIndex(i)
         try:
-            self.ov_tmpl_label.setText(tmpl.get("name", "Standard"))
+            self.ov_tmpl_label.setText(tmpl.get("name") or tr("Standard"))
             self.clear(self.ov_hints)
             for h in template_hints(tmpl):
                 lab = QtWidgets.QLabel("ℹ  " + h)
@@ -5235,12 +5246,15 @@ class MainWindow(QtWidgets.QMainWindow):
             return
         missing = []
         if cups is None:
-            missing.append("python-pycups")
+            missing.append("pycups")
         if Image is None:
-            missing.append("python-pillow")
+            missing.append("pillow")
         if not shutil.which("scanimage"):
             missing.append("sane")
-        if not os.path.exists("/usr/lib/sane/libsane-airscan.so.1") and not os.path.exists("/usr/lib64/sane/libsane-airscan.so.1"):
+        # Debian/Ubuntu legen SANE-Module unter /usr/lib/<Architektur>/sane ab – dort meldete PrintDock
+        # sane-airscan immer als fehlend
+        if not any(glob.glob(d + "/libsane-airscan.so*") for d in
+                   ("/usr/lib/sane", "/usr/lib64/sane", "/usr/lib/*/sane", "/usr/local/lib/sane")):
             missing.append("sane-airscan")
         if not shutil.which("ipp-usb"):
             missing.append("ipp-usb")
@@ -5251,7 +5265,7 @@ class MainWindow(QtWidgets.QMainWindow):
         lay = QtWidgets.QHBoxLayout(bar)
         lab = QtWidgets.QLabel(tr("Es fehlen Pakete: ") + ", ".join(missing))
         lay.addWidget(lab, 1)
-        if shutil.which("pacman") and shutil.which("pkexec"):
+        if package_tool()[0] and shutil.which("pkexec"):   # vorher nur unter Arch
             btn = QtWidgets.QPushButton(tr("Jetzt installieren"))
             btn.setObjectName("primary")
             btn.clicked.connect(lambda: self.install_packages(missing, bar))
@@ -5286,9 +5300,13 @@ class MainWindow(QtWidgets.QMainWindow):
         self.status.showMessage(tr("Installiere ") + " ".join(pkgs) + tr(" …"))
 
         def work():
-            rc, out, err = run(["pkexec", "pacman", "-S", "--needed", "--noconfirm"] + pkgs, 900)
+            key, install, _ = package_tool()
+            names = [DEP_PACKAGES[x][key] for x in pkgs if key in DEP_PACKAGES.get(x, {})]
+            rc, out, err = run(["pkexec"] + install + names, 900)
             if rc != 0:
-                raise RuntimeError((err or out).strip().splitlines()[-1] if (err or out).strip() else "abgebrochen")
+                raise RuntimeError((err or out).strip().splitlines()[-1] if (err or out).strip() else tr("abgebrochen"))
+            if key == "rpm" and is_atomic():
+                raise RuntimeError(tr("Installiert – wirksam erst nach einem Neustart des Rechners."))
 
         def done(ok, res):
             if ok:

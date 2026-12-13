@@ -555,5 +555,6 @@
  "Im Vorlageneinzug liegt kein Papier. Papier einlegen oder als Quelle das Scannerglas wählen.": "原稿送り装置に用紙がありません。用紙をセットするか、読み取り元としてスキャナーガラスを選んでください。",
  "Entfernt.": "削除しました。",
  "„{0}“ gibt es schon. Ersetzen?": "「{0}」は既に存在します。置き換えますか？",
- "„{0}“ aus der Liste entfernen?": "「{0}」を一覧から削除しますか？"
+ "„{0}“ aus der Liste entfernen?": "「{0}」を一覧から削除しますか？",
+ "Installiert – wirksam erst nach einem Neustart des Rechners.": "インストールしました。コンピューターの再起動後に有効になります。"
 }

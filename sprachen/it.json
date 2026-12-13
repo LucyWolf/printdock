@@ -555,5 +555,6 @@
  "Im Vorlageneinzug liegt kein Papier. Papier einlegen oder als Quelle das Scannerglas wählen.": "Non c'è carta nell'alimentatore di documenti. Inserisci la carta o scegli il vetro dello scanner come origine.",
  "Entfernt.": "Rimosso.",
  "„{0}“ gibt es schon. Ersetzen?": "«{0}» esiste già. Sostituirlo?",
- "„{0}“ aus der Liste entfernen?": "Rimuovere «{0}» dall'elenco?"
+ "„{0}“ aus der Liste entfernen?": "Rimuovere «{0}» dall'elenco?",
+ "Installiert – wirksam erst nach einem Neustart des Rechners.": "Installato: diventa effettivo solo dopo il riavvio del computer."
 }

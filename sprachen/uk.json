@@ -555,5 +555,6 @@
  "Im Vorlageneinzug liegt kein Papier. Papier einlegen oder als Quelle das Scannerglas wählen.": "У пристрої автоподачі немає паперу. Покладіть папір або виберіть скло сканера як джерело.",
  "Entfernt.": "Видалено.",
  "„{0}“ gibt es schon. Ersetzen?": "«{0}» уже існує. Замінити?",
- "„{0}“ aus der Liste entfernen?": "Вилучити «{0}» зі списку?"
+ "„{0}“ aus der Liste entfernen?": "Вилучити «{0}» зі списку?",
+ "Installiert – wirksam erst nach einem Neustart des Rechners.": "Встановлено – діятиме лише після перезапуску комп'ютера."
 }

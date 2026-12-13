@@ -555,5 +555,6 @@
  "Im Vorlageneinzug liegt kein Papier. Papier einlegen oder als Quelle das Scannerglas wählen.": "Não há papel no alimentador de documentos. Coloca papel ou escolhe o vidro do digitalizador como origem.",
  "Entfernt.": "Removido.",
  "„{0}“ gibt es schon. Ersetzen?": "«{0}» já existe. Substituir?",
- "„{0}“ aus der Liste entfernen?": "Remover «{0}» da lista?"
+ "„{0}“ aus der Liste entfernen?": "Remover «{0}» da lista?",
+ "Installiert – wirksam erst nach einem Neustart des Rechners.": "Instalado – só fica ativo depois de reiniciar o computador."
 }

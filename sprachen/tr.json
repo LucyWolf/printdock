@@ -555,5 +555,6 @@
  "Im Vorlageneinzug liegt kein Papier. Papier einlegen oder als Quelle das Scannerglas wählen.": "Belge besleyicide kağıt yok. Kağıt yerleştirin veya kaynak olarak tarayıcı camını seçin.",
  "Entfernt.": "Kaldırıldı.",
  "„{0}“ gibt es schon. Ersetzen?": "“{0}” zaten var. Değiştirilsin mi?",
- "„{0}“ aus der Liste entfernen?": "“{0}” listeden kaldırılsın mı?"
+ "„{0}“ aus der Liste entfernen?": "“{0}” listeden kaldırılsın mı?",
+ "Installiert – wirksam erst nach einem Neustart des Rechners.": "Yüklendi – bilgisayar yeniden başlatıldıktan sonra etkin olur."
 }
