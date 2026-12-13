@@ -554,5 +554,6 @@
  "Ein Fenster fragt einmal nach deinem Passwort.": "Una ventana pedirá tu contraseña una sola vez.",
  "Im Vorlageneinzug liegt kein Papier. Papier einlegen oder als Quelle das Scannerglas wählen.": "No hay papel en el alimentador de documentos. Coloca papel o elige el cristal del escáner como origen.",
  "Entfernt.": "Eliminado.",
- "„{0}“ gibt es schon. Ersetzen?": "«{0}» ya existe. ¿Reemplazarlo?"
+ "„{0}“ gibt es schon. Ersetzen?": "«{0}» ya existe. ¿Reemplazarlo?",
+ "„{0}“ aus der Liste entfernen?": "¿Quitar «{0}» de la lista?"
 }

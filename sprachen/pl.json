@@ -554,5 +554,6 @@
  "Ein Fenster fragt einmal nach deinem Passwort.": "Okno poprosi o hasło tylko raz.",
  "Im Vorlageneinzug liegt kein Papier. Papier einlegen oder als Quelle das Scannerglas wählen.": "W podajniku dokumentów nie ma papieru. Włóż papier lub wybierz szybę skanera jako źródło.",
  "Entfernt.": "Usunięto.",
- "„{0}“ gibt es schon. Ersetzen?": "„{0}” już istnieje. Zastąpić?"
+ "„{0}“ gibt es schon. Ersetzen?": "„{0}” już istnieje. Zastąpić?",
+ "„{0}“ aus der Liste entfernen?": "Usunąć „{0}” z listy?"
 }

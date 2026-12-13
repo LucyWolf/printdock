@@ -554,5 +554,6 @@
  "Ein Fenster fragt einmal nach deinem Passwort.": "パスワードの入力を一度だけ求められます。",
  "Im Vorlageneinzug liegt kein Papier. Papier einlegen oder als Quelle das Scannerglas wählen.": "原稿送り装置に用紙がありません。用紙をセットするか、読み取り元としてスキャナーガラスを選んでください。",
  "Entfernt.": "削除しました。",
- "„{0}“ gibt es schon. Ersetzen?": "「{0}」は既に存在します。置き換えますか？"
+ "„{0}“ gibt es schon. Ersetzen?": "「{0}」は既に存在します。置き換えますか？",
+ "„{0}“ aus der Liste entfernen?": "「{0}」を一覧から削除しますか？"
 }

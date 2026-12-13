@@ -42,7 +42,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.7"
+APP_VERSION = "1.1.8"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -2135,6 +2135,8 @@ def remove_queue(name):
         if rc != 0:
             raise RuntimeError((err or out).strip()[:200])
         return
+    if cups is not None and name not in existing_queues():
+        return   # schon weg (z. B. ausserhalb von PrintDock entfernt) – kein Fehler, nur noch aus der Liste nehmen
     rc, out, err = run(["pkexec", "lpadmin", "-x", name], 60)
     if rc != 0:
         raise RuntimeError((err or out or tr("lpadmin fehlgeschlagen")).strip())
@@ -4359,7 +4361,7 @@ class MainWindow(QtWidgets.QMainWindow):
             pic = QtWidgets.QPushButton(QtGui.QIcon.fromTheme("insert-image"), tr("Bild für diesen Druckertyp…"))
             pic.clicked.connect(self.choose_printer_image)
             r.addWidget(pic)
-        if p and p.queue:
+        if p and not p.preview_slug:
             rm = QtWidgets.QPushButton(QtGui.QIcon.fromTheme("list-remove"), tr("Drucker von diesem PC entfernen"))
             rm.clicked.connect(self.remove_current)
             r.addWidget(rm)
@@ -4940,7 +4942,7 @@ class MainWindow(QtWidgets.QMainWindow):
         p = self.current
         self.act_setup.setEnabled(bool(p and not p.queue and not p.preview_slug))
         self.act_test.setEnabled(bool(p and p.queue))
-        self.act_remove.setEnabled(bool(p and p.queue))
+        self.act_remove.setEnabled(bool(p and not p.preview_slug))
         self.act_web.setEnabled(bool(p and p.host))
         self.print_btn.setEnabled(bool(p and p.queue))
         self.print_hint.setVisible(bool(p and not p.queue))
@@ -5357,22 +5359,36 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def remove_current(self):
         p = self.current
-        if not p or not p.queue:
+        if not p or p.preview_slug:
             return
-        if QtWidgets.QMessageBox.question(self.top_parent(), APP_NAME, tr("Warteschlange „{0}“ entfernen?\nDer Drucker selbst bleibt unverändert.", p.queue)) \
-                != QtWidgets.QMessageBox.Yes:
+        text = tr("Warteschlange „{0}“ entfernen?\nDer Drucker selbst bleibt unverändert.", p.queue) if p.queue \
+            else tr("„{0}“ aus der Liste entfernen?", p.title)
+        if QtWidgets.QMessageBox.question(self.top_parent(), APP_NAME, text) != QtWidgets.QMessageBox.Yes:
             return
+
         def removed(ok, res):
             self.status.showMessage(tr("Entfernt.") if ok else tr("Entfernen fehlgeschlagen: {0}", res))
-            if ok:   # wer ihn gerade entfernt hat, will ihn nicht gleich wieder eingerichtet bekommen
-                try:
-                    declined = set(json.loads(self.settings.value("system_abgelehnt", "[]") or "[]"))
-                except ValueError:
-                    declined = set()
-                declined.add(printer_key(p))
-                self.settings.setValue("system_abgelehnt", json.dumps(sorted(declined)))
-                self.search()
-        bg(lambda: remove_queue(p.queue), removed)
+            if not ok:
+                QtWidgets.QMessageBox.warning(self.top_parent(), APP_NAME, tr("Entfernen fehlgeschlagen: {0}", res))
+                return
+            # Sofort aus der Liste: die Suche findet einen von Hand eingetragenen Drucker nicht, und bei leerem
+            # Ergebnis behaelt sie die alte Liste – dann blieb er samt geloeschter Warteschlange stehen (Issue #3).
+            # Findet die Suche ihn im Netz, taucht er als nicht eingerichtet wieder auf.
+            if p in self.printers:
+                self.printers.remove(p)
+            self.settings.setValue("printers_cache", json.dumps([q.to_dict() for q in self.printers]))
+            self.current = self.printers[0] if self.printers else None
+            self.fill_printer_list()
+            self.select(0 if self.printers else None)
+            # wer ihn gerade entfernt hat, will ihn nicht gleich wieder eingerichtet bekommen
+            try:
+                declined = set(json.loads(self.settings.value("system_abgelehnt", "[]") or "[]"))
+            except ValueError:
+                declined = set()
+            declined.add(printer_key(p))
+            self.settings.setValue("system_abgelehnt", json.dumps(sorted(declined)))
+            self.search()
+        bg(lambda: p.queue and remove_queue(p.queue), removed)
 
     def open_web(self):
         if self.current and self.current.host:

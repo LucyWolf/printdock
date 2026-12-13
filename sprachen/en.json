@@ -554,5 +554,6 @@
  "Ein Fenster fragt einmal nach deinem Passwort.": "A window will ask for your password once.",
  "Im Vorlageneinzug liegt kein Papier. Papier einlegen oder als Quelle das Scannerglas wählen.": "There is no paper in the document feeder. Load paper or choose the scanner glass as the source.",
  "Entfernt.": "Removed.",
- "„{0}“ gibt es schon. Ersetzen?": "“{0}” already exists. Replace it?"
+ "„{0}“ gibt es schon. Ersetzen?": "“{0}” already exists. Replace it?",
+ "„{0}“ aus der Liste entfernen?": "Remove “{0}” from the list?"
 }

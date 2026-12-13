@@ -554,5 +554,6 @@
  "Ein Fenster fragt einmal nach deinem Passwort.": "Bir pencere parolanızı bir kez soracak.",
  "Im Vorlageneinzug liegt kein Papier. Papier einlegen oder als Quelle das Scannerglas wählen.": "Belge besleyicide kağıt yok. Kağıt yerleştirin veya kaynak olarak tarayıcı camını seçin.",
  "Entfernt.": "Kaldırıldı.",
- "„{0}“ gibt es schon. Ersetzen?": "“{0}” zaten var. Değiştirilsin mi?"
+ "„{0}“ gibt es schon. Ersetzen?": "“{0}” zaten var. Değiştirilsin mi?",
+ "„{0}“ aus der Liste entfernen?": "“{0}” listeden kaldırılsın mı?"
 }

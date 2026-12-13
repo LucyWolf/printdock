@@ -554,5 +554,6 @@
  "Ein Fenster fragt einmal nach deinem Passwort.": "Een venster vraagt één keer om je wachtwoord.",
  "Im Vorlageneinzug liegt kein Papier. Papier einlegen oder als Quelle das Scannerglas wählen.": "Er ligt geen papier in de documentinvoer. Leg papier in of kies de glasplaat als bron.",
  "Entfernt.": "Verwijderd.",
- "„{0}“ gibt es schon. Ersetzen?": "‘{0}’ bestaat al. Vervangen?"
+ "„{0}“ gibt es schon. Ersetzen?": "‘{0}’ bestaat al. Vervangen?",
+ "„{0}“ aus der Liste entfernen?": "‘{0}’ uit de lijst verwijderen?"
 }

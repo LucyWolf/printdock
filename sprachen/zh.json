@@ -554,5 +554,6 @@
  "Ein Fenster fragt einmal nach deinem Passwort.": "会弹出一个窗口，只需输入一次密码。",
  "Im Vorlageneinzug liegt kein Papier. Papier einlegen oder als Quelle das Scannerglas wählen.": "自动进纸器中没有纸。请放入纸张，或选择扫描仪玻璃板作为来源。",
  "Entfernt.": "已删除。",
- "„{0}“ gibt es schon. Ersetzen?": "“{0}”已存在。要替换吗？"
+ "„{0}“ gibt es schon. Ersetzen?": "“{0}”已存在。要替换吗？",
+ "„{0}“ aus der Liste entfernen?": "要从列表中移除“{0}”吗？"
 }
