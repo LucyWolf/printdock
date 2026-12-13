@@ -42,7 +42,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.5"
+APP_VERSION = "1.1.6"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -5666,15 +5666,25 @@ class MainWindow(QtWidgets.QMainWindow):
             i = next((j for j in range(self.scan_area.count()) if self.scan_area.itemData(j) == (210, 297)), 0)
         self.scan_area.setCurrentIndex(max(0, i))
 
+    def scan_ip(self):
+        i = self.scanner_combo.currentIndex()
+        dev = self.scanner_combo.currentData()
+        return scanner_ip(dev, self.scanners[i][1] if 0 <= i < len(self.scanners) else "") or \
+            (self.current.host if self.current else None)
+
+    def scan_failed(self, text):
+        """Fehlgeschlagener Scan als Fenster: in der Statusleiste ging die Meldung unter, und man wartete
+        vergeblich auf Seiten (gemeldet: Vorlageneinzug gewählt, aber kein Papier darin)."""
+        self.status.showMessage(tr("Scan fehlgeschlagen: {0}", text))
+        QtWidgets.QMessageBox.warning(self.top_parent(), tr("Scannen"), tr("Scan fehlgeschlagen: {0}", text))
+
     def poll_adf(self):
         """Papier im Einzug -> Vorlageneinzug waehlen, Einzug leer -> Scannerglas (nur bei Aenderung).
         Stau, offene Klappe usw. erscheinen rot ueber den Knoepfen – auch waehrend gescannt wird."""
         if self.stack.currentIndex() != self.SCAN:
             return
-        i = self.scanner_combo.currentIndex()
         dev = self.scanner_combo.currentData()
-        ip = scanner_ip(dev, self.scanners[i][1] if 0 <= i < len(self.scanners) else "") or \
-            (self.current.host if self.current else None)
+        ip = self.scan_ip()
         if not dev or not ip:
             return
 
@@ -5943,18 +5953,26 @@ class MainWindow(QtWidgets.QMainWindow):
         if not dev:
             return
         busy = BusyButton(self.scan_btn, tr("Scanne…"))
+        ip = self.scan_ip() if self.is_feeder(src) else None
+
+        def work():
+            # Leerer Einzug: vorher sagen statt einen Auftrag zu schicken, der nichts liefert
+            if ip and adf_state(ip) == "ScannerAdfEmpty":
+                raise RuntimeError(tr("Im Vorlageneinzug liegt kein Papier. Papier einlegen oder als Quelle "
+                                      "das Scannerglas wählen."))
+            return self.scan_at(dev, mode, res, src, area, crop)
 
         def done(ok, files):
             busy.stop(tr("Scannen"))
             if not ok:
                 problem = getattr(self, "adf_problem", None)
-                self.status.showMessage(tr("Scan fehlgeschlagen: {0}", problem or files))
+                self.scan_failed(problem or files)
                 QtCore.QTimer.singleShot(0, self.poll_adf)   # Grund sofort nachsehen statt erst in 3 s
                 return
             self.scan_dpi = res or "300"
             self.add_page_files(files)
             self.status.showMessage(tr("{0} Seite(n) gescannt.", len(files)))
-        bg(lambda: self.scan_at(dev, mode, res, src, area, crop), done)
+        bg(work, done)
 
     # ----- Erweitert: Ausweis / Karte -----
     def do_id_scan(self):
@@ -5983,7 +6001,7 @@ class MainWindow(QtWidgets.QMainWindow):
             def done(ok, files):
                 busy.stop(tr("Scannen"))
                 if not ok:
-                    self.status.showMessage(tr("Scan fehlgeschlagen: {0}", files))
+                    self.scan_failed(files)
                     return
                 then(files[0])
             # Ganzes Glas scannen und die Karte darauf suchen – sie darf liegen, wo sie will

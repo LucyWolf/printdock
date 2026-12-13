@@ -551,5 +551,6 @@
  "Die heruntergeladene Datei ist nicht von PrintDock signiert – abgebrochen, nichts installiert.": "El archivo descargado no está firmado por PrintDock: cancelado, no se ha instalado nada.",
  "Drucke…": "Imprimiendo…",
  "{0} Drucker sind noch nicht im System eingerichtet – PDF-Betrachter, Browser und andere Programme sehen sie deshalb nicht:\n\n{1}\n\nJetzt einrichten?": "{0} impresora(s) aún no están configuradas en el sistema; los visores de PDF, navegadores y otros programas no las ven:\n\n{1}\n\n¿Configurarlas ahora?",
- "Ein Fenster fragt einmal nach deinem Passwort.": "Una ventana pedirá tu contraseña una sola vez."
+ "Ein Fenster fragt einmal nach deinem Passwort.": "Una ventana pedirá tu contraseña una sola vez.",
+ "Im Vorlageneinzug liegt kein Papier. Papier einlegen oder als Quelle das Scannerglas wählen.": "No hay papel en el alimentador de documentos. Coloca papel o elige el cristal del escáner como origen."
 }
