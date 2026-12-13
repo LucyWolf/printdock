@@ -42,7 +42,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.8"
+APP_VERSION = "1.1.9"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -3105,6 +3105,94 @@ class HeroArt(QtCore.QObject):
         return False
 
 
+class FlowLayout(QtWidgets.QLayout):
+    """Knoepfe nebeneinander, die bei zu wenig Breite in die naechste Zeile umbrechen. In einer festen Reihe
+    machte die Knopfleiste unter den Scans das Fenster mindestens 1553 px breit – auf Bildschirmen unter
+    Full HD lag dann ein Teil ausserhalb (Issue #4). Ein Element mit Dehnung (addStretch) gibt es hier nicht:
+    was rechts stehen soll, kommt mit right=True in die rechte Gruppe."""
+    def __init__(self, parent=None, spacing=6):
+        super().__init__(parent)
+        self.items, self.right = [], set()
+        self.setSpacing(spacing)
+        self.setContentsMargins(0, 0, 0, 0)
+
+    def addItem(self, item):
+        self.items.append(item)
+
+    def add(self, widget, right=False):
+        self.addWidget(widget)
+        if right:
+            self.right.add(len(self.items) - 1)
+
+    def count(self):
+        return len(self.items)
+
+    def itemAt(self, i):
+        return self.items[i] if 0 <= i < len(self.items) else None
+
+    def takeAt(self, i):
+        if 0 <= i < len(self.items):
+            self.right.discard(i)
+            return self.items.pop(i)
+        return None
+
+    def expandingDirections(self):
+        return QtCore.Qt.Orientations()
+
+    def hasHeightForWidth(self):
+        return True
+
+    def heightForWidth(self, width):
+        return self._place(QtCore.QRect(0, 0, width, 0), False)
+
+    def setGeometry(self, rect):
+        super().setGeometry(rect)
+        self._place(rect, True)
+
+    def sizeHint(self):
+        return self.minimumSize()
+
+    def minimumSize(self):
+        size = QtCore.QSize()
+        for it in self.items:
+            if not it.isEmpty():
+                size = size.expandedTo(it.minimumSize())
+        return size
+
+    def _place(self, rect, apply):
+        """Links die normalen Knoepfe, rechts die rechte Gruppe; passt etwas nicht mehr, neue Zeile."""
+        sp = self.spacing()
+        groups = [[it for i, it in enumerate(self.items) if i not in self.right and not it.isEmpty()],
+                  [it for i, it in enumerate(self.items) if i in self.right and not it.isEmpty()]]
+        lines, line, used = [], [], 0
+        for g, group in enumerate(groups):
+            for it in group:
+                w = it.sizeHint().width()
+                if line and used + sp + w > rect.width():
+                    lines.append(line)
+                    line, used = [], 0
+                line.append((it, g))
+                used += (sp if used else 0) + w
+        if line:
+            lines.append(line)
+        y = rect.y()
+        for line in lines:
+            h = max(it.sizeHint().height() for it, _ in line)
+            if apply:
+                left = [it for it, g in line if g == 0]
+                right = [it for it, g in line if g == 1]
+                x = rect.x()
+                for it in left:
+                    it.setGeometry(QtCore.QRect(x, y, it.sizeHint().width(), h))
+                    x += it.sizeHint().width() + sp
+                x = rect.right() + 1 - (sum(it.sizeHint().width() for it in right) + sp * max(0, len(right) - 1))
+                for it in right:
+                    it.setGeometry(QtCore.QRect(x, y, it.sizeHint().width(), h))
+                    x += it.sizeHint().width() + sp
+            y += h + sp
+        return max(0, y - rect.y() - sp)
+
+
 class BusyButton(QtCore.QObject):
     """Ladeanzeige im Knopf, solange etwas läuft: drehender Kreis + Sekunden, damit man sieht, dass es arbeitet."""
     def __init__(self, btn, text):
@@ -5536,7 +5624,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.page_big.setObjectName("group")
         split.addWidget(self.page_big, 1)
         pl.addLayout(split, 1)
-        row = QtWidgets.QHBoxLayout()
+        row = FlowLayout()
         more = QtWidgets.QPushButton(tr("+ Seite importieren"))
         more.clicked.connect(self.import_pages)
         delete = QtWidgets.QPushButton(tr("Ausgewählte löschen"))
@@ -5567,11 +5655,9 @@ class MainWindow(QtWidgets.QMainWindow):
         self.undo_btn.setEnabled(False)
         self.undo_btn.clicked.connect(self.undo_page_edit)
         for w in (more, rot_l, rot_r, self.redact_btn, self.undo_btn, delete, clear):
-            row.addWidget(w)
-        row.addStretch(1)
-        row.addWidget(self.save_fmt)
-        row.addWidget(self.paperless_btn)
-        row.addWidget(save)
+            row.add(w)
+        for w in (self.save_fmt, self.paperless_btn, save):
+            row.add(w, right=True)
         pl.addLayout(row)
         self.scan_area_stack.addWidget(pages_box)
         left.addWidget(self.scan_area_stack, 1)
