@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=PrintDock
+Comment=Print, scan, fax and maintain printers
+Comment[de]=Drucken, Scannen, Faxen und Drucker warten
+Exec=printdock
+Icon=printdock
+Categories=Office;Graphics;Utility;
+Terminal=false

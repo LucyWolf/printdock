@@ -43,7 +43,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.12"
+APP_VERSION = "1.1.13"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -954,6 +954,8 @@ def restart_self():
         subprocess.Popen(args, creationflags=0x00000008 | 0x00000200)   # DETACHED_PROCESS | NEW_PROCESS_GROUP
         QtWidgets.QApplication.quit()
         return
+    if os.environ.get("APPIMAGE"):   # AppImage neu starten – sie waehlt selbst die neueste Fassung
+        os.execv(os.environ["APPIMAGE"], [os.environ["APPIMAGE"]] + sys.argv[1:])
     os.execv(sys.executable, [sys.executable, os.path.realpath(__file__)] + sys.argv[1:])
 
 
@@ -2665,6 +2667,11 @@ def install_update(tag):
         subprocess.Popen([target, "/SILENT", "/SP-", "/SUPPRESSMSGBOXES", "/NORESTART"], creationflags=0x00000008)
         return "setup"
     me = os.path.realpath(__file__)
+    if os.environ.get("APPIMAGE") and me == os.path.realpath(os.environ.get("PRINTDOCK_APPIMAGE_BUNDLED", "")):
+        # AppImage: ihr Inneres ist schreibgeschuetzt. Die neue Fassung kommt daneben in den Benutzerordner;
+        # appimage/start.py nimmt beim naechsten Start die neuere von beiden
+        os.makedirs(INSTALL_DIR, exist_ok=True)
+        me = os.path.join(INSTALL_DIR, "printdock.py")
     url = f"https://github.com/{UPDATE_REPO}/releases/download/{tag}/printdock.py"
     with urllib.request.urlopen(url, timeout=60) as r:
         data = r.read()

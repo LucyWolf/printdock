@@ -6,7 +6,7 @@ name: Release
 on:
   push:
     branches: [main]
-    paths: [printdock.py, windows/**, .github/workflows/release.yml]
+    paths: [printdock.py, windows/**, appimage/**, .github/workflows/release.yml]
   workflow_dispatch:
 
 permissions:
@@ -18,6 +18,7 @@ jobs:
     outputs:
       neu: ${{ steps.v.outputs.neu }}
       win: ${{ steps.v.outputs.win }}
+      appimage: ${{ steps.v.outputs.appimage }}
       ver: ${{ steps.v.outputs.ver }}
     env:
       GH_TOKEN: ${{ github.token }}
@@ -34,10 +35,16 @@ jobs:
             echo "v$VER gibt es schon – kein neues Release."
             echo "neu=nein" >> "$GITHUB_OUTPUT"
             # Windows-Setup fehlt im Release (z. B. Bau abgebrochen)? Dann nur das nachholen
-            if gh release view "v$VER" --json assets -q '.assets[].name' | grep -qx 'PrintDock-setup.exe'; then
+            ASSETS=$(gh release view "v$VER" --json assets -q '.assets[].name')
+            if echo "$ASSETS" | grep -qx 'PrintDock-setup.exe'; then
               echo "win=nein" >> "$GITHUB_OUTPUT"
             else
               echo "win=ja" >> "$GITHUB_OUTPUT"
+            fi
+            if echo "$ASSETS" | grep -qx 'PrintDock-x86_64.AppImage'; then
+              echo "appimage=nein" >> "$GITHUB_OUTPUT"
+            else
+              echo "appimage=ja" >> "$GITHUB_OUTPUT"
             fi
             exit 0
           fi
@@ -48,12 +55,13 @@ jobs:
           fi
           echo "neu=ja" >> "$GITHUB_OUTPUT"
           echo "win=ja" >> "$GITHUB_OUTPUT"
+          echo "appimage=ja" >> "$GITHUB_OUTPUT"
       - name: Prüfen
         if: steps.v.outputs.neu == 'ja'
         run: |
           python3 -m py_compile printdock.py
           pip install -q pyflakes && python3 -m pyflakes printdock.py
-          for f in linux/*.sh; do bash -n "$f"; done
+          for f in linux/*.sh appimage/*.sh; do bash -n "$f"; done
           python3 tools/sprachen_pruefen.py
           python3 tools/signieren.py --pruefen   # PrintDock nimmt nur Signiertes an
       - name: Release erstellen
@@ -133,3 +141,30 @@ jobs:
       - name: An das Release haengen
         shell: bash
         run: gh release upload "v$VER" dist/PrintDock-setup.exe --clobber
+
+  # AppImage: Python, Qt, pycups und Pillow mitgebracht; Updates kommen danach wie sonst als signierte
+  # printdock.py. Bauen, einmal unsichtbar starten (Bildschirmfoto), dann an dasselbe Release haengen
+  appimage:
+    needs: release
+    if: needs.release.outputs.appimage == 'ja'
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VER: ${{ needs.release.outputs.ver }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Werkzeuge
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq gcc libcups2-dev file libglib2.0-0t64 libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+      - name: AppImage bauen
+        run: appimage/bauen.sh "$RUNNER_TEMP"
+      - name: Starten (unsichtbar) und Bildschirmfoto
+        run: |
+          export QT_QPA_PLATFORM=offscreen APPIMAGE_EXTRACT_AND_RUN=1 DZ_SELFTEST="$RUNNER_TEMP/printdock-appimage.png"
+          timeout 120 "$RUNNER_TEMP/PrintDock-x86_64.AppImage"
+          test -s "$DZ_SELFTEST" || { echo "::error::kein Bildschirmfoto – die AppImage ist nicht gestartet"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: appimage-bildschirmfoto
+          path: ${{ runner.temp }}/printdock-appimage.png
+      - name: An das Release haengen
+        run: gh release upload "v$VER" "$RUNNER_TEMP/PrintDock-x86_64.AppImage" --clobber

@@ -54,6 +54,10 @@ bash PrintDock-installieren.sh
 ```
 </details>
 
+### AppImage
+
+As an alternative there is [`PrintDock-x86_64.AppImage`](https://github.com/LucyWolf/printdock/releases/latest/download/PrintDock-x86_64.AppImage): download, make it executable, start – nothing gets installed. It brings Python, Qt, pycups and Pillow along. The printing and scanning service belongs to the system and has to be there already: CUPS, SANE with sane-airscan and Avahi (on most desktop distributions they are). Updates arrive inside the app as usual and are checked against the signature as well.
+
 ### Updates
 
 Click **Version · Info** at the bottom left, then **Check for updates**. If a new version exists, a button also appears at the bottom left on its own. Installations of the former *Druckzentrale* or *HP Druckzentrale* move themselves over on the first start (program, menu entry, settings).
@@ -106,7 +110,7 @@ python3 printdock.py
 
 Needs PySide6, pycups and Pillow; the installer pulls in everything else.
 
-**Releases:** raise `APP_VERSION` in `printdock.py` (the last digit counts up to 99) and push to `main` – also works in the GitHub web editor. A workflow checks the code and the installer script and publishes the release with the program and all installers. Without a new version number nothing is released.
+**Releases:** raise `APP_VERSION` in `printdock.py` (the last digit counts up to 99) and push to `main` – also works in the GitHub web editor. A workflow checks the code and the installer script and publishes the release with the program, all installers and the AppImage. Without a new version number nothing is released.
 
 License: MIT, see [LICENSE](LICENSE).
 
@@ -164,6 +168,10 @@ bash PrintDock-installieren.sh
 ```
 </details>
 
+### AppImage
+
+Alternativ gibt es [`PrintDock-x86_64.AppImage`](https://github.com/LucyWolf/printdock/releases/latest/download/PrintDock-x86_64.AppImage): herunterladen, ausführbar machen, starten – installiert wird nichts. Sie bringt Python, Qt, pycups und Pillow mit. Druck- und Scandienst gehören zum System und müssen schon da sein: CUPS, SANE mit sane-airscan und Avahi (bei den meisten Desktop-Distributionen sind sie das). Updates kommen wie gewohnt in der App und werden ebenfalls gegen die Signatur geprüft.
+
 ### Updates
 
 Links unten auf **Version · Info** klicken, dann **Nach Updates suchen**. Gibt es eine neue Version, erscheint links unten auch von selbst ein Knopf dafür. Installationen der früheren *Druckzentrale* bzw. *HP Druckzentrale* ziehen beim ersten Start selbst um (Programm, Menüeintrag, Einstellungen).
@@ -216,6 +224,6 @@ python3 printdock.py
 
 Braucht PySide6, pycups und Pillow; alles andere holt der Installer.
 
-**Releases:** `APP_VERSION` in `printdock.py` erhöhen (die letzte Stelle zählt bis 99) und auf `main` hochladen – geht auch direkt im GitHub-Editor. Ein Workflow prüft Programm und Installationsskript und veröffentlicht das Release mit Programm und allen Installern. Ohne neue Versionsnummer wird nichts veröffentlicht.
+**Releases:** `APP_VERSION` in `printdock.py` erhöhen (die letzte Stelle zählt bis 99) und auf `main` hochladen – geht auch direkt im GitHub-Editor. Ein Workflow prüft Programm und Installationsskript und veröffentlicht das Release mit Programm, allen Installern und der AppImage. Ohne neue Versionsnummer wird nichts veröffentlicht.
 
 Lizenz: MIT, siehe [LICENSE](LICENSE).
