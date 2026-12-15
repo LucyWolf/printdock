@@ -43,11 +43,11 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.13"
+APP_VERSION = "1.1.14"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
-TESTED_PRINTERS = ["HP OfficeJet Pro 8620", "HP Color Laser MFP 178nwg"]
+TESTED_PRINTERS = ["HP OfficeJet Pro 8620", "HP Color Laser MFP 178nwg", "HP OfficeJet Pro 6970"]
 WINDOWS = sys.platform == "win32"
 FROZEN = bool(getattr(sys, "frozen", False))   # als .exe gebaut (Windows-Setup)
 INSTALL_DIR = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "PrintDock") if WINDOWS \
