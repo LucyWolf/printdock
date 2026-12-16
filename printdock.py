@@ -48,7 +48,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.24"
+APP_VERSION = "1.1.25"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -3930,10 +3930,16 @@ class MainWindow(QtWidgets.QMainWindow):
         d = QtWidgets.QDialog(self)
         d.setWindowTitle(tr("Über {0}", APP_NAME))
         d.setStyleSheet(make_qss())
-        d.resize(560, 520)
-        lay = QtWidgets.QVBoxLayout(d)
-        lay.setContentsMargins(24, 22, 24, 20)
+        outer = QtWidgets.QVBoxLayout(d)
+        outer.setContentsMargins(0, 0, 0, 0)
+        # Inhalt scrollbar: zusammen war er ueber 900 px hoch – auf Bildschirmen mit 768 px lag „Schliessen“ ausserhalb
+        sc, lay = self.scroll_page()
+        sc.widget().setObjectName("page")
+        lay.setContentsMargins(24, 22, 24, 12)
         lay.setSpacing(12)
+        outer.addWidget(sc, 1)
+        scr = (self.screen() or QtWidgets.QApplication.primaryScreen()).availableGeometry()
+        d.resize(min(620, scr.width() - 40), min(820, scr.height() - 60))
         t = QtWidgets.QLabel(APP_NAME)
         t.setObjectName("title")
         lay.addWidget(t)
@@ -4000,7 +4006,9 @@ class MainWindow(QtWidgets.QMainWindow):
             out.clicked.connect(lambda: (self.server_logout(), d.accept()))
             srow.addWidget(out)
         else:
-            srow.addWidget(QtWidgets.QLabel(tr("Nicht verbunden – für Drucker, die eine Firma oder ein Amt zentral verwaltet.")), 1)
+            lab_s = QtWidgets.QLabel(tr("Nicht verbunden – für Drucker, die eine Firma oder ein Amt zentral verwaltet."))
+            lab_s.setWordWrap(True)
+            srow.addWidget(lab_s, 1)
             con = QtWidgets.QPushButton(tr("Verbinden…"))
             con.clicked.connect(lambda: (d.accept(), self.server_login_dialog()))
             srow.addWidget(con)
@@ -4018,7 +4026,9 @@ class MainWindow(QtWidgets.QMainWindow):
                                                                     "sichergehen will, erzeugt es dort im Profil neu."))))
             prow.addWidget(off)
         else:
-            prow.addWidget(QtWidgets.QLabel(tr("Gescannte Dokumente direkt an Paperless schicken.")), 1)
+            lab_p = QtWidgets.QLabel(tr("Gescannte Dokumente direkt an Paperless schicken."))
+            lab_p.setWordWrap(True)
+            prow.addWidget(lab_p, 1)
             con2 = QtWidgets.QPushButton(tr("Verbinden…"))
             con2.clicked.connect(lambda: (d.accept(), self.paperless_dialog()))
             prow.addWidget(con2)
@@ -4054,6 +4064,7 @@ class MainWindow(QtWidgets.QMainWindow):
         lay.addWidget(g)
         lay.addStretch(1)
         row = QtWidgets.QHBoxLayout()
+        row.setContentsMargins(24, 8, 24, 16)
         gh = QtWidgets.QPushButton(tr("Projektseite auf GitHub"))
         gh.clicked.connect(lambda: webbrowser.open(f"https://github.com/{UPDATE_REPO}"))
         close = QtWidgets.QPushButton(tr("Schließen"))
@@ -4061,7 +4072,7 @@ class MainWindow(QtWidgets.QMainWindow):
         row.addWidget(gh)
         row.addStretch(1)
         row.addWidget(close)
-        lay.addLayout(row)
+        outer.addLayout(row)
         d.exec()
         self.info_upd_label = None
 
@@ -4231,18 +4242,17 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ov_tmpl_label = QtWidgets.QLabel(tmpl.get("name", "Standard"))
         form.addRow(tr("Vorlage"), self.ov_tmpl_label)
         dl.addLayout(form)
-        rep_row = QtWidgets.QHBoxLayout()
+        # Hinweis eigene Zeile, Knoepfe brechen um: in einer festen Reihe brauchte das auf Franzoesisch ueber 1000 px
+        rep_row = FlowLayout(spacing=8)
         if tmpl.get("standard") or tmpl.get("eigene"):
             rep_note = QtWidgets.QLabel(tr("Selbst beschrieben – gilt, bis es eine offizielle Vorlage gibt.") if tmpl.get("eigene")
                                         else tr("Für dieses Modell gibt es noch keine Vorlage."))
             rep_note.setObjectName("dim")
-            rep_row.addWidget(rep_note, 1)
-        else:
-            rep_row.addStretch(1)
-        if tmpl.get("standard") or tmpl.get("eigene"):
+            rep_note.setWordWrap(True)
+            dl.addWidget(rep_note)
             own_btn = QtWidgets.QPushButton(tr("Eigenschaften festlegen…"))
             own_btn.clicked.connect(lambda: self.edit_properties(p))
-            rep_row.addWidget(own_btn)
+            rep_row.add(own_btn, right=True)
         # Wie bei App-Updates: erst nachsehen, dann (nur wenn es eine neuere gibt) aktualisieren
         pending = template_pending(p)
         if pending:
@@ -4253,10 +4263,10 @@ class MainWindow(QtWidgets.QMainWindow):
         else:
             upd_btn = QtWidgets.QPushButton(tr("Nach Vorlagen-Update suchen"))
             upd_btn.clicked.connect(lambda: self.check_template(p, upd_btn))
-        rep_row.addWidget(upd_btn)
+        rep_row.add(upd_btn, right=True)
         rep_btn = QtWidgets.QPushButton(tr("Drucker melden…"))
         rep_btn.clicked.connect(lambda: self.report_printer(p))
-        rep_row.addWidget(rep_btn)
+        rep_row.add(rep_btn, right=True)
         dl.addLayout(rep_row)
         self.ov_hints = QtWidgets.QVBoxLayout()
         dl.addLayout(self.ov_hints)
