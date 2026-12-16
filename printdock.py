@@ -38,12 +38,15 @@ try:
 except ImportError:
     cups = None
 try:
-    from PIL import Image
+    from PIL import Image, ImageFile
+    # Beim Vorlageneinzug liefern manche Scanner (HP) JPEGs, deren Kopf die angefragte A4-Hoehe nennt, obwohl das
+    # Blatt vorher zu Ende war – Pillow brach dann mit "image file is truncated" ab und der ganze Scan war weg
+    ImageFile.LOAD_TRUNCATED_IMAGES = True
 except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.14"
+APP_VERSION = "1.1.15"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -919,6 +922,11 @@ def escl_scan(base, mode, res, source, area=None, crop=False):
         except Exception:
             escl_cancel(job)
             raise
+        if not data:   # manche Geraete melden das Ende mit einer leeren Seite statt 404
+            if files:
+                break
+            escl_cancel(job)
+            raise RuntimeError(tr("Scan fehlgeschlagen"))
         f = os.path.join(tmp, f"seite{len(files) + 1:03d}.jpg")
         with open(f, "wb") as fh:
             fh.write(data)
