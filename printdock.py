@@ -48,7 +48,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.20"
+APP_VERSION = "1.1.21"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -75,6 +75,16 @@ def redact(text):
     return text
 
 
+def _redact_record(rec):
+    """Meldung samt Fehlerverlauf schwaerzen – im Traceback stehen sonst z. B. Adressen mit Zugangsdaten."""
+    text = rec.getMessage()
+    if rec.exc_info:
+        text += "\n" + logging.Formatter().formatException(rec.exc_info)
+        rec.exc_info = rec.exc_text = None
+    rec.msg, rec.args = redact(text), ()
+    return True
+
+
 def setup_log():
     """Protokolldatei einrichten: hoechstens 1 MB, zwei alte Dateien bleiben (printdock.log.1, .2)."""
     try:
@@ -83,7 +93,7 @@ def setup_log():
     except OSError:
         return
     h.setFormatter(logging.Formatter("%(asctime)s %(levelname)-7s %(threadName)s: %(message)s", "%Y-%m-%d %H:%M:%S"))
-    h.addFilter(lambda rec: setattr(rec, "msg", redact(rec.getMessage())) or setattr(rec, "args", ()) or True)
+    h.addFilter(_redact_record)
     log.addHandler(h)
     log.setLevel(logging.INFO)
     if not WINDOWS:
@@ -995,6 +1005,7 @@ def escl_scan(base, mode, res, source, area=None, crop=False):
         with open(f, "wb") as fh:
             fh.write(data)
         files.append(f)
+        busy = 0   # die Geduld gilt je Seite – bei einem langen Stapel lief sie sonst mittendrin ab
         if not feeder:
             break
     log.info("eSCL-Scan: %s Seite(n)%s", len(files), _px_info(files))
@@ -1264,7 +1275,7 @@ INK_DE = {"black": tr("Schwarz"), "cyan": tr("Cyan"), "magenta": tr("Magenta"), 
 
 def ink_name(name):
     base = re.sub(r"\s*(ink|toner|cartridge|patrone)s?\s*$", "", (name or "").strip(), flags=re.I).lower()
-    return INK_DE.get(base, name or "Tinte")
+    return INK_DE.get(base, name or tr("Tinte"))
 
 
 def marker_color(m):
@@ -1892,7 +1903,7 @@ def paperless_upload(url, token, pdf, title):
 
 def setup_printer(p):
     uri = p.best_setup_uri()
-    name = re.sub(r"[^A-Za-z0-9_-]+", "_", p.model or p.info or "Drucker").strip("_")[:60] or tr("Drucker")
+    name = re.sub(r"[^A-Za-z0-9_-]+", "_", p.model or p.info or "Drucker").strip("_")[:60] or "Drucker"
     name = free_queue_name(name, existing_queues())
     if WINDOWS:
         if not p.host:
@@ -2474,13 +2485,9 @@ ADF_PROBLEMS = {
 
 def adf_state(ip):
     """eSCL-Zustand des Vorlageneinzugs (z. B. „ScannerAdfLoaded“, „ScannerAdfJam“), None wenn unbekannt."""
-    import ssl
-    ctx = ssl.create_default_context()
-    ctx.check_hostname = False
-    ctx.verify_mode = ssl.CERT_NONE
     for url in (f"https://{ip}/eSCL/ScannerStatus", f"http://{ip}/eSCL/ScannerStatus"):
         try:
-            with urllib.request.urlopen(url, timeout=4, context=ctx if url.startswith("https") else None) as r:
+            with urllib.request.urlopen(url, timeout=4, context=_ssl_ctx() if url.startswith("https") else None) as r:
                 m = re.search(rb"<scan:AdfState>(\w+)</scan:AdfState>", r.read())
             return m.group(1).decode() if m else None
         except Exception:
@@ -3104,9 +3111,9 @@ QPushButton, QFrame#group QPushButton, QFrame#hero QPushButton {{ border: 1px so
     background: rgba({rgb},{0.10 if dark else 0.06}); }}
 QPushButton:hover, QFrame#group QPushButton:hover {{ border: 1px solid {acc}; background: rgba({rgb},0.18); }}
 QPushButton#primary, QFrame#group QPushButton#primary, QFrame#hero QPushButton#primary {{ border: 1px solid {acc}; }}
-QListWidget#nav::item:selected, QListWidget#printers::item:selected {{ background: rgba({rgb},{0.22 if dark else 0.16});
+QListWidget#printers::item:selected {{ background: rgba({rgb},{0.22 if dark else 0.16});
     border: 1px solid rgba({rgb},0.65); color: {t['text']}; }}
-QListWidget#nav::item:hover, QListWidget#printers::item:hover {{ background: rgba({rgb},0.10); }}
+QListWidget#printers::item:hover {{ background: rgba({rgb},0.10); }}
 QComboBox, QLineEdit, QSpinBox, QPlainTextEdit {{ border: 1px solid rgba({rgb},0.30); }}
 QComboBox:focus, QLineEdit:focus, QSpinBox:focus, QPlainTextEdit:focus {{ border: 1px solid {acc}; }}
 QLabel#chip_ok {{ background: {acc}; color: {on_acc}; }}
@@ -3467,10 +3474,10 @@ QLabel#chip_ok {{ background: rgba(46,158,91,0.18); color: #2FAE66; }}
 QLabel#chip_warn {{ background: rgba(217,119,6,0.18); color: #E08A0B; }}
 QLabel#chip_off {{ background: {t['track']}; color: {t['dim']}; }}
 QLabel#badge {{ background: rgba({rgb},0.14); color: {ACCENT}; font-weight: 500; }}
-QListWidget#nav, QListWidget#printers {{ border: none; background: transparent; outline: none; }}
-QListWidget#nav::item, QListWidget#printers::item {{ padding: 9px 10px; border-radius: {ri}px; margin: 1px 0; }}
-QListWidget#nav::item:hover, QListWidget#printers::item:hover {{ background: {t['card_h']}; }}
-QListWidget#nav::item:selected, QListWidget#printers::item:selected {{ {sel} }}
+QListWidget#printers {{ border: none; background: transparent; outline: none; }}
+QListWidget#printers::item {{ padding: 9px 10px; border-radius: {ri}px; margin: 1px 0; }}
+QListWidget#printers::item:hover {{ background: {t['card_h']}; }}
+QListWidget#printers::item:selected {{ {sel} }}
 QPushButton {{ background: {t['card_h']}; border: none; border-radius: {rb}px; padding: 8px 14px; }}
 QFrame#group QPushButton, QFrame#hero QPushButton {{ background: {t['track']}; }}
 QPushButton:hover, QFrame#group QPushButton:hover {{ background: {t['line']}; }}
@@ -3741,8 +3748,6 @@ def is_toner(markers):
 class MainWindow(QtWidgets.QMainWindow):
     OVERVIEW, PRINT, SCAN, FAX, MAINT = range(5)
     HOME = OVERVIEW
-    NAV = [(tr("Übersicht"), "go-home"), ("Drucken", "document-print"), ("Scannen", "scanner"),
-           ("Fax", "mail-send"), ("Wartung", "configure")]
 
     def __init__(self):
         super().__init__()
@@ -3885,12 +3890,6 @@ class MainWindow(QtWidgets.QMainWindow):
         row.addWidget(b2)
         lay.addLayout(row)
         lay.addSpacing(14)
-        self.nav = QtWidgets.QListWidget()
-        self.nav.setObjectName("nav")
-        for label, icon_name in self.NAV:
-            self.nav.addItem(QtWidgets.QListWidgetItem(QtGui.QIcon.fromTheme(icon_name), label))
-        self.nav.currentRowChanged.connect(lambda r: r >= 0 and self.stack.setCurrentIndex(r))
-        self.nav.hide()   # Bereiche erreicht man ueber die Kacheln der Uebersicht
         self.update_btn = QtWidgets.QPushButton()
         self.update_btn.setObjectName("primary")
         self.update_btn.clicked.connect(self.update_clicked)
@@ -3923,6 +3922,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def sync_compact_update(self):
         self.compact_update.setText(self.update_btn.text())
+        self.compact_update.setEnabled(self.update_btn.isEnabled())
         self.compact_update.setVisible(self.compact and bool(self.update_tag))
 
     def show_info(self):
@@ -4121,9 +4121,6 @@ class MainWindow(QtWidgets.QMainWindow):
     def go(self, page):
         self.stack.setCurrentIndex(page)
         self.back_btn.setVisible(page != self.OVERVIEW)
-        self.nav.blockSignals(True)
-        self.nav.setCurrentRow(page)
-        self.nav.blockSignals(False)
 
     # ----- Uebersicht -----
     def build_overview(self):
@@ -5253,7 +5250,6 @@ class MainWindow(QtWidgets.QMainWindow):
         self.act_web.setEnabled(bool(p and p.host))
         self.print_btn.setEnabled(bool(p and p.queue))
         self.print_hint.setVisible(bool(p and not p.queue))
-        self.nav.item(self.SCAN).setHidden(not self.scanners)
         self.sync_tiles()
 
 
@@ -5284,6 +5280,8 @@ class MainWindow(QtWidgets.QMainWindow):
                 if item:
                     color = STATE_COLORS["off"] if not p.queue else (STATE_COLORS["warn"] if res.get("reasons") else STATE_COLORS["ok"])
                     item.setIcon(dot_icon(color))
+                    if i < self.compact_printer.count():
+                        self.compact_printer.setItemIcon(i, dot_icon(color))
         bg(lambda: query_status(p), done)
 
     @staticmethod
@@ -5436,11 +5434,13 @@ class MainWindow(QtWidgets.QMainWindow):
             return
         self.update_btn.setEnabled(False)
         self.update_btn.setText(tr("Lade Update…"))
+        self.sync_compact_update()
 
         def done(ok, res):
             if not ok:
                 self.update_btn.setEnabled(True)
                 self.update_btn.setText(tr("⬆ Update {0}", self.update_tag))
+                self.sync_compact_update()
                 QtWidgets.QMessageBox.warning(self.top_parent(), APP_NAME, tr("Update fehlgeschlagen: {0}", res))
                 return
             if res == "setup":
@@ -5647,8 +5647,8 @@ class MainWindow(QtWidgets.QMainWindow):
         p = self.current
         if WINDOWS and p and p.queue:   # Windows druckt seine eigene Testseite
             bg(lambda: run(["rundll32", "printui.dll,PrintUIEntry", "/k", "/n", p.queue], 60),
-               lambda ok, res: self.status.showMessage(tr("Testseite gesendet.") if ok and res[0] == 0
-                                                       else tr("Testseite fehlgeschlagen: {0}", res)))
+               lambda ok, res: self.status.showMessage(tr("Testseite gesendet.") if ok and res[0] == 0 else tr(
+                   "Testseite fehlgeschlagen: {0}", ((res[2] or res[1]).strip()[:200] if ok else res))))
             return
         test = next((f for f in ("/usr/share/cups/data/testprint", "/usr/share/cups/data/default-testpage.pdf")
                      if os.path.exists(f)), None)
@@ -6525,12 +6525,20 @@ class MainWindow(QtWidgets.QMainWindow):
                 title = "Scan " + time.strftime("%Y-%m-%d %H:%M:%S")
                 pdf = os.path.join(tempfile.mkdtemp(prefix="dz-paperless-"), safe_file_title(title) + ".pdf")
                 save_pages(files, pdf, "pdf", dpi)
-                paperless_upload(url, token, pdf, title)
-                return files, dpi, tr("Zuletzt ({0}): {1} Seite(n) an Paperless gesendet.", time.strftime("%H:%M"), len(files))
+                try:
+                    paperless_upload(url, token, pdf, title)
+                    return files, dpi, tr("Zuletzt ({0}): {1} Seite(n) an Paperless gesendet.", time.strftime("%H:%M"),
+                                          len(files)), None
+                except RuntimeError as e:
+                    # Der Stapel ist schon eingezogen: nicht verlieren, sondern im Ordner ablegen und anhalten
+                    path = scan_file_name(os.path.join(folder, f"Scan {stamp}.pdf"), "pdf")
+                    shutil.copyfile(pdf, path)
+                    return files, dpi, tr("Paperless: {0}", e) + "\n" + tr("Stattdessen gespeichert als „{0}“.",
+                                                                           os.path.basename(path)), e
             path = scan_file_name(os.path.join(folder, f"Scan {stamp}.pdf"), "pdf")
             save_pages(files, path, "pdf", dpi)
             return files, dpi, tr("Zuletzt ({0}): {1} Seite(n) gespeichert als „{2}“.", time.strftime("%H:%M"),
-                                  len(files), os.path.basename(path))
+                                  len(files), os.path.basename(path)), None
 
         def done(ok, res_):
             busy.stop(tr("Scannen"), False)
@@ -6544,7 +6552,7 @@ class MainWindow(QtWidgets.QMainWindow):
                 if self.batch is b:
                     self.batch_wait()
                 return
-            files, dpi, text = res_
+            files, dpi, text, failed = res_
             if self.scan_low_dpi:
                 text += "\n" + self.low_dpi_text(res)
             # die zuletzt abgelieferten Seiten zeigen – zum Nachsehen, sie sind schon abgelegt
@@ -6554,7 +6562,10 @@ class MainWindow(QtWidgets.QMainWindow):
             self.scan_saved = True
             b["last"] = text
             notify(tr("Stapelbetrieb"), text)
-            if self.batch is b:
+            if failed:
+                self.stop_batch(tr("Stapelbetrieb angehalten: {0}", failed))
+                QtWidgets.QMessageBox.warning(self.top_parent(), tr("Stapelbetrieb"), text)
+            elif self.batch is b:
                 QtCore.QTimer.singleShot(1500, self.batch_wait)
         bg(work, done)
 
@@ -6777,6 +6788,7 @@ class MainWindow(QtWidgets.QMainWindow):
             else:
                 QtWidgets.QMessageBox.warning(self.top_parent(), tr("Scan speichern"), tr("Speichern fehlgeschlagen: {0}", res))
         bg(lambda: save_pages(files, path, ext, self.scan_dpi), done)
+
 
 def migrate_old_install():
     """Fruehere Namen („HP Druckzentrale“, „Druckzentrale“): einmalig umziehen – Programm, Menueeintrag,
