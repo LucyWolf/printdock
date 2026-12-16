@@ -571,5 +571,13 @@
  "Papier erkannt – startet in {0} s …": "Carta rilevata – parte tra {0} s …",
  "Zuletzt ({0}): {1} Seite(n) an Paperless gesendet.": "Ultimo ({0}): {1} pagina/e inviata/e a Paperless.",
  "Zuletzt ({0}): {1} Seite(n) gespeichert als „{2}“.": "Ultimo ({0}): {1} pagina/e salvata/e come «{2}».",
- "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ Lo scanner ha scansionato solo a {0} dpi invece di {1} dpi."
+ "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ Lo scanner ha scansionato solo a {0} dpi invece di {1} dpi.",
+ "Protokoll": "Registro",
+ "Was PrintDock tut und woran es scheitert, steht in einer Datei auf diesem Rechner – zum Nachsehen oder zum Anhängen an eine Fehlermeldung. Passwörter und Tokens werden nicht mitgeschrieben.": "Cosa fa PrintDock e dove non riesce viene scritto in un file su questo computer, da consultare o allegare a una segnalazione. Password e token non vengono registrati.",
+ "Protokoll öffnen": "Apri registro",
+ "Ordner öffnen": "Apri cartella",
+ "Kompakte Ansicht": "Vista compatta",
+ "Ohne Seitenleiste und ohne Geräteangaben – für kleine Bildschirme.": "Senza barra laterale e dati del dispositivo, per schermi piccoli.",
+ "Vollansicht": "Vista completa",
+ "Info": "Info"
 }

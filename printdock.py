@@ -4,6 +4,8 @@
 # (Scannen), bei HP-Geraeten deren eingebaute Weboberflaeche (Reinigung, Berichte).
 import glob
 import json
+import logging
+import logging.handlers
 import math
 import os
 import re
@@ -46,7 +48,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.19"
+APP_VERSION = "1.1.20"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -56,6 +58,44 @@ FROZEN = bool(getattr(sys, "frozen", False))   # als .exe gebaut (Windows-Setup)
 INSTALL_DIR = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "PrintDock") if WINDOWS \
     else os.path.expanduser("~/.local/share/printdock")
 DESKTOP_FILE = os.path.expanduser("~/.local/share/applications/printdock.desktop")
+# Protokoll (Issue #2): was PrintDock tut und woran es scheitert. Bleibt auf dem Rechner; Passwoerter und Tokens
+# werden vor dem Schreiben entfernt (redact)
+LOG_FILE = os.path.join(INSTALL_DIR, "printdock.log")
+log = logging.getLogger("printdock")
+_REDACT = [(re.compile(r"(Token\s+)\S+", re.I), r"\1***"),
+           (re.compile(r"((?:password|passwort|passwd|pass|pw|token|secret|key)[\"']?\s*[=:]\s*[\"']?)[^\s&\"',;]+", re.I),
+            r"\1***"),
+           (re.compile(r"(//)[^/@\s:]+:[^/@\s]+@"), r"\1***@")]   # Zugangsdaten in Adressen (smb://user:pw@…)
+
+
+def redact(text):
+    text = str(text)
+    for rx, sub in _REDACT:
+        text = rx.sub(sub, text)
+    return text
+
+
+def setup_log():
+    """Protokolldatei einrichten: hoechstens 1 MB, zwei alte Dateien bleiben (printdock.log.1, .2)."""
+    try:
+        os.makedirs(INSTALL_DIR, exist_ok=True)
+        h = logging.handlers.RotatingFileHandler(LOG_FILE, maxBytes=1024 * 1024, backupCount=2, encoding="utf-8")
+    except OSError:
+        return
+    h.setFormatter(logging.Formatter("%(asctime)s %(levelname)-7s %(threadName)s: %(message)s", "%Y-%m-%d %H:%M:%S"))
+    h.addFilter(lambda rec: setattr(rec, "msg", redact(rec.getMessage())) or setattr(rec, "args", ()) or True)
+    log.addHandler(h)
+    log.setLevel(logging.INFO)
+    if not WINDOWS:
+        try:
+            os.chmod(LOG_FILE, 0o600)
+        except OSError:
+            pass
+
+    def hook(kind, value, tb):
+        log.critical("Unbehandelter Fehler", exc_info=(kind, value, tb))
+        sys.__excepthook__(kind, value, tb)
+    sys.excepthook = hook
 OLD_NAMES = ["hp-druckzentrale", "druckzentrale"]   # fruehere Ordner-, Menue- und Einstellungsnamen
 
 # ---------- Sprachen ----------
@@ -314,14 +354,24 @@ NEEDED_PACKAGES = ["python-pycups", "sane", "sane-airscan", "ipp-usb", "python-p
 
 # ---------- Hilfen ----------
 def run(cmd, timeout=30, cwd=None):
+    t0 = time.time()
+    line = " ".join(shlex.quote(str(c)) for c in cmd)
+    line = line if len(line) <= 400 else line[:400] + " …"
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=cwd,
                            **({"creationflags": 0x08000000, "encoding": "utf-8", "errors": "replace"} if WINDOWS else {}))
-        return r.returncode, r.stdout, r.stderr
     except FileNotFoundError:
+        log.warning("Befehl %s: nicht gefunden", line)
         return -1, "", tr("{0} nicht gefunden", cmd[0])
     except subprocess.TimeoutExpired:
+        log.warning("Befehl %s: Zeitueberschreitung nach %s s", line, timeout)
         return -1, "", tr("{0}: Zeitüberschreitung", cmd[0])
+    if r.returncode:
+        err = (r.stderr or r.stdout or "").strip().splitlines()[-5:]
+        log.warning("Befehl %s -> %s (%.1f s): %s", line, r.returncode, time.time() - t0, " | ".join(err))
+    else:
+        log.info("Befehl %s -> 0 (%.1f s)", line, time.time() - t0)
+    return r.returncode, r.stdout, r.stderr
 
 
 def is_hp(text):
@@ -353,6 +403,7 @@ def bg(fn, done=None):
         try:
             res = (True, fn())
         except Exception as e:
+            log.warning("Fehler in %s: %s", getattr(fn, "__qualname__", fn), e, exc_info=True)
             res = (False, e)
         if done:
             ui(lambda: done(*res))
@@ -815,7 +866,18 @@ ESCL_NS = 'xmlns:scan="http://schemas.hp.com/imaging/escl/2011/05/03" xmlns:pwg=
 def escl_open(url, data=None, method="GET", timeout=30):
     req = urllib.request.Request(url, data=data, method=method,
                                  headers={"Content-Type": "text/xml"} if data is not None else {})
-    return urllib.request.urlopen(req, timeout=timeout, context=_ssl_ctx() if url.startswith("https") else None)
+    try:
+        r = urllib.request.urlopen(req, timeout=timeout, context=_ssl_ctx() if url.startswith("https") else None)
+    except urllib.error.HTTPError as e:
+        # 503 (beschaeftigt) und 404 (keine weiteren Seiten) gehoeren beim Abholen zum normalen Ablauf
+        (log.info if e.code in (404, 503) else log.warning)("eSCL %s %s -> HTTP %s", method, url, e.code)
+        raise
+    except Exception as e:
+        log.warning("eSCL %s %s -> %s", method, url, e)
+        raise
+    if not url.endswith(("/ScannerStatus", "/ScannerCapabilities")):   # die werden alle paar Sekunden abgefragt
+        log.info("eSCL %s %s -> %s", method, url, r.status)
+    return r
 
 
 def escl_base(ip, rs="eSCL"):
@@ -899,6 +961,8 @@ def escl_scan(base, mode, res, source, area=None, crop=False):
            f'<scan:YResolution>{dpi}</scan:YResolution><pwg:DocumentFormat>image/jpeg</pwg:DocumentFormat>'
            f'<scan:DocumentFormatExt>image/jpeg</scan:DocumentFormatExt>'
            f'{"<scan:Duplex>true</scan:Duplex>" if duplex else ""}</scan:ScanSettings>')
+    log.info("eSCL-Scan: Quelle %s, %s, %s dpi, Bereich %s×%s (1/300 Zoll)%s", "Feeder" if feeder else "Platen", color,
+             dpi, w, h, ", beidseitig" if duplex else "")
     with escl_open(base + "/ScanJobs", data=xml.encode("utf-8"), method="POST", timeout=30) as r:
         loc = r.headers.get("Location") or ""
     if not loc:
@@ -933,6 +997,7 @@ def escl_scan(base, mode, res, source, area=None, crop=False):
         files.append(f)
         if not feeder:
             break
+    log.info("eSCL-Scan: %s Seite(n)%s", len(files), _px_info(files))
     if crop and Image is not None:
         for f in files:
             autocrop(f, int(res or 300))
@@ -1808,6 +1873,7 @@ def paperless_upload(url, token, pdf, title):
     body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\n{title}\r\n"
             f"--{boundary}\r\nContent-Disposition: form-data; name=\"document\"; filename=\"{safe_file_title(title)}.pdf\"\r\n"
             f"Content-Type: application/pdf\r\n\r\n").encode("utf-8") + content + f"\r\n--{boundary}--\r\n".encode()
+    log.info("Paperless: sende „%s“ (%s KB) an %s", title, len(content) // 1024, url)
     req = urllib.request.Request(url.rstrip("/") + "/api/documents/post_document/", data=body, method="POST",
                                  headers={"Content-Type": f"multipart/form-data; boundary={boundary}",
                                           "Authorization": "Token " + token, "Accept": "application/json"})
@@ -1815,10 +1881,12 @@ def paperless_upload(url, token, pdf, title):
         with _auth_opener.open(req, timeout=120) as r:
             return r.read(64 * 1024).decode("utf-8", "replace").strip().strip('"')[:200]   # Kennung der Verarbeitung
     except urllib.error.HTTPError as e:
+        log.warning("Paperless: HTTP %s", e.code)
         if e.code in (401, 403):
             raise RuntimeError(tr("Anmeldung abgelaufen oder falsch – bitte neu anmelden."))
         raise RuntimeError(tr("Server meldet einen Fehler (HTTP {0}).", e.code))
     except (urllib.error.URLError, OSError) as e:
+        log.warning("Paperless: nicht erreichbar: %s", getattr(e, "reason", e))
         raise RuntimeError(tr("Server nicht erreichbar: {0}", getattr(e, "reason", e)))
 
 
@@ -2373,10 +2441,22 @@ def scan(dev, mode, res, source, area=None, crop=False):
     if not files:
         lines = (err or out or "").strip().splitlines()
         raise RuntimeError(lines[-1] if lines else tr("Scan fehlgeschlagen"))
+    log.info("Scan: %s Seite(n)%s", len(files), _px_info(files))
     if crop and Image is not None:
         for f in files:
             autocrop(f, int(res or 300))
     return files
+
+
+def _px_info(files):
+    """Pixelgroesse und Aufloesung der ersten Seite fuers Protokoll (verraet, was der Scanner wirklich lieferte)."""
+    if not files or Image is None:
+        return ""
+    try:
+        with Image.open(files[0]) as im:
+            return f", erste Seite {im.width}×{im.height} px, dpi in der Datei: {im.info.get('dpi')}"
+    except Exception:
+        return ""
 
 
 # Zustaende des Vorlageneinzugs laut eSCL (ScannerStatus/AdfState); fehlt ein Eintrag, ist es kein Problem
@@ -3695,9 +3775,32 @@ class MainWindow(QtWidgets.QMainWindow):
         root = QtWidgets.QHBoxLayout(central)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
-        root.addWidget(self.build_sidebar())
+        # Kompakte Ansicht (Issue #4): ohne Seitenleiste, Drucker oben als Auswahl – fuer kleine Bildschirme
+        self.compact = self.settings.value("kompakt", False, type=bool)
+        self.side = self.build_sidebar()
+        root.addWidget(self.side)
         right = QtWidgets.QVBoxLayout()
         right.setContentsMargins(22, 16, 22, 8)
+        self.compact_bar = QtWidgets.QWidget()
+        cb = QtWidgets.QHBoxLayout(self.compact_bar)
+        cb.setContentsMargins(0, 0, 0, 8)
+        self.compact_printer = QtWidgets.QComboBox()
+        self.compact_printer.setSizeAdjustPolicy(QtWidgets.QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        self.compact_printer.setMinimumContentsLength(12)
+        self.compact_printer.currentIndexChanged.connect(lambda i: i >= 0 and self.printer_list.setCurrentRow(i))
+        cb.addWidget(self.compact_printer, 1)
+        self.compact_update = QtWidgets.QPushButton()
+        self.compact_update.setObjectName("primary")
+        self.compact_update.clicked.connect(self.update_clicked)
+        self.compact_update.hide()
+        cb.addWidget(self.compact_update)
+        for text, icon_name, fn in ((tr("Suchen"), "view-refresh", self.search), (tr("Info"), "help-about", self.show_info),
+                                    (tr("Vollansicht"), "view-restore", lambda: self.set_compact(False))):
+            b = QtWidgets.QPushButton(QtGui.QIcon.fromTheme(icon_name), text)
+            b.clicked.connect(fn)
+            cb.addWidget(b)
+        self.compact_bar.hide()
+        right.addWidget(self.compact_bar)
         self.banner = QtWidgets.QVBoxLayout()
         right.addLayout(self.banner)
         self.back_btn = QtWidgets.QPushButton(tr("←  Übersicht"))
@@ -3742,6 +3845,8 @@ class MainWindow(QtWidgets.QMainWindow):
         self.adf_timer = QtCore.QTimer(self)
         self.adf_timer.timeout.connect(self.poll_adf)
         self.adf_timer.start(3000)
+        if self.compact:
+            self.set_compact(True)
 
     # ----- Rahmen -----
     def build_sidebar(self):
@@ -3791,6 +3896,13 @@ class MainWindow(QtWidgets.QMainWindow):
         self.update_btn.clicked.connect(self.update_clicked)
         self.update_btn.hide()
         lay.addWidget(self.update_btn)
+        small = QtWidgets.QPushButton(tr("Kompakte Ansicht"))
+        small.setFlat(True)
+        small.setCursor(QtCore.Qt.PointingHandCursor)
+        small.setToolTip(tr("Ohne Seitenleiste und ohne Geräteangaben – für kleine Bildschirme."))
+        small.setStyleSheet(f"text-align: left; background: transparent; border: none; color: {THEME.get('dim', '#888')}; padding: 4px 0;")
+        small.clicked.connect(lambda: self.set_compact(True))
+        lay.addWidget(small)
         v = QtWidgets.QPushButton(tr("Version {0}  ·  Info", APP_VERSION))
         v.setFlat(True)
         v.setCursor(QtCore.Qt.PointingHandCursor)
@@ -3799,6 +3911,19 @@ class MainWindow(QtWidgets.QMainWindow):
         v.clicked.connect(self.show_info)
         lay.addWidget(v)
         return side
+
+    def set_compact(self, on):
+        self.compact = on
+        self.settings.setValue("kompakt", on)
+        self.side.setVisible(not on)
+        self.compact_bar.setVisible(on)
+        self.page_view.setFixedWidth(150 if on else 250)   # Seitenliste beim Scannen schmaler
+        self.sync_compact_update()
+        self.build_overview()
+
+    def sync_compact_update(self):
+        self.compact_update.setText(self.update_btn.text())
+        self.compact_update.setVisible(self.compact and bool(self.update_tag))
 
     def show_info(self):
         d = QtWidgets.QDialog(self)
@@ -3904,6 +4029,24 @@ class MainWindow(QtWidgets.QMainWindow):
         prev.setChecked(self.settings.value("vorlagen_vorschau", False, type=bool))
         prev.toggled.connect(lambda on: (self.settings.setValue("vorlagen_vorschau", on), self.search()))
         lay.addWidget(prev)
+        lg, ll = group(tr("Protokoll"))
+        lab = QtWidgets.QLabel(tr("Was PrintDock tut und woran es scheitert, steht in einer Datei auf diesem Rechner – "
+                                  "zum Nachsehen oder zum Anhängen an eine Fehlermeldung. Passwörter und Tokens "
+                                  "werden nicht mitgeschrieben."))
+        lab.setObjectName("dim")
+        lab.setWordWrap(True)
+        ll.addWidget(lab)
+        lrow = QtWidgets.QHBoxLayout()
+        open_log = QtWidgets.QPushButton(tr("Protokoll öffnen"))
+        open_log.clicked.connect(lambda: QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(LOG_FILE)))
+        open_log.setEnabled(os.path.exists(LOG_FILE))
+        lrow.addWidget(open_log)
+        open_dir = QtWidgets.QPushButton(tr("Ordner öffnen"))
+        open_dir.clicked.connect(lambda: QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(INSTALL_DIR)))
+        lrow.addWidget(open_dir)
+        lrow.addStretch(1)
+        ll.addLayout(lrow)
+        lay.addWidget(lg)
         g, gl = group(tr("Getestete Drucker"))
         for model in TESTED_PRINTERS:
             gl.addWidget(QtWidgets.QLabel(model))
@@ -4048,11 +4191,14 @@ class MainWindow(QtWidgets.QMainWindow):
             b.clicked.connect(self.setup_current)
             col.addWidget(b, 0, QtCore.Qt.AlignLeft)
         head.addLayout(col, 1)
-        own = printer_image_path(p)
-        pix = QtGui.QPixmap(own) if own else QtGui.QPixmap()
-        if pix.isNull():
-            pix = QtGui.QIcon.fromTheme("printer").pixmap(128, 128)
-        head.addWidget(HeroImage(pix))
+        if not self.compact:
+            own = printer_image_path(p)
+            pix = QtGui.QPixmap(own) if own else QtGui.QPixmap()
+            if pix.isNull():
+                pix = QtGui.QIcon.fromTheme("printer").pixmap(128, 128)
+            head.addWidget(HeroImage(pix))
+        else:
+            head.setContentsMargins(20, 14, 20, 14)
         self.ov_body.addWidget(hero_frame)
 
         grid = QtWidgets.QGridLayout()
@@ -4123,6 +4269,7 @@ class MainWindow(QtWidgets.QMainWindow):
             lab.setWordWrap(True)
             self.ov_hints.addWidget(lab)
         self.ov_body.addWidget(dev)
+        dev.setVisible(not self.compact)   # Modell, Adresse, Vorlage … braucht man zum schnellen Scannen nicht
         self.ov_body.addStretch(1)
         cached = self.status_cache.get(printer_key(p))
         if cached:
@@ -4710,6 +4857,14 @@ class MainWindow(QtWidgets.QMainWindow):
         if self.current in self.printers:
             self.printer_list.setCurrentRow(self.printers.index(self.current))
         self.printer_list.blockSignals(False)
+        # dieselbe Liste als Auswahl fuer die kompakte Ansicht
+        self.compact_printer.blockSignals(True)
+        self.compact_printer.clear()
+        for i in range(self.printer_list.count()):
+            it = self.printer_list.item(i)
+            self.compact_printer.addItem(it.icon(), it.text().replace("\n", " · "))
+        self.compact_printer.setCurrentIndex(self.printer_list.currentRow())
+        self.compact_printer.blockSignals(False)
 
     # ----- Drucker suchen und waehlen -----
     def load_cached_printers(self):
@@ -5263,6 +5418,7 @@ class MainWindow(QtWidgets.QMainWindow):
                 self.update_tag = tag
                 self.update_btn.setText(tr("⬆ Update {0}", tag))
                 self.update_btn.show()
+                self.sync_compact_update()
                 self.status.showMessage(tr("Update verfügbar: {0} (installiert: v{1})", tag, APP_VERSION))
                 if manual:
                     info = QtWidgets.QApplication.activeModalWidget()
@@ -5471,7 +5627,10 @@ class MainWindow(QtWidgets.QMainWindow):
             if WINDOWS:
                 return win_print_files(p.queue, files, opts)
             conn = cups.Connection()
-            return conn.printFiles(p.queue, files, os.path.basename(files[0]), opts)
+            log.info("Drucken auf %s: %s Datei(en), Optionen %s", p.queue, len(files), opts)
+            job = conn.printFiles(p.queue, files, os.path.basename(files[0]), opts)
+            log.info("Druckauftrag %s angenommen", job)
+            return job
 
         busy = BusyButton(self.print_btn, tr("Drucke…"))
 
@@ -5953,6 +6112,7 @@ class MainWindow(QtWidgets.QMainWindow):
     def scan_failed(self, text):
         """Fehlgeschlagener Scan als Fenster: in der Statusleiste ging die Meldung unter, und man wartete
         vergeblich auf Seiten (gemeldet: Vorlageneinzug gewählt, aber kein Papier darin)."""
+        log.warning("Scan fehlgeschlagen: %s", text)
         self.status.showMessage(tr("Scan fehlgeschlagen: {0}", text))
         QtWidgets.QMessageBox.warning(self.top_parent(), tr("Scannen"), tr("Scan fehlgeschlagen: {0}", text))
 
@@ -6223,6 +6383,7 @@ class MainWindow(QtWidgets.QMainWindow):
             low = [g for g in got if g < want * 0.8]
             if low:
                 eff = round(min(low))
+                log.warning("Scanner lieferte nur %s dpi statt %s dpi", eff, want)
                 self.scan_low_dpi = eff
                 for path, g in zip(files, got):
                     with Image.open(path) as im:
@@ -6681,6 +6842,11 @@ def main():
     moved = None if WINDOWS else migrate_old_install()
     if moved:
         os.execv(sys.executable, [sys.executable, moved] + sys.argv[1:])
+    setup_log()
+    import platform
+    log.info("PrintDock %s gestartet – %s, Python %s, Qt %s%s", APP_VERSION, platform.platform(),
+             platform.python_version(), QtCore.qVersion(),
+             ", AppImage" if os.environ.get("APPIMAGE") else ", Windows-Setup" if FROZEN else "")
     app = QtWidgets.QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     QtGui.QImageReader.setAllocationLimit(2048)   # MB – grosse Scans (1200 dpi) nicht still verwerfen

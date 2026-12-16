@@ -571,5 +571,13 @@
  "Papier erkannt – startet in {0} s …": "Kâğıt algılandı – {0} sn içinde başlıyor …",
  "Zuletzt ({0}): {1} Seite(n) an Paperless gesendet.": "Son ({0}): {1} sayfa Paperless'a gönderildi.",
  "Zuletzt ({0}): {1} Seite(n) gespeichert als „{2}“.": "Son ({0}): {1} sayfa „{2}“ olarak kaydedildi.",
- "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ Tarayıcı {1} dpi yerine yalnızca {0} dpi ile taradı."
+ "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ Tarayıcı {1} dpi yerine yalnızca {0} dpi ile taradı.",
+ "Protokoll": "Günlük",
+ "Was PrintDock tut und woran es scheitert, steht in einer Datei auf diesem Rechner – zum Nachsehen oder zum Anhängen an eine Fehlermeldung. Passwörter und Tokens werden nicht mitgeschrieben.": "PrintDock'un ne yaptığı ve nerede başarısız olduğu bu bilgisayardaki bir dosyaya yazılır – bakmak ya da hata bildirimine eklemek için. Parolalar ve belirteçler kaydedilmez.",
+ "Protokoll öffnen": "Günlüğü aç",
+ "Ordner öffnen": "Klasörü aç",
+ "Kompakte Ansicht": "Kompakt görünüm",
+ "Ohne Seitenleiste und ohne Geräteangaben – für kleine Bildschirme.": "Kenar çubuğu ve cihaz bilgileri olmadan – küçük ekranlar için.",
+ "Vollansicht": "Tam görünüm",
+ "Info": "Bilgi"
 }

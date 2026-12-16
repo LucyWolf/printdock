@@ -571,5 +571,13 @@
  "Papier erkannt – startet in {0} s …": "Wykryto papier – start za {0} s …",
  "Zuletzt ({0}): {1} Seite(n) an Paperless gesendet.": "Ostatnio ({0}): wysłano {1} stron(y) do Paperless.",
  "Zuletzt ({0}): {1} Seite(n) gespeichert als „{2}“.": "Ostatnio ({0}): zapisano {1} stron(y) jako „{2}”.",
- "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ Skaner zeskanował tylko w {0} dpi zamiast {1} dpi."
+ "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ Skaner zeskanował tylko w {0} dpi zamiast {1} dpi.",
+ "Protokoll": "Dziennik",
+ "Was PrintDock tut und woran es scheitert, steht in einer Datei auf diesem Rechner – zum Nachsehen oder zum Anhängen an eine Fehlermeldung. Passwörter und Tokens werden nicht mitgeschrieben.": "Co robi PrintDock i gdzie zawodzi, zapisywane jest w pliku na tym komputerze – do wglądu lub do dołączenia do zgłoszenia błędu. Hasła i tokeny nie są zapisywane.",
+ "Protokoll öffnen": "Otwórz dziennik",
+ "Ordner öffnen": "Otwórz folder",
+ "Kompakte Ansicht": "Widok kompaktowy",
+ "Ohne Seitenleiste und ohne Geräteangaben – für kleine Bildschirme.": "Bez paska bocznego i danych urządzenia – dla małych ekranów.",
+ "Vollansicht": "Pełny widok",
+ "Info": "Info"
 }

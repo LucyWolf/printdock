@@ -571,5 +571,13 @@
  "Papier erkannt – startet in {0} s …": "Papier détecté – démarrage dans {0} s …",
  "Zuletzt ({0}): {1} Seite(n) an Paperless gesendet.": "Dernier ({0}) : {1} page(s) envoyée(s) à Paperless.",
  "Zuletzt ({0}): {1} Seite(n) gespeichert als „{2}“.": "Dernier ({0}) : {1} page(s) enregistrée(s) sous « {2} ».",
- "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ Le scanner n'a numérisé qu'à {0} dpi au lieu de {1} dpi."
+ "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ Le scanner n'a numérisé qu'à {0} dpi au lieu de {1} dpi.",
+ "Protokoll": "Journal",
+ "Was PrintDock tut und woran es scheitert, steht in einer Datei auf diesem Rechner – zum Nachsehen oder zum Anhängen an eine Fehlermeldung. Passwörter und Tokens werden nicht mitgeschrieben.": "Ce que fait PrintDock et où il échoue est enregistré dans un fichier sur cet ordinateur – à consulter ou à joindre à un rapport de bug. Les mots de passe et les jetons ne sont pas enregistrés.",
+ "Protokoll öffnen": "Ouvrir le journal",
+ "Ordner öffnen": "Ouvrir le dossier",
+ "Kompakte Ansicht": "Vue compacte",
+ "Ohne Seitenleiste und ohne Geräteangaben – für kleine Bildschirme.": "Sans barre latérale ni détails de l'appareil – pour les petits écrans.",
+ "Vollansicht": "Vue complète",
+ "Info": "Infos"
 }

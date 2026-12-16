@@ -571,5 +571,13 @@
  "Papier erkannt – startet in {0} s …": "Papel detectado – empieza en {0} s …",
  "Zuletzt ({0}): {1} Seite(n) an Paperless gesendet.": "Último ({0}): {1} página(s) enviada(s) a Paperless.",
  "Zuletzt ({0}): {1} Seite(n) gespeichert als „{2}“.": "Último ({0}): {1} página(s) guardada(s) como «{2}».",
- "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ El escáner solo escaneó a {0} ppp en lugar de {1} ppp."
+ "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ El escáner solo escaneó a {0} ppp en lugar de {1} ppp.",
+ "Protokoll": "Registro",
+ "Was PrintDock tut und woran es scheitert, steht in einer Datei auf diesem Rechner – zum Nachsehen oder zum Anhängen an eine Fehlermeldung. Passwörter und Tokens werden nicht mitgeschrieben.": "Lo que hace PrintDock y dónde falla se guarda en un archivo en este equipo, para consultarlo o adjuntarlo a un informe de errores. No se guardan contraseñas ni tokens.",
+ "Protokoll öffnen": "Abrir registro",
+ "Ordner öffnen": "Abrir carpeta",
+ "Kompakte Ansicht": "Vista compacta",
+ "Ohne Seitenleiste und ohne Geräteangaben – für kleine Bildschirme.": "Sin barra lateral ni datos del dispositivo, para pantallas pequeñas.",
+ "Vollansicht": "Vista completa",
+ "Info": "Info"
 }

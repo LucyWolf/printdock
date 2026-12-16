@@ -571,5 +571,13 @@
  "Papier erkannt – startet in {0} s …": "检测到纸张——{0} 秒后开始 …",
  "Zuletzt ({0}): {1} Seite(n) an Paperless gesendet.": "上一次（{0}）：已将 {1} 页发送到 Paperless。",
  "Zuletzt ({0}): {1} Seite(n) gespeichert als „{2}“.": "上一次（{0}）：已将 {1} 页保存为“{2}”。",
- "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ 扫描仪只以 {0} dpi 扫描，而不是 {1} dpi。"
+ "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ 扫描仪只以 {0} dpi 扫描，而不是 {1} dpi。",
+ "Protokoll": "日志",
+ "Was PrintDock tut und woran es scheitert, steht in einer Datei auf diesem Rechner – zum Nachsehen oder zum Anhängen an eine Fehlermeldung. Passwörter und Tokens werden nicht mitgeschrieben.": "PrintDock 的操作以及失败原因会记录在本机的一个文件中——可供查看或附在错误报告中。不会记录密码和令牌。",
+ "Protokoll öffnen": "打开日志",
+ "Ordner öffnen": "打开文件夹",
+ "Kompakte Ansicht": "紧凑视图",
+ "Ohne Seitenleiste und ohne Geräteangaben – für kleine Bildschirme.": "不显示侧边栏和设备信息——适合小屏幕。",
+ "Vollansicht": "完整视图",
+ "Info": "信息"
 }

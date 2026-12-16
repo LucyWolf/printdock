@@ -571,5 +571,13 @@
  "Papier erkannt – startet in {0} s …": "Paper detected – starting in {0} s …",
  "Zuletzt ({0}): {1} Seite(n) an Paperless gesendet.": "Last ({0}): {1} page(s) sent to Paperless.",
  "Zuletzt ({0}): {1} Seite(n) gespeichert als „{2}“.": "Last ({0}): {1} page(s) saved as “{2}”.",
- "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ The scanner only scanned at {0} dpi instead of {1} dpi."
+ "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ The scanner only scanned at {0} dpi instead of {1} dpi.",
+ "Protokoll": "Log",
+ "Was PrintDock tut und woran es scheitert, steht in einer Datei auf diesem Rechner – zum Nachsehen oder zum Anhängen an eine Fehlermeldung. Passwörter und Tokens werden nicht mitgeschrieben.": "What PrintDock does and where it fails is written to a file on this computer – to look at or to attach to a bug report. Passwords and tokens are not recorded.",
+ "Protokoll öffnen": "Open log",
+ "Ordner öffnen": "Open folder",
+ "Kompakte Ansicht": "Compact view",
+ "Ohne Seitenleiste und ohne Geräteangaben – für kleine Bildschirme.": "Without sidebar and device details – for small screens.",
+ "Vollansicht": "Full view",
+ "Info": "Info"
 }

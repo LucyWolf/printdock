@@ -571,5 +571,13 @@
  "Papier erkannt – startet in {0} s …": "用紙を検出しました – {0} 秒後に開始します …",
  "Zuletzt ({0}): {1} Seite(n) an Paperless gesendet.": "前回（{0}）：{1} ページを Paperless に送信しました。",
  "Zuletzt ({0}): {1} Seite(n) gespeichert als „{2}“.": "前回（{0}）：{1} ページを「{2}」として保存しました。",
- "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ スキャナーは {1} dpi ではなく {0} dpi でしかスキャンしませんでした。"
+ "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ スキャナーは {1} dpi ではなく {0} dpi でしかスキャンしませんでした。",
+ "Protokoll": "ログ",
+ "Was PrintDock tut und woran es scheitert, steht in einer Datei auf diesem Rechner – zum Nachsehen oder zum Anhängen an eine Fehlermeldung. Passwörter und Tokens werden nicht mitgeschrieben.": "PrintDock の動作と失敗した箇所は、このコンピューター上のファイルに記録されます。確認したり、不具合報告に添付したりできます。パスワードとトークンは記録されません。",
+ "Protokoll öffnen": "ログを開く",
+ "Ordner öffnen": "フォルダーを開く",
+ "Kompakte Ansicht": "コンパクト表示",
+ "Ohne Seitenleiste und ohne Geräteangaben – für kleine Bildschirme.": "サイドバーと機器情報なし – 小さな画面向け。",
+ "Vollansicht": "通常表示",
+ "Info": "情報"
 }

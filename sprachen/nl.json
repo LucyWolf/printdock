@@ -571,5 +571,13 @@
  "Papier erkannt – startet in {0} s …": "Papier herkend – start over {0} s …",
  "Zuletzt ({0}): {1} Seite(n) an Paperless gesendet.": "Laatst ({0}): {1} pagina('s) naar Paperless gestuurd.",
  "Zuletzt ({0}): {1} Seite(n) gespeichert als „{2}“.": "Laatst ({0}): {1} pagina('s) opgeslagen als „{2}”.",
- "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ De scanner heeft maar met {0} dpi gescand in plaats van {1} dpi."
+ "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ De scanner heeft maar met {0} dpi gescand in plaats van {1} dpi.",
+ "Protokoll": "Logboek",
+ "Was PrintDock tut und woran es scheitert, steht in einer Datei auf diesem Rechner – zum Nachsehen oder zum Anhängen an eine Fehlermeldung. Passwörter und Tokens werden nicht mitgeschrieben.": "Wat PrintDock doet en waar het misgaat, staat in een bestand op deze computer – om te bekijken of bij een foutmelding te voegen. Wachtwoorden en tokens worden niet vastgelegd.",
+ "Protokoll öffnen": "Logboek openen",
+ "Ordner öffnen": "Map openen",
+ "Kompakte Ansicht": "Compacte weergave",
+ "Ohne Seitenleiste und ohne Geräteangaben – für kleine Bildschirme.": "Zonder zijbalk en apparaatgegevens – voor kleine schermen.",
+ "Vollansicht": "Volledige weergave",
+ "Info": "Info"
 }

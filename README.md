@@ -83,6 +83,10 @@ The sidebar lists your printers; the dot shows the state (green ready, orange me
 
 While scanning or printing, the button shows a spinning circle and the seconds passed.
 
+**Compact view** (bottom left in the sidebar): for small screens. The sidebar and the device details disappear; the printer is chosen in a list at the top. *Full view* switches back. PrintDock remembers the choice.
+
+**Log:** what PrintDock does and where it fails (commands, scanner requests, scanned pixel size, print jobs, Paperless) is written to `~/.local/share/printdock/printdock.log` (Windows: `%APPDATA%\PrintDock`). *Info → Open log* opens it – handy to attach to a bug report. It stays on your computer, holds at most 3 MB, and passwords and tokens are not recorded.
+
 ![Scan](docs/scan.png)
 
 **Appearance:** under *Version · Info* you choose a design – PrintDock, CachyOS, Linux Mint or Windows 11 – and *light*, *dark* or *like the system*. On the first start the design matching your system is chosen.
@@ -197,6 +201,10 @@ Die Seitenleiste zeigt deine Drucker; der Punkt zeigt den Zustand (grün bereit,
   - Berichte: Druckerstatus, Diagnose, Netzwerk/WLAN, Nutzung
 
 Beim Scannen und Drucken zeigt der Knopf einen drehenden Kreis und die vergangenen Sekunden.
+
+**Kompakte Ansicht** (links unten in der Seitenleiste): für kleine Bildschirme. Seitenleiste und Geräteangaben fallen weg, der Drucker wird oben in einer Liste gewählt. *Vollansicht* schaltet zurück. PrintDock merkt sich die Wahl.
+
+**Protokoll:** Was PrintDock tut und woran es scheitert (Befehle, Anfragen an den Scanner, gescannte Pixelgröße, Druckaufträge, Paperless), steht in `~/.local/share/printdock/printdock.log` (Windows: `%APPDATA%\PrintDock`). *Info → Protokoll öffnen* öffnet es – praktisch zum Anhängen an eine Fehlermeldung. Es bleibt auf deinem Rechner, ist höchstens 3 MB groß, und Passwörter und Tokens werden nicht mitgeschrieben.
 
 ![Scannen](docs/scan.png)
 

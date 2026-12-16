@@ -571,5 +571,13 @@
  "Papier erkannt – startet in {0} s …": "Бумага обнаружена — старт через {0} с …",
  "Zuletzt ({0}): {1} Seite(n) an Paperless gesendet.": "Последний ({0}): {1} стр. отправлено в Paperless.",
  "Zuletzt ({0}): {1} Seite(n) gespeichert als „{2}“.": "Последний ({0}): {1} стр. сохранено как «{2}».",
- "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ Сканер сканировал только с {0} dpi вместо {1} dpi."
+ "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ Сканер сканировал только с {0} dpi вместо {1} dpi.",
+ "Protokoll": "Журнал",
+ "Was PrintDock tut und woran es scheitert, steht in einer Datei auf diesem Rechner – zum Nachsehen oder zum Anhängen an eine Fehlermeldung. Passwörter und Tokens werden nicht mitgeschrieben.": "Что делает PrintDock и где возникают ошибки, записывается в файл на этом компьютере — чтобы посмотреть или приложить к сообщению об ошибке. Пароли и токены не записываются.",
+ "Protokoll öffnen": "Открыть журнал",
+ "Ordner öffnen": "Открыть папку",
+ "Kompakte Ansicht": "Компактный вид",
+ "Ohne Seitenleiste und ohne Geräteangaben – für kleine Bildschirme.": "Без боковой панели и сведений об устройстве — для маленьких экранов.",
+ "Vollansicht": "Полный вид",
+ "Info": "Инфо"
 }
