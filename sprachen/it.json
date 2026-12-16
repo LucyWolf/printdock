@@ -122,7 +122,7 @@
  "Version {0}  ·  Info": "Versione {0}  ·  Info",
  "Über {0}": "Informazioni su {0}",
  "Version {0}": "Versione {0}",
- "Drucken, Scannen, Tinte/Toner und Wartung für Drucker unter Linux. Inoffiziell und unabhängig von Druckerherstellern. Lizenz: MIT.": "Stampa, scansione, inchiostro/toner e manutenzione per stampanti su Linux. Non ufficiale e indipendente dai produttori di stampanti. Licenza: MIT.",
+ "Drucken, Scannen, Tinte/Toner und Wartung für Drucker unter Linux und Windows. Inoffiziell und unabhängig von Druckerherstellern. Lizenz: MIT.": "Stampa, scansione, inchiostro/toner e manutenzione per stampanti su Linux e Windows. Non ufficiale e indipendente dai produttori di stampanti. Licenza: MIT.",
  "Nach Updates suchen": "Cerca aggiornamenti",
  "Getestete Drucker": "Stampanti testate",
  "Projektseite auf GitHub": "Pagina del progetto su GitHub",
@@ -580,5 +580,14 @@
  "Ohne Seitenleiste und ohne Geräteangaben – für kleine Bildschirme.": "Senza barra laterale e dati del dispositivo, per schermi piccoli.",
  "Vollansicht": "Vista completa",
  "Info": "Info",
- "Stattdessen gespeichert als „{0}“.": "Salvato invece come «{0}»."
+ "Stattdessen gespeichert als „{0}“.": "Salvato invece come «{0}».",
+ "Erreichbar": "Raggiungibile",
+ "Unbekannt": "Sconosciuto",
+ "wartet": "in attesa",
+ "angehalten": "sospeso",
+ "druckt": "in stampa",
+ "gestoppt": "interrotto",
+ "Netzwerk/IPP": "Rete/IPP",
+ "Treiber": "Driver",
+ "Bild nicht lesbar: {0}": "Immagine non leggibile: {0}"
 }

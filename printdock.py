@@ -48,7 +48,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.21"
+APP_VERSION = "1.1.22"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -501,6 +501,14 @@ def ps_json(script, timeout=60):
         return []
     data = json.loads(out)
     return data if isinstance(data, list) else [data]
+
+
+def ps_run(script, timeout=60):
+    """PowerShell-Befehl, der klappen muss: Fehler als RuntimeError statt still weiter."""
+    rc, out, err = powershell(script, timeout)
+    if rc != 0:
+        raise RuntimeError((err or out).strip()[:300] or "PowerShell")
+    return out
 
 
 def ps_quote(s):
@@ -1349,6 +1357,7 @@ def get_template(p):
     # Hinweise gibt es je Sprache (hinweise_en, hinweise_fr …); die deutschen stehen unter „hinweise“
     tmpl = dict(STANDARD_TEMPLATE, **{k: v for k, v in data.items() if k in STANDARD_TEMPLATE or k.startswith("hinweise_")})
     tmpl["eigene"] = own
+    tmpl["standard"] = not data   # keine Vorlage: der Name „Standard“ ist uebersetzt, taugt nicht zum Vergleich
     return tmpl
 
 
@@ -2711,7 +2720,7 @@ def page_dpi(im):
     return max(im.width / 8.27, im.height / 11.69, 72.0)
 
 
-def save_pages(files, path, fmt, dpi=None):
+def save_pages(files, path, fmt):
     imgs = [Image.open(f) for f in files]
     if fmt in ("pdf", "tiff"):
         # PDF/TIFF kennen nur eine Aufloesung fuer alle Seiten: Seiten mit weniger dpi auf die hoechste bringen,
@@ -3011,7 +3020,8 @@ class SetupWizard(QtWidgets.QDialog):
             q = self.queue
             bg(lambda: run(["rundll32", "printui.dll,PrintUIEntry", "/k", "/n", q], 60),
                lambda ok, res: self.setup_label.setText(self.setup_label.text() + (
-                   tr("\n\nTestseite gesendet.") if ok and res[0] == 0 else tr("\n\nTestseite fehlgeschlagen: {0}", res))))
+                   tr("\n\nTestseite gesendet.") if ok and res[0] == 0 else tr(
+                       "\n\nTestseite fehlgeschlagen: {0}", ((res[2] or res[1]).strip()[:200] if ok else res)))))
             return
         test = next((f for f in ("/usr/share/cups/data/testprint", "/usr/share/cups/data/default-testpage.pdf")
                      if os.path.exists(f)), None)
@@ -3760,7 +3770,6 @@ class MainWindow(QtWidgets.QMainWindow):
         self.printers = []
         self.current = None
         self.scanners = []
-        self.pages = []          # PNG-Dateien der aktuellen Scans
         self.scan_saved = True   # False, solange gescannte Seiten nicht gespeichert sind
         self.scan_low_dpi = None   # dpi, wenn der Scanner deutlich weniger geliefert hat als gewuenscht
         self.urgent_seen = {}    # je Drucker: schon gemeldete dringende Meldungen (fuer Desktop-Mitteilungen)
@@ -3939,7 +3948,7 @@ class MainWindow(QtWidgets.QMainWindow):
         v = QtWidgets.QLabel(tr("Version {0}", APP_VERSION))
         v.setObjectName("accent")
         lay.addWidget(v)
-        desc = QtWidgets.QLabel(tr("Drucken, Scannen, Tinte/Toner und Wartung für Drucker unter Linux. "
+        desc = QtWidgets.QLabel(tr("Drucken, Scannen, Tinte/Toner und Wartung für Drucker unter Linux und Windows. "
                                 "Inoffiziell und unabhängig von Druckerherstellern. Lizenz: MIT."))
         desc.setWordWrap(True)
         lay.addWidget(desc)
@@ -4216,7 +4225,6 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ov_msgs_box.hide()
         self.ov_ink_box, self.ov_ink = group(tr("Tinte"))
         self.ov_body.addWidget(self.ov_ink_box)
-        self.ov_feat_label = None   # Funktionen zeigen die Kacheln selbst
 
         dev, dl = group(tr("Gerät"))
         form = QtWidgets.QFormLayout()
@@ -4232,14 +4240,14 @@ class MainWindow(QtWidgets.QMainWindow):
         form.addRow(tr("Vorlage"), self.ov_tmpl_label)
         dl.addLayout(form)
         rep_row = QtWidgets.QHBoxLayout()
-        if tmpl.get("name", "Standard") == "Standard" or tmpl.get("eigene"):
+        if tmpl.get("standard") or tmpl.get("eigene"):
             rep_note = QtWidgets.QLabel(tr("Selbst beschrieben – gilt, bis es eine offizielle Vorlage gibt.") if tmpl.get("eigene")
                                         else tr("Für dieses Modell gibt es noch keine Vorlage."))
             rep_note.setObjectName("dim")
             rep_row.addWidget(rep_note, 1)
         else:
             rep_row.addStretch(1)
-        if tmpl.get("name", "Standard") == "Standard" or tmpl.get("eigene"):
+        if tmpl.get("standard") or tmpl.get("eigene"):
             own_btn = QtWidgets.QPushButton(tr("Eigenschaften festlegen…"))
             own_btn.clicked.connect(lambda: self.edit_properties(p))
             rep_row.addWidget(own_btn)
@@ -4520,7 +4528,7 @@ class MainWindow(QtWidgets.QMainWindow):
         if not getattr(self, "ov_state", None):
             return
         try:
-            state = res.get("state") or ("Erreichbar" if res.get("markers") else "Unbekannt")
+            state = res.get("state") or (tr("Erreichbar") if res.get("markers") else tr("Unbekannt"))
             self.ov_state.setText(("● " + state) if state else state)
             kind = "chip_warn" if res.get("reasons") else ("chip_ok" if res.get("state") else "chip_off")
             self.ov_state.setObjectName(kind)
@@ -4540,7 +4548,6 @@ class MainWindow(QtWidgets.QMainWindow):
                 lab.setStyleSheet(f"color: {STATE_COLORS['err' if bad else 'warn']};")
                 self.ov_msgs.addWidget(lab)
             self.ov_msgs_box.setVisible(bool(texts))
-            self.fill_features(res)
             self.clear(self.ov_ink)
             markers = res.get("markers", [])
             h = QtWidgets.QLabel(tr("Toner") if is_toner(markers) else tr("Tinte"))
@@ -4556,39 +4563,6 @@ class MainWindow(QtWidgets.QMainWindow):
                 self.ov_ink.addWidget(lab)
         except RuntimeError:
             pass   # Seite wurde gerade neu aufgebaut
-
-    def fill_features(self, res=None):
-        """Funktionsprofil: was dieser Drucker kann (aus IPP und Scanner-Suche)."""
-        p = self.current
-        if not p or not getattr(self, "ov_feat_label", None):
-            return
-        res = res or self.status_cache.get(printer_key(p)) or {}
-        sup = res.get("supported", {})
-        feats = []
-        modes = sup.get("print-color-mode-supported") or []
-        if modes:
-            feats.append(tr("✓ Farbdruck") if "color" in modes else tr("✓ Schwarzweißdruck"))
-        sides = sup.get("sides-supported") or []
-        if sides:
-            feats.append(tr("✓ Beidseitig drucken") if any(x.startswith("two-sided") for x in sides) else tr("✗ nur einseitig"))
-        if self.printer_has_scanner(p):
-            feats.append(tr("✓ Scannen") + (tr(" mit Vorlageneinzug") if getattr(self, "duplex_value", None) or
-                                        any(re.search(r"adf|feeder", self.scan_source.itemData(i) or "", re.I)
-                                            for i in range(self.scan_source.count())) else ""))
-        try:
-            self.clear(self.ov_feat_row)
-            for f in feats:
-                lab = QtWidgets.QLabel(f.replace("✓ ", ""))
-                lab.setObjectName("chip_off" if f.startswith("✗") else "badge")
-                self.ov_feat_row.addWidget(lab)
-            if not feats:
-                lab = QtWidgets.QLabel(tr("Erst nach dem Einrichten bekannt."))
-                lab.setObjectName("dim")
-                self.ov_feat_row.addWidget(lab)
-            self.ov_feat_row.addStretch(1)
-            self.ov_feat_label = lab if not feats else self.ov_feat_label
-        except RuntimeError:
-            pass
 
     def sync_tiles(self):
         p = self.current
@@ -4619,7 +4593,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.job_list.setMaximumHeight(130)
         jl.addWidget(self.job_list)
         r = QtWidgets.QHBoxLayout()
-        for text, cb in (("Aktualisieren", self.refresh_jobs), (tr("Ausgewählten abbrechen"), self.cancel_job),
+        for text, cb in ((tr("Aktualisieren"), self.refresh_jobs), (tr("Ausgewählten abbrechen"), self.cancel_job),
                          (tr("Alle abbrechen"), self.cancel_all_jobs)):
             b = QtWidgets.QPushButton(text)
             b.clicked.connect(cb)
@@ -4804,7 +4778,7 @@ class MainWindow(QtWidgets.QMainWindow):
                 if not ok:
                     self.job_list.addItem(tr("Nicht abrufbar: {0}", jobs))
                     return
-                states = {3: "wartet", 4: "angehalten", 5: "druckt", 6: "gestoppt"}
+                states = {3: tr("wartet"), 4: tr("angehalten"), 5: tr("druckt"), 6: tr("gestoppt")}
                 for jid, j in sorted(jobs.items()):
                     item = QtWidgets.QListWidgetItem(f"#{jid}  {j.get('job-name', '')}  –  {states.get(j.get('job-state'), '')}")
                     item.setData(QtCore.Qt.UserRole, jid)
@@ -4820,7 +4794,7 @@ class MainWindow(QtWidgets.QMainWindow):
         jid = item.data(QtCore.Qt.UserRole) if item else None
         if jid:
             q = self.current.queue if self.current else ""
-            bg(lambda: powershell(f"Remove-PrintJob -PrinterName {ps_quote(q)} -ID {int(jid)}", 60) if WINDOWS
+            bg(lambda: ps_run(f"Remove-PrintJob -PrinterName {ps_quote(q)} -ID {int(jid)}", 60) if WINDOWS
                else cups.Connection().cancelJob(jid),
                lambda ok, res: (self.status.showMessage(tr("Auftrag abgebrochen.") if ok else tr("Abbrechen fehlgeschlagen: {0}", res)),
                                 self.refresh_jobs()))
@@ -4831,7 +4805,7 @@ class MainWindow(QtWidgets.QMainWindow):
             return
         if QtWidgets.QMessageBox.question(self.top_parent(), APP_NAME, tr("Alle offenen Druckaufträge abbrechen?")) != QtWidgets.QMessageBox.Yes:
             return
-        bg(lambda: powershell(f"Get-PrintJob -PrinterName {ps_quote(p.queue)} | Remove-PrintJob", 60) if WINDOWS
+        bg(lambda: ps_run(f"Get-PrintJob -PrinterName {ps_quote(p.queue)} | Remove-PrintJob", 60) if WINDOWS
            else cups.Connection().cancelAllJobs(name=p.queue),
            lambda ok, res: (self.status.showMessage(tr("Alle Aufträge abgebrochen.") if ok else tr("Fehlgeschlagen: {0}", res)),
                             self.refresh_jobs()))
@@ -5366,7 +5340,11 @@ class MainWindow(QtWidgets.QMainWindow):
             return
         target = printer_image_target(p)
         os.makedirs(os.path.dirname(target), exist_ok=True)
-        Image.open(path).convert("RGBA").save(target)
+        try:
+            Image.open(path).convert("RGBA").save(target)
+        except Exception as e:
+            QtWidgets.QMessageBox.warning(self.top_parent(), APP_NAME, tr("Bild nicht lesbar: {0}", e))
+            return
         with open(target + ".quelle", "w", encoding="utf-8") as fh:
             fh.write("eigen")   # selbst gewaehlt: Vorlagen-Updates tauschen es nie aus
         self.build_overview()
@@ -6162,7 +6140,6 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def add_page_files(self, files):
         for f in files:
-            self.pages.append(f)
             item = QtWidgets.QListWidgetItem(QtGui.QIcon(QtGui.QPixmap(page_preview(f)).scaled(260, 360, QtCore.Qt.KeepAspectRatio,
                                                                                   QtCore.Qt.SmoothTransformation)),
                                              tr("Seite {0}", self.page_view.count() + 1))
@@ -6243,7 +6220,6 @@ class MainWindow(QtWidgets.QMainWindow):
         self.scan_saved = True
         self.page_view.clear()
         self.page_big.set_image(None)
-        self.pages.clear()
         self.scan_area_stack.setCurrentIndex(0)
 
     def refresh_scanners(self):
@@ -6278,7 +6254,7 @@ class MainWindow(QtWidgets.QMainWindow):
         elif not res:
             self.scanner_combo.addItem(tr("Kein Scanner gefunden"), None)
         for dev, desc in self.scanners:
-            kind = "Netzwerk/IPP" if dev.startswith("airscan") else "Treiber"
+            kind = tr("Netzwerk/IPP") if dev.startswith("airscan") else tr("Treiber")
             short = re.sub(r"^eSCL\s+|\s+ip=.*$", "", desc)   # airscan haengt Protokoll und IPs an
             self.scanner_combo.addItem(f"{short}  ({kind})", dev)
         self.scanner_combo.setEnabled(bool(self.scanners))
@@ -6287,7 +6263,6 @@ class MainWindow(QtWidgets.QMainWindow):
         self.match_scanner()
         self.load_scanner_options()
         self.update_actions()
-        self.fill_features()
 
     def match_scanner(self):
         p = self.current
@@ -6303,7 +6278,7 @@ class MainWindow(QtWidgets.QMainWindow):
         dev = self.scanner_combo.currentData()
         for c in (self.scan_mode, self.scan_res, self.scan_source, self.scan_area):
             c.clear()   # auch der Scanbereich: „Zuruecksetzen“ stellt wieder auf A4
-        self.scan_btn.setEnabled(bool(dev))
+        self.scan_btn.setEnabled(bool(dev) and not getattr(self, "batch", None))
         self.adf_state = None   # einmal je Geraet, nicht bei jedem der zwei Ladelaeufe
         if not dev:
             return
@@ -6524,7 +6499,7 @@ class MainWindow(QtWidgets.QMainWindow):
             if url and token:
                 title = "Scan " + time.strftime("%Y-%m-%d %H:%M:%S")
                 pdf = os.path.join(tempfile.mkdtemp(prefix="dz-paperless-"), safe_file_title(title) + ".pdf")
-                save_pages(files, pdf, "pdf", dpi)
+                save_pages(files, pdf, "pdf")
                 try:
                     paperless_upload(url, token, pdf, title)
                     return files, dpi, tr("Zuletzt ({0}): {1} Seite(n) an Paperless gesendet.", time.strftime("%H:%M"),
@@ -6536,7 +6511,7 @@ class MainWindow(QtWidgets.QMainWindow):
                     return files, dpi, tr("Paperless: {0}", e) + "\n" + tr("Stattdessen gespeichert als „{0}“.",
                                                                            os.path.basename(path)), e
             path = scan_file_name(os.path.join(folder, f"Scan {stamp}.pdf"), "pdf")
-            save_pages(files, path, "pdf", dpi)
+            save_pages(files, path, "pdf")
             return files, dpi, tr("Zuletzt ({0}): {1} Seite(n) gespeichert als „{2}“.", time.strftime("%H:%M"),
                                   len(files), os.path.basename(path)), None
 
@@ -6738,13 +6713,12 @@ class MainWindow(QtWidgets.QMainWindow):
         if not ok:
             return
         url, token = self.settings.value("paperless/url", ""), secret_get("paperless/token")
-        dpi = getattr(self, "scan_dpi", "300")
         self.paperless_btn.setEnabled(False)
         self.status.showMessage(tr("Sende an Paperless …"))
 
         def work():
             pdf = os.path.join(tempfile.mkdtemp(prefix="dz-paperless-"), safe_file_title(title) + ".pdf")
-            save_pages(files, pdf, "pdf", dpi)
+            save_pages(files, pdf, "pdf")
             return paperless_upload(url, token, pdf, title.strip() or "Scan")
 
         def done(ok, res):
@@ -6787,7 +6761,7 @@ class MainWindow(QtWidgets.QMainWindow):
                 self.scan_saved = True
             else:
                 QtWidgets.QMessageBox.warning(self.top_parent(), tr("Scan speichern"), tr("Speichern fehlgeschlagen: {0}", res))
-        bg(lambda: save_pages(files, path, ext, self.scan_dpi), done)
+        bg(lambda: save_pages(files, path, ext), done)
 
 
 def migrate_old_install():

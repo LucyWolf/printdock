@@ -122,7 +122,7 @@
  "Version {0}  ·  Info": "Версия {0}  ·  Инфо",
  "Über {0}": "О программе {0}",
  "Version {0}": "Версия {0}",
- "Drucken, Scannen, Tinte/Toner und Wartung für Drucker unter Linux. Inoffiziell und unabhängig von Druckerherstellern. Lizenz: MIT.": "Печать, сканирование, чернила/тонер и обслуживание принтеров в Linux. Неофициально и независимо от производителей принтеров. Лицензия: MIT.",
+ "Drucken, Scannen, Tinte/Toner und Wartung für Drucker unter Linux und Windows. Inoffiziell und unabhängig von Druckerherstellern. Lizenz: MIT.": "Печать, сканирование, чернила/тонер и обслуживание принтеров в Linux и Windows. Неофициально и независимо от производителей принтеров. Лицензия: MIT.",
  "Nach Updates suchen": "Проверить обновления",
  "Getestete Drucker": "Проверенные принтеры",
  "Projektseite auf GitHub": "Страница проекта на GitHub",
@@ -580,5 +580,14 @@
  "Ohne Seitenleiste und ohne Geräteangaben – für kleine Bildschirme.": "Без боковой панели и сведений об устройстве — для маленьких экранов.",
  "Vollansicht": "Полный вид",
  "Info": "Инфо",
- "Stattdessen gespeichert als „{0}“.": "Вместо этого сохранено как «{0}»."
+ "Stattdessen gespeichert als „{0}“.": "Вместо этого сохранено как «{0}».",
+ "Erreichbar": "Доступен",
+ "Unbekannt": "Неизвестно",
+ "wartet": "ожидает",
+ "angehalten": "приостановлено",
+ "druckt": "печатается",
+ "gestoppt": "остановлено",
+ "Netzwerk/IPP": "Сеть/IPP",
+ "Treiber": "Драйвер",
+ "Bild nicht lesbar: {0}": "Не удалось прочитать изображение: {0}"
 }

@@ -122,7 +122,7 @@
  "Version {0}  ·  Info": "Sürüm {0}  ·  Bilgi",
  "Über {0}": "{0} hakkında",
  "Version {0}": "Sürüm {0}",
- "Drucken, Scannen, Tinte/Toner und Wartung für Drucker unter Linux. Inoffiziell und unabhängig von Druckerherstellern. Lizenz: MIT.": "Linux'ta yazıcılar için yazdırma, tarama, mürekkep/toner ve bakım. Resmî değildir ve yazıcı üreticilerinden bağımsızdır. Lisans: MIT.",
+ "Drucken, Scannen, Tinte/Toner und Wartung für Drucker unter Linux und Windows. Inoffiziell und unabhängig von Druckerherstellern. Lizenz: MIT.": "Linux ve Windows'ta yazıcılar için yazdırma, tarama, mürekkep/toner ve bakım. Resmî değildir ve yazıcı üreticilerinden bağımsızdır. Lisans: MIT.",
  "Nach Updates suchen": "Güncellemeleri denetle",
  "Getestete Drucker": "Test edilen yazıcılar",
  "Projektseite auf GitHub": "GitHub'daki proje sayfası",
@@ -580,5 +580,14 @@
  "Ohne Seitenleiste und ohne Geräteangaben – für kleine Bildschirme.": "Kenar çubuğu ve cihaz bilgileri olmadan – küçük ekranlar için.",
  "Vollansicht": "Tam görünüm",
  "Info": "Bilgi",
- "Stattdessen gespeichert als „{0}“.": "Bunun yerine “{0}” olarak kaydedildi."
+ "Stattdessen gespeichert als „{0}“.": "Bunun yerine “{0}” olarak kaydedildi.",
+ "Erreichbar": "Erişilebilir",
+ "Unbekannt": "Bilinmiyor",
+ "wartet": "bekliyor",
+ "angehalten": "bekletiliyor",
+ "druckt": "yazdırılıyor",
+ "gestoppt": "durduruldu",
+ "Netzwerk/IPP": "Ağ/IPP",
+ "Treiber": "Sürücü",
+ "Bild nicht lesbar: {0}": "Görüntü okunamıyor: {0}"
 }

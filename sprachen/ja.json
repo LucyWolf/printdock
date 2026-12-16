@@ -122,7 +122,7 @@
  "Version {0}  ·  Info": "バージョン {0}  ·  情報",
  "Über {0}": "{0} について",
  "Version {0}": "バージョン {0}",
- "Drucken, Scannen, Tinte/Toner und Wartung für Drucker unter Linux. Inoffiziell und unabhängig von Druckerherstellern. Lizenz: MIT.": "Linux 用プリンターの印刷、スキャン、インク／トナー、メンテナンス。非公式で、プリンターメーカーとは無関係です。ライセンス：MIT。",
+ "Drucken, Scannen, Tinte/Toner und Wartung für Drucker unter Linux und Windows. Inoffiziell und unabhängig von Druckerherstellern. Lizenz: MIT.": "Linux・Windows 用プリンターの印刷、スキャン、インク／トナー、メンテナンス。非公式で、プリンターメーカーとは無関係です。ライセンス：MIT。",
  "Nach Updates suchen": "アップデートを確認",
  "Getestete Drucker": "動作確認済みのプリンター",
  "Projektseite auf GitHub": "GitHub のプロジェクトページ",
@@ -580,5 +580,14 @@
  "Ohne Seitenleiste und ohne Geräteangaben – für kleine Bildschirme.": "サイドバーと機器情報なし – 小さな画面向け。",
  "Vollansicht": "通常表示",
  "Info": "情報",
- "Stattdessen gespeichert als „{0}“.": "代わりに「{0}」として保存しました。"
+ "Stattdessen gespeichert als „{0}“.": "代わりに「{0}」として保存しました。",
+ "Erreichbar": "接続可能",
+ "Unbekannt": "不明",
+ "wartet": "待機中",
+ "angehalten": "保留中",
+ "druckt": "印刷中",
+ "gestoppt": "停止",
+ "Netzwerk/IPP": "ネットワーク/IPP",
+ "Treiber": "ドライバー",
+ "Bild nicht lesbar: {0}": "画像を読み込めません: {0}"
 }

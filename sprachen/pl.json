@@ -122,7 +122,7 @@
  "Version {0}  ·  Info": "Wersja {0}  ·  Info",
  "Über {0}": "O programie {0}",
  "Version {0}": "Wersja {0}",
- "Drucken, Scannen, Tinte/Toner und Wartung für Drucker unter Linux. Inoffiziell und unabhängig von Druckerherstellern. Lizenz: MIT.": "Drukowanie, skanowanie, atrament/toner i konserwacja drukarek w Linuksie. Nieoficjalny i niezależny od producentów drukarek. Licencja: MIT.",
+ "Drucken, Scannen, Tinte/Toner und Wartung für Drucker unter Linux und Windows. Inoffiziell und unabhängig von Druckerherstellern. Lizenz: MIT.": "Drukowanie, skanowanie, atrament/toner i konserwacja drukarek w Linuksie i Windowsie. Nieoficjalny i niezależny od producentów drukarek. Licencja: MIT.",
  "Nach Updates suchen": "Sprawdź aktualizacje",
  "Getestete Drucker": "Przetestowane drukarki",
  "Projektseite auf GitHub": "Strona projektu na GitHubie",
@@ -580,5 +580,14 @@
  "Ohne Seitenleiste und ohne Geräteangaben – für kleine Bildschirme.": "Bez paska bocznego i danych urządzenia – dla małych ekranów.",
  "Vollansicht": "Pełny widok",
  "Info": "Info",
- "Stattdessen gespeichert als „{0}“.": "Zamiast tego zapisano jako „{0}”."
+ "Stattdessen gespeichert als „{0}“.": "Zamiast tego zapisano jako „{0}”.",
+ "Erreichbar": "Osiągalna",
+ "Unbekannt": "Nieznany",
+ "wartet": "oczekuje",
+ "angehalten": "wstrzymane",
+ "druckt": "drukowanie",
+ "gestoppt": "zatrzymane",
+ "Netzwerk/IPP": "Sieć/IPP",
+ "Treiber": "Sterownik",
+ "Bild nicht lesbar: {0}": "Nie można odczytać obrazu: {0}"
 }

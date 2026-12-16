@@ -122,7 +122,7 @@
  "Version {0}  ·  Info": "版本 {0}  ·  信息",
  "Über {0}": "关于 {0}",
  "Version {0}": "版本 {0}",
- "Drucken, Scannen, Tinte/Toner und Wartung für Drucker unter Linux. Inoffiziell und unabhängig von Druckerherstellern. Lizenz: MIT.": "适用于 Linux 打印机的打印、扫描、墨水/碳粉与维护工具。非官方，独立于打印机厂商。许可证：MIT。",
+ "Drucken, Scannen, Tinte/Toner und Wartung für Drucker unter Linux und Windows. Inoffiziell und unabhängig von Druckerherstellern. Lizenz: MIT.": "适用于 Linux 和 Windows 打印机的打印、扫描、墨水/碳粉与维护工具。非官方，独立于打印机厂商。许可证：MIT。",
  "Nach Updates suchen": "检查更新",
  "Getestete Drucker": "已测试的打印机",
  "Projektseite auf GitHub": "GitHub 项目页面",
@@ -580,5 +580,14 @@
  "Ohne Seitenleiste und ohne Geräteangaben – für kleine Bildschirme.": "不显示侧边栏和设备信息——适合小屏幕。",
  "Vollansicht": "完整视图",
  "Info": "信息",
- "Stattdessen gespeichert als „{0}“.": "已改为保存为“{0}”。"
+ "Stattdessen gespeichert als „{0}“.": "已改为保存为“{0}”。",
+ "Erreichbar": "可访问",
+ "Unbekannt": "未知",
+ "wartet": "等待中",
+ "angehalten": "已暂停",
+ "druckt": "正在打印",
+ "gestoppt": "已停止",
+ "Netzwerk/IPP": "网络/IPP",
+ "Treiber": "驱动程序",
+ "Bild nicht lesbar: {0}": "无法读取图片：{0}"
 }

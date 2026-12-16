@@ -122,7 +122,7 @@
  "Version {0}  ·  Info": "Version {0}  ·  Info",
  "Über {0}": "About {0}",
  "Version {0}": "Version {0}",
- "Drucken, Scannen, Tinte/Toner und Wartung für Drucker unter Linux. Inoffiziell und unabhängig von Druckerherstellern. Lizenz: MIT.": "Printing, scanning, ink/toner and maintenance for printers on Linux. Unofficial and independent of printer manufacturers. License: MIT.",
+ "Drucken, Scannen, Tinte/Toner und Wartung für Drucker unter Linux und Windows. Inoffiziell und unabhängig von Druckerherstellern. Lizenz: MIT.": "Printing, scanning, ink/toner and maintenance for printers on Linux and Windows. Unofficial and independent of printer manufacturers. License: MIT.",
  "Nach Updates suchen": "Check for updates",
  "Getestete Drucker": "Tested printers",
  "Projektseite auf GitHub": "Project page on GitHub",
@@ -580,5 +580,14 @@
  "Ohne Seitenleiste und ohne Geräteangaben – für kleine Bildschirme.": "Without sidebar and device details – for small screens.",
  "Vollansicht": "Full view",
  "Info": "Info",
- "Stattdessen gespeichert als „{0}“.": "Saved instead as “{0}”."
+ "Stattdessen gespeichert als „{0}“.": "Saved instead as “{0}”.",
+ "Erreichbar": "Reachable",
+ "Unbekannt": "Unknown",
+ "wartet": "waiting",
+ "angehalten": "held",
+ "druckt": "printing",
+ "gestoppt": "stopped",
+ "Netzwerk/IPP": "Network/IPP",
+ "Treiber": "Driver",
+ "Bild nicht lesbar: {0}": "Image not readable: {0}"
 }

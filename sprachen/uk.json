@@ -122,7 +122,7 @@
  "Version {0}  ·  Info": "Версія {0}  ·  Інфо",
  "Über {0}": "Про {0}",
  "Version {0}": "Версія {0}",
- "Drucken, Scannen, Tinte/Toner und Wartung für Drucker unter Linux. Inoffiziell und unabhängig von Druckerherstellern. Lizenz: MIT.": "Друк, сканування, чорнило/тонер і обслуговування принтерів у Linux. Неофіційно та незалежно від виробників принтерів. Ліцензія: MIT.",
+ "Drucken, Scannen, Tinte/Toner und Wartung für Drucker unter Linux und Windows. Inoffiziell und unabhängig von Druckerherstellern. Lizenz: MIT.": "Друк, сканування, чорнило/тонер і обслуговування принтерів у Linux і Windows. Неофіційно та незалежно від виробників принтерів. Ліцензія: MIT.",
  "Nach Updates suchen": "Перевірити оновлення",
  "Getestete Drucker": "Перевірені принтери",
  "Projektseite auf GitHub": "Сторінка проєкту на GitHub",
@@ -580,5 +580,14 @@
  "Ohne Seitenleiste und ohne Geräteangaben – für kleine Bildschirme.": "Без бічної панелі й відомостей про пристрій — для малих екранів.",
  "Vollansicht": "Повний вигляд",
  "Info": "Інфо",
- "Stattdessen gespeichert als „{0}“.": "Натомість збережено як «{0}»."
+ "Stattdessen gespeichert als „{0}“.": "Натомість збережено як «{0}».",
+ "Erreichbar": "Доступний",
+ "Unbekannt": "Невідомо",
+ "wartet": "очікує",
+ "angehalten": "призупинено",
+ "druckt": "друкується",
+ "gestoppt": "зупинено",
+ "Netzwerk/IPP": "Мережа/IPP",
+ "Treiber": "Драйвер",
+ "Bild nicht lesbar: {0}": "Не вдалося прочитати зображення: {0}"
 }
