@@ -48,7 +48,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.26"
+APP_VERSION = "1.1.27"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -1163,6 +1163,17 @@ def discover():
     return printers
 
 
+# Papierformate, die HP-Tintendrucker melden (abgefragt beim OfficeJet Pro 8620). Gilt fuer HP-Drucker ohne eigene
+# Liste – aus, nur Vorschau oder ohne Vorlage –, damit dort nicht bloss A4/A5/Letter/10×15 zur Wahl stehen
+HP_MEDIA = ["iso_a4_210x297mm", "iso_a5_148x210mm", "iso_a6_105x148mm", "iso_b5_176x250mm", "jis_b5_182x257mm",
+            "na_letter_8.5x11in", "na_legal_8.5x14in", "na_executive_7.25x10.5in", "na_govt-letter_8x10in",
+            "na_invoice_5.5x8.5in", "na_foolscap_8.5x13in", "na_oficio_8.5x13.4in", "roc_16k_7.75x10.75in",
+            "om_16k_195x270mm", "om_16k_184x260mm", "na_index-4x6_4x6in", "om_small-photo_100x150mm", "oe_photo-l_3.5x5in",
+            "na_5x7_5x7in", "na_index-5x8_5x8in", "na_index-3x5_3x5in", "jpn_hagaki_100x148mm", "jpn_oufuku_148x200mm",
+            "om_hp-greeting-card_111.76x152.4mm", "iso_dl_110x220mm", "iso_c5_162x229mm", "iso_c6_114x162mm",
+            "na_number-10_4.125x9.5in", "na_monarch_3.875x7.5in", "na_a2_4.375x5.75in", "jpn_chou3_120x235mm",
+            "jpn_chou4_90x205mm"]
+
 STATUS_ATTRS = ["printer-state", "printer-state-reasons", "printer-state-message", "marker-names", "marker-levels",
                 "marker-colors", "marker-types", "sides-supported", "print-color-mode-supported", "media-supported",
                 "print-quality-supported", "printer-make-and-model"]
@@ -1325,6 +1336,7 @@ STANDARD_TEMPLATE = {
     "treiber_windows": None, # Windows-Treiber fuer Drucker ohne IPP, z. B. "Microsoft PS Class Driver"
     "version": None,         # Fassung der Vorlage, z. B. "1.0.3" – bei jeder Aenderung erhoehen, nie rueckwaerts
     "scan_max_dpi": None,    # hoechste echte (optische) Scan-Aufloesung; darueber rechnet das Geraet nur hoch
+    "papiere": None,         # Papierformate (PWG-Namen), solange der Drucker selbst keine meldet (aus, Vorschau)
 }
 
 
@@ -5159,6 +5171,8 @@ class MainWindow(QtWidgets.QMainWindow):
             p.fax = bool(tmpl["fax"])
             self.sync_tiles()
         self.sides.setChecked(bool(tmpl.get("beidseitig", True)))
+        if p is self.current:
+            self.apply_supported((self.status_cache.get(printer_key(p)) or {}).get("supported", {}))
         i = self.media.findData(tmpl.get("papier"))
         if i >= 0:
             self.media.setCurrentIndex(i)
@@ -5563,7 +5577,12 @@ class MainWindow(QtWidgets.QMainWindow):
         if (getattr(self.current, "template", None) or {}).get("farbe") is False:
             modes = ["monochrome"]
         fill(self.color, [(tr(lbl), v) for v, lbl in (("color", "Farbe"), ("monochrome", "Schwarzweiß")) if v in modes])
-        media = sup.get("media-supported") or ["iso_a4_210x297mm", "iso_a5_148x210mm", "na_letter_8.5x11in", "na_index-4x6_4x6in"]
+        # was der Drucker meldet; sonst die Liste der Vorlage; sonst bei HP die HP-Liste; sonst die gaengigsten
+        tmpl_media = (getattr(self.current, "template", None) or {}).get("papiere")
+        media = sup.get("media-supported") or \
+            ([m for m in tmpl_media if isinstance(m, str)] if isinstance(tmpl_media, list) else None) or \
+            (HP_MEDIA if self.current and is_hp(real_name(self.current)) else None) or \
+            ["iso_a4_210x297mm", "iso_a5_148x210mm", "na_letter_8.5x11in", "na_index-4x6_4x6in"]
         named = [(pretty_media(m), m) for m in media if not m.startswith("custom_")]
         named.sort(key=lambda x: x[0][1])
         items, seen = [], set()

@@ -32,6 +32,10 @@ for path in sorted(glob.glob(os.path.join(ROOT, "vorlagen", "*.json"))):
             print(f"FEHLER {rel}: \"bild\" muss ein eingebettetes PNG sein (data:image/png;base64,…)"); fehler += 1
         elif len(raw) > 150 * 1024:
             print(f"FEHLER {rel}: Bild zu groß ({len(raw) // 1024} KB, höchstens 150 KB)"); fehler += 1
+    pap = data.get("papiere")
+    if pap is not None and not (isinstance(pap, list) and all(isinstance(m, str) and
+                                re.fullmatch(r"[a-z0-9]+_[a-z0-9.-]+_[\d.]+x[\d.]+(mm|in)", m) for m in pap)):
+        print(f"FEHLER {rel}: \"papiere\" muss eine Liste von PWG-Namen sein (z. B. iso_a4_210x297mm)"); fehler += 1
     old = subprocess.run(["git", "-C", ROOT, "show", f"{BASE}:{rel}"], capture_output=True, text=True)
     if old.returncode != 0:
         continue   # neue Vorlage

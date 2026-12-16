@@ -19,6 +19,7 @@ z. B. „HP Officejet Pro 8620“ → `hp-officejet-pro-8620.json`.
 | `hinweise` | kurze Hinweise, stehen in der Übersicht unter „Gerät“ | keine |
 | `treiber_windows` | Windows-Treiber für Drucker ohne IPP, z. B. `Microsoft PS Class Driver` | `Microsoft PCL6 Class Driver` |
 | `scan_max_dpi` | höchste Scan-Auflösung; mehr wird nicht angeboten. Eine Zahl oder je Quelle `{"glas": 1000, "einzug": 600}` | was der Scanner meldet |
+| `papiere` | Papierformate zur Auswahl beim Drucken (PWG-Namen, z. B. `["iso_a4_210x297mm", "na_index-4x6_4x6in"]`); gilt, solange der Drucker selbst keine meldet (aus, Vorschau) | was der Drucker meldet, bei HP die HP-Liste, sonst A4/A5/Letter/10×15 |
 | `farbe` | `false` = druckt nur schwarzweiß | beim Drucker nachsehen |
 | `scanner` | `keiner`, `glas`, `einzug` oder `einzug-beidseitig` | beim Scanner nachsehen |
 | `hinweise_<sprache>` | dieselben Hinweise übersetzt, z. B. `hinweise_en`, `hinweise_fr` (Kürzel wie in `sprachen/`) | Englisch, sonst `hinweise` |
