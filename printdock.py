@@ -46,7 +46,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.18"
+APP_VERSION = "1.1.19"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -2350,15 +2350,19 @@ def scan(dev, mode, res, source, area=None, crop=False):
         return escl_scan(dev[5:], mode, res, source, area, crop)
     tmp = tempfile.mkdtemp(prefix="dz-scan-")
     args = ["scanimage", "-d", dev, "--format=png"]
-    if area:
-        x, y, aw, ah = area if len(area) == 4 else (0, 0, area[0], area[1])
-        args += ["-l", str(x), "-t", str(y), "-x", str(aw), "-y", str(ah)]
+    # Quelle ZUERST: scanimage setzt die Optionen der Reihe nach, und viele Treiber (z. B. HPs hpaio) stellen
+    # beim Wechsel der Quelle Aufloesung und Bereich auf ihren Standard zurueck. Stand --source am Ende, kam
+    # vom Vorlageneinzug 75 statt 300 dpi (gemeldet beim OfficeJet Pro 6970, Issue #5); das Glas war nicht
+    # betroffen, weil es ohnehin die Standardquelle ist
+    if source:
+        args += ["--source", source]
     if mode:
         args += ["--mode", mode]
     if res:
         args += ["--resolution", res]
-    if source:
-        args += ["--source", source]
+    if area:
+        x, y, aw, ah = area if len(area) == 4 else (0, 0, area[0], area[1])
+        args += ["-l", str(x), "-t", str(y), "-x", str(aw), "-y", str(ah)]
     feeder = bool(source) and re.search(r"adf|feeder|einzug|duplex", source, re.I)
     if feeder:
         args.append(f"--batch={tmp}/seite%03d.png")
