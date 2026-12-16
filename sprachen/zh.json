@@ -560,14 +560,16 @@
  "Stapelbetrieb starten": "开始批量模式",
  "Stapelbetrieb beenden": "结束批量模式",
  "Stapelbetrieb": "批量模式",
- "Für viele Stapel über den Vorlageneinzug: Jeder Durchgang geht von selbst an Paperless (ohne Paperless als PDF in den Scan-Ordner), danach wartet PrintDock auf neues Papier im Einzug.": "适用于通过输稿器扫描多叠文档：每一轮自动发送到 Paperless（未连接 Paperless 时以 PDF 保存到扫描文件夹），之后 PrintDock 等待输稿器中放入新纸张。",
  "Wartezeit nach dem Einlegen": "放纸后等待",
  "Der Scanner hat keinen Vorlageneinzug.": "该扫描仪没有输稿器。",
  "Der Stapelbetrieb braucht einen Scanner im Netzwerk – nur dort lässt sich sehen, ob Papier im Einzug liegt.": "批量模式需要网络扫描仪——只有这样才能检测输稿器中是否有纸。",
  "Stapelbetrieb beendet.": "批量模式已结束。",
- "Stapel {0} · wartet auf Papier im Vorlageneinzug …": "第 {0} 叠 · 正在等待输稿器中放入纸张 …",
- "Papier erkannt – Stapel {0} startet in {1} s …": "检测到纸张——第 {0} 叠将在 {1} 秒后开始 …",
- "Stapel {0}: {1} Seite(n) an Paperless gesendet.": "第 {0} 叠：已将 {1} 页发送到 Paperless。",
- "Stapel {0}: {1} Seite(n) gespeichert: {2}": "第 {0} 叠：已保存 {1} 页：{2}",
- "Stapelbetrieb angehalten: {0}": "批量模式已暂停：{0}"
+ "Stapelbetrieb angehalten: {0}": "批量模式已暂停：{0}",
+ "Ausweis / Karte": "证件 / 卡片",
+ "Scannt den Vorlageneinzug immer wieder: Jeder Stapel geht von selbst an Paperless (sonst als PDF in den Scan-Ordner), dann wartet PrintDock auf neues Papier. Läuft, bis du ihn beendest.": "反复扫描输稿器：每一叠自动发送到 Paperless（否则以 PDF 保存到扫描文件夹），之后 PrintDock 等待新纸张。一直运行，直到你结束它。",
+ "Wartet auf Papier im Vorlageneinzug …": "正在等待输稿器中放入纸张 …",
+ "Papier erkannt – startet in {0} s …": "检测到纸张——{0} 秒后开始 …",
+ "Zuletzt ({0}): {1} Seite(n) an Paperless gesendet.": "上一次（{0}）：已将 {1} 页发送到 Paperless。",
+ "Zuletzt ({0}): {1} Seite(n) gespeichert als „{2}“.": "上一次（{0}）：已将 {1} 页保存为“{2}”。",
+ "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ 扫描仪只以 {0} dpi 扫描，而不是 {1} dpi。"
 }

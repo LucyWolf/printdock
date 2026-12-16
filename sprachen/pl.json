@@ -560,14 +560,16 @@
  "Stapelbetrieb starten": "Uruchom tryb wsadowy",
  "Stapelbetrieb beenden": "Zakończ tryb wsadowy",
  "Stapelbetrieb": "Tryb wsadowy",
- "Für viele Stapel über den Vorlageneinzug: Jeder Durchgang geht von selbst an Paperless (ohne Paperless als PDF in den Scan-Ordner), danach wartet PrintDock auf neues Papier im Einzug.": "Dla wielu stosów przez podajnik dokumentów: każdy przebieg trafia sam do Paperless (bez Paperless jako PDF do folderu skanów), potem PrintDock czeka na nowy papier w podajniku.",
  "Wartezeit nach dem Einlegen": "Czas oczekiwania po włożeniu",
  "Der Scanner hat keinen Vorlageneinzug.": "Skaner nie ma podajnika dokumentów.",
  "Der Stapelbetrieb braucht einen Scanner im Netzwerk – nur dort lässt sich sehen, ob Papier im Einzug liegt.": "Tryb wsadowy wymaga skanera sieciowego – tylko wtedy widać, czy w podajniku jest papier.",
  "Stapelbetrieb beendet.": "Tryb wsadowy zakończony.",
- "Stapel {0} · wartet auf Papier im Vorlageneinzug …": "Stos {0} · czeka na papier w podajniku …",
- "Papier erkannt – Stapel {0} startet in {1} s …": "Wykryto papier – stos {0} rusza za {1} s …",
- "Stapel {0}: {1} Seite(n) an Paperless gesendet.": "Stos {0}: wysłano {1} stron(y) do Paperless.",
- "Stapel {0}: {1} Seite(n) gespeichert: {2}": "Stos {0}: zapisano {1} stron(y): {2}",
- "Stapelbetrieb angehalten: {0}": "Tryb wsadowy wstrzymany: {0}"
+ "Stapelbetrieb angehalten: {0}": "Tryb wsadowy wstrzymany: {0}",
+ "Ausweis / Karte": "Dowód / karta",
+ "Scannt den Vorlageneinzug immer wieder: Jeder Stapel geht von selbst an Paperless (sonst als PDF in den Scan-Ordner), dann wartet PrintDock auf neues Papier. Läuft, bis du ihn beendest.": "Skanuje podajnik dokumentów raz za razem: każdy stos trafia sam do Paperless (inaczej jako PDF do folderu skanów), potem PrintDock czeka na nowy papier. Działa, dopóki go nie zakończysz.",
+ "Wartet auf Papier im Vorlageneinzug …": "Czeka na papier w podajniku …",
+ "Papier erkannt – startet in {0} s …": "Wykryto papier – start za {0} s …",
+ "Zuletzt ({0}): {1} Seite(n) an Paperless gesendet.": "Ostatnio ({0}): wysłano {1} stron(y) do Paperless.",
+ "Zuletzt ({0}): {1} Seite(n) gespeichert als „{2}“.": "Ostatnio ({0}): zapisano {1} stron(y) jako „{2}”.",
+ "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ Skaner zeskanował tylko w {0} dpi zamiast {1} dpi."
 }

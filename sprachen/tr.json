@@ -560,14 +560,16 @@
  "Stapelbetrieb starten": "Toplu modu başlat",
  "Stapelbetrieb beenden": "Toplu modu bitir",
  "Stapelbetrieb": "Toplu mod",
- "Für viele Stapel über den Vorlageneinzug: Jeder Durchgang geht von selbst an Paperless (ohne Paperless als PDF in den Scan-Ordner), danach wartet PrintDock auf neues Papier im Einzug.": "Belge besleyiciden çok sayıda yığın için: her tur kendiliğinden Paperless'a gider (Paperless yoksa PDF olarak tarama klasörüne), ardından PrintDock besleyicide yeni kâğıt bekler.",
  "Wartezeit nach dem Einlegen": "Yerleştirdikten sonra bekleme",
  "Der Scanner hat keinen Vorlageneinzug.": "Tarayıcının belge besleyicisi yok.",
  "Der Stapelbetrieb braucht einen Scanner im Netzwerk – nur dort lässt sich sehen, ob Papier im Einzug liegt.": "Toplu mod bir ağ tarayıcısı gerektirir – besleyicide kâğıt olup olmadığı yalnızca orada görülebilir.",
  "Stapelbetrieb beendet.": "Toplu mod bitti.",
- "Stapel {0} · wartet auf Papier im Vorlageneinzug …": "Yığın {0} · belge besleyicide kâğıt bekleniyor …",
- "Papier erkannt – Stapel {0} startet in {1} s …": "Kâğıt algılandı – yığın {0}, {1} sn içinde başlıyor …",
- "Stapel {0}: {1} Seite(n) an Paperless gesendet.": "Yığın {0}: {1} sayfa Paperless'a gönderildi.",
- "Stapel {0}: {1} Seite(n) gespeichert: {2}": "Yığın {0}: {1} sayfa kaydedildi: {2}",
- "Stapelbetrieb angehalten: {0}": "Toplu mod durduruldu: {0}"
+ "Stapelbetrieb angehalten: {0}": "Toplu mod durduruldu: {0}",
+ "Ausweis / Karte": "Kimlik / kart",
+ "Scannt den Vorlageneinzug immer wieder: Jeder Stapel geht von selbst an Paperless (sonst als PDF in den Scan-Ordner), dann wartet PrintDock auf neues Papier. Läuft, bis du ihn beendest.": "Belge besleyiciyi tekrar tekrar tarar: her yığın kendiliğinden Paperless'a gider (yoksa PDF olarak tarama klasörüne), ardından PrintDock yeni kâğıt bekler. Siz durdurana kadar çalışır.",
+ "Wartet auf Papier im Vorlageneinzug …": "Belge besleyicide kâğıt bekleniyor …",
+ "Papier erkannt – startet in {0} s …": "Kâğıt algılandı – {0} sn içinde başlıyor …",
+ "Zuletzt ({0}): {1} Seite(n) an Paperless gesendet.": "Son ({0}): {1} sayfa Paperless'a gönderildi.",
+ "Zuletzt ({0}): {1} Seite(n) gespeichert als „{2}“.": "Son ({0}): {1} sayfa „{2}“ olarak kaydedildi.",
+ "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ Tarayıcı {1} dpi yerine yalnızca {0} dpi ile taradı."
 }

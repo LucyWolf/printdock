@@ -560,14 +560,16 @@
  "Stapelbetrieb starten": "Start batch mode",
  "Stapelbetrieb beenden": "Stop batch mode",
  "Stapelbetrieb": "Batch mode",
- "Für viele Stapel über den Vorlageneinzug: Jeder Durchgang geht von selbst an Paperless (ohne Paperless als PDF in den Scan-Ordner), danach wartet PrintDock auf neues Papier im Einzug.": "For many stacks through the document feeder: each run goes to Paperless on its own (without Paperless as a PDF into the scan folder), then PrintDock waits for new paper in the feeder.",
  "Wartezeit nach dem Einlegen": "Wait after loading",
  "Der Scanner hat keinen Vorlageneinzug.": "The scanner has no document feeder.",
  "Der Stapelbetrieb braucht einen Scanner im Netzwerk – nur dort lässt sich sehen, ob Papier im Einzug liegt.": "Batch mode needs a network scanner – only there can PrintDock see whether paper is in the feeder.",
  "Stapelbetrieb beendet.": "Batch mode stopped.",
- "Stapel {0} · wartet auf Papier im Vorlageneinzug …": "Stack {0} · waiting for paper in the document feeder …",
- "Papier erkannt – Stapel {0} startet in {1} s …": "Paper detected – stack {0} starts in {1} s …",
- "Stapel {0}: {1} Seite(n) an Paperless gesendet.": "Stack {0}: {1} page(s) sent to Paperless.",
- "Stapel {0}: {1} Seite(n) gespeichert: {2}": "Stack {0}: {1} page(s) saved: {2}",
- "Stapelbetrieb angehalten: {0}": "Batch mode paused: {0}"
+ "Stapelbetrieb angehalten: {0}": "Batch mode paused: {0}",
+ "Ausweis / Karte": "ID / card",
+ "Scannt den Vorlageneinzug immer wieder: Jeder Stapel geht von selbst an Paperless (sonst als PDF in den Scan-Ordner), dann wartet PrintDock auf neues Papier. Läuft, bis du ihn beendest.": "Scans the document feeder again and again: each stack goes to Paperless on its own (otherwise as a PDF into the scan folder), then PrintDock waits for new paper. Runs until you stop it.",
+ "Wartet auf Papier im Vorlageneinzug …": "Waiting for paper in the document feeder …",
+ "Papier erkannt – startet in {0} s …": "Paper detected – starting in {0} s …",
+ "Zuletzt ({0}): {1} Seite(n) an Paperless gesendet.": "Last ({0}): {1} page(s) sent to Paperless.",
+ "Zuletzt ({0}): {1} Seite(n) gespeichert als „{2}“.": "Last ({0}): {1} page(s) saved as “{2}”.",
+ "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ The scanner only scanned at {0} dpi instead of {1} dpi."
 }

@@ -560,14 +560,16 @@
  "Stapelbetrieb starten": "Запустити пакетний режим",
  "Stapelbetrieb beenden": "Зупинити пакетний режим",
  "Stapelbetrieb": "Пакетний режим",
- "Für viele Stapel über den Vorlageneinzug: Jeder Durchgang geht von selbst an Paperless (ohne Paperless als PDF in den Scan-Ordner), danach wartet PrintDock auf neues Papier im Einzug.": "Для багатьох пачок через автоподавач: кожен прохід сам іде до Paperless (без Paperless — як PDF у теку сканів), потім PrintDock чекає на новий папір у подавачі.",
  "Wartezeit nach dem Einlegen": "Пауза після завантаження",
  "Der Scanner hat keinen Vorlageneinzug.": "Сканер не має автоподавача.",
  "Der Stapelbetrieb braucht einen Scanner im Netzwerk – nur dort lässt sich sehen, ob Papier im Einzug liegt.": "Пакетний режим потребує мережевого сканера — лише так видно, чи є папір у подавачі.",
  "Stapelbetrieb beendet.": "Пакетний режим завершено.",
- "Stapel {0} · wartet auf Papier im Vorlageneinzug …": "Пачка {0} · очікування паперу в автоподавачі …",
- "Papier erkannt – Stapel {0} startet in {1} s …": "Папір виявлено — пачка {0} почнеться за {1} с …",
- "Stapel {0}: {1} Seite(n) an Paperless gesendet.": "Пачка {0}: {1} стор. надіслано до Paperless.",
- "Stapel {0}: {1} Seite(n) gespeichert: {2}": "Пачка {0}: {1} стор. збережено: {2}",
- "Stapelbetrieb angehalten: {0}": "Пакетний режим зупинено: {0}"
+ "Stapelbetrieb angehalten: {0}": "Пакетний режим зупинено: {0}",
+ "Ausweis / Karte": "Посвідчення / картка",
+ "Scannt den Vorlageneinzug immer wieder: Jeder Stapel geht von selbst an Paperless (sonst als PDF in den Scan-Ordner), dann wartet PrintDock auf neues Papier. Läuft, bis du ihn beendest.": "Знову і знову сканує автоподавач: кожна пачка сама йде до Paperless (інакше — як PDF у теку сканів), потім PrintDock чекає на новий папір. Працює, доки ви його не зупините.",
+ "Wartet auf Papier im Vorlageneinzug …": "Очікування паперу в автоподавачі …",
+ "Papier erkannt – startet in {0} s …": "Папір виявлено — старт за {0} с …",
+ "Zuletzt ({0}): {1} Seite(n) an Paperless gesendet.": "Останній ({0}): {1} стор. надіслано до Paperless.",
+ "Zuletzt ({0}): {1} Seite(n) gespeichert als „{2}“.": "Останній ({0}): {1} стор. збережено як «{2}».",
+ "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ Сканер сканував лише з {0} dpi замість {1} dpi."
 }

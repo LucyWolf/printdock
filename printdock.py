@@ -46,7 +46,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.17"
+APP_VERSION = "1.1.18"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -3673,6 +3673,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.scanners = []
         self.pages = []          # PNG-Dateien der aktuellen Scans
         self.scan_saved = True   # False, solange gescannte Seiten nicht gespeichert sind
+        self.scan_low_dpi = None   # dpi, wenn der Scanner deutlich weniger geliefert hat als gewuenscht
         self.urgent_seen = {}    # je Drucker: schon gemeldete dringende Meldungen (fuer Desktop-Mitteilungen)
         self.scan_dpi = "300"
         self.status_cache = {}   # Drucker-Schluessel -> letzter Status
@@ -5803,9 +5804,11 @@ class MainWindow(QtWidgets.QMainWindow):
         self.adv_box = QtWidgets.QWidget()
         al = QtWidgets.QVBoxLayout(self.adv_box)
         al.setContentsMargins(0, 0, 0, 0)
-        id_btn = QtWidgets.QPushButton(tr("Ausweis / Karte scannen"))
-        id_btn.clicked.connect(self.do_id_scan)
-        al.addWidget(id_btn)
+        def section(text):
+            h = QtWidgets.QLabel(text)
+            h.setStyleSheet("font-weight: 600; margin-top: 6px;")
+            al.addWidget(h)
+        section(tr("Ausweis / Karte"))
         id_hint = QtWidgets.QLabel(tr("Vorder- und Rückseite nebeneinander auf einer Seite, in echter Größe – "
                                       "wie die Ausweiskopie am Kopierer."))
         id_hint.setObjectName("dim")
@@ -5815,42 +5818,37 @@ class MainWindow(QtWidgets.QMainWindow):
         self.id_both.setChecked(self.settings.value("id_both", True, type=bool))
         self.id_both.toggled.connect(lambda on: self.settings.setValue("id_both", on))
         al.addWidget(self.id_both)
-        cnt_row = QtWidgets.QHBoxLayout()
-        cnt_row.addWidget(QtWidgets.QLabel(tr("Karten")))
         self.id_count = QtWidgets.QSpinBox()
         self.id_count.setRange(1, 10)
         self.id_count.setValue(int(self.settings.value("id_count", 1) or 1))
         self.id_count.valueChanged.connect(lambda v: self.settings.setValue("id_count", v))
-        cnt_row.addWidget(self.id_count, 1)
-        al.addLayout(cnt_row)
-        dpi_row = QtWidgets.QHBoxLayout()
-        dpi_row.addWidget(QtWidgets.QLabel(tr("Auflösung")))
+        al.addWidget(self.field(tr("Karten"), self.id_count))
         self.id_dpi = QtWidgets.QComboBox()
         for n in (200, 300, 600):
             self.id_dpi.addItem(tr("300 dpi (empfohlen)") if n == 300 else tr("{0} dpi", n), n)
         self.id_dpi.setCurrentIndex(max(0, self.id_dpi.findData(int(self.settings.value("id_dpi", 300) or 300))))
         self.id_dpi.currentIndexChanged.connect(lambda _i: self.settings.setValue("id_dpi", self.id_dpi.currentData()))
-        dpi_row.addWidget(self.id_dpi, 1)
-        al.addLayout(dpi_row)
+        al.addWidget(self.field(tr("Auflösung"), self.id_dpi))
+        id_btn = QtWidgets.QPushButton(tr("Ausweis / Karte scannen"))
+        id_btn.clicked.connect(self.do_id_scan)
+        al.addWidget(id_btn)
         # Stapelbetrieb (Issue #5): Einzug durchscannen, abliefern, auf neues Papier warten, von vorn
-        self.batch_btn = QtWidgets.QPushButton(tr("Stapelbetrieb starten"))
-        self.batch_btn.clicked.connect(self.toggle_batch)
-        al.addWidget(self.batch_btn)
-        batch_hint = QtWidgets.QLabel(tr("Für viele Stapel über den Vorlageneinzug: Jeder Durchgang geht von selbst an "
-                                         "Paperless (ohne Paperless als PDF in den Scan-Ordner), danach wartet PrintDock "
-                                         "auf neues Papier im Einzug."))
+        section(tr("Stapelbetrieb"))
+        batch_hint = QtWidgets.QLabel(tr("Scannt den Vorlageneinzug immer wieder: Jeder Stapel geht von selbst an "
+                                         "Paperless (sonst als PDF in den Scan-Ordner), dann wartet PrintDock auf "
+                                         "neues Papier. Läuft, bis du ihn beendest."))
         batch_hint.setObjectName("dim")
         batch_hint.setWordWrap(True)
         al.addWidget(batch_hint)
-        pause_row = QtWidgets.QHBoxLayout()
-        pause_row.addWidget(QtWidgets.QLabel(tr("Wartezeit nach dem Einlegen")))
         self.batch_pause = QtWidgets.QSpinBox()
         self.batch_pause.setRange(0, 600)
         self.batch_pause.setSuffix(" s")
         self.batch_pause.setValue(int(self.settings.value("batch_pause", 10) or 0))
         self.batch_pause.valueChanged.connect(lambda v: self.settings.setValue("batch_pause", v))
-        pause_row.addWidget(self.batch_pause, 1)
-        al.addLayout(pause_row)
+        al.addWidget(self.field(tr("Wartezeit nach dem Einlegen"), self.batch_pause))
+        self.batch_btn = QtWidgets.QPushButton(tr("Stapelbetrieb starten"))
+        self.batch_btn.clicked.connect(self.toggle_batch)
+        al.addWidget(self.batch_btn)
         self.batch = None
         self.adv_box.hide()
         rl.addWidget(self.adv_box)
@@ -5859,12 +5857,24 @@ class MainWindow(QtWidgets.QMainWindow):
         btns = QtWidgets.QVBoxLayout()
         btns.setContentsMargins(18, 0, 18, 0)
         btns.setSpacing(12)
+        # Stand des Stapelbetriebs fest ueber dem Scannen-Knopf – in der Statuszeile ging er unter, und in
+        # „Erweitert“ verschwand er beim Zuklappen
+        self.batch_state = QtWidgets.QLabel()
+        self.batch_state.setObjectName("accent")
+        self.batch_state.setWordWrap(True)
+        self.batch_state.hide()
+        btns.addWidget(self.batch_state)
         self.scan_btn = QtWidgets.QPushButton(tr("Scannen"))
         self.scan_btn.setObjectName("primary")
         self.scan_btn.setMinimumHeight(34)
         self.scan_btn.clicked.connect(self.do_scan)
         btns.addWidget(self.scan_btn)
         panel_lay.addLayout(btns)
+        # Auswahllisten nicht nach dem laengsten Eintrag (z. B. langer Scannername) bemessen – sonst wurde die
+        # Spalte breiter als ihre 280 px und rechts abgeschnitten
+        for c in inner.findChildren(QtWidgets.QComboBox):
+            c.setSizeAdjustPolicy(QtWidgets.QComboBox.AdjustToMinimumContentsLengthWithIcon)
+            c.setMinimumContentsLength(8)
         outer.insertWidget(0, panel)   # Einstellungen links, Vorschau rechts
         return page
 
@@ -6196,6 +6206,25 @@ class MainWindow(QtWidgets.QMainWindow):
         """Scannen; Aufloesungen zwischen zwei Scannerstufen mit der hoeheren scannen und herunterrechnen."""
         real = (getattr(self, "scan_resample", None) or {}).get(res)
         files = scan(dev, mode, real or res, src, area, crop)
+        self.scan_low_dpi = None
+        if res and area and not crop:
+            # Hat der Scanner wirklich mit der gewuenschten Aufloesung gescannt? Aus Pixelbreite und Scanbereich
+            # nachrechnen. Gemeldet: Einzug lieferte 75 statt 300 dpi, PrintDock schrieb trotzdem 300 in die
+            # Datei – das PDF war dann 53 × 74 mm statt A4
+            want = int(real or res)
+            got = []
+            for path in files:
+                with Image.open(path) as im:
+                    got.append(im.width / (area[-2] / 25.4))
+            low = [g for g in got if g < want * 0.8]
+            if low:
+                eff = round(min(low))
+                self.scan_low_dpi = eff
+                for path, g in zip(files, got):
+                    with Image.open(path) as im:
+                        im.load()
+                        im.save(path, dpi=(round(g), round(g)), **({"quality": "keep"} if im.format == "JPEG" else {}))
+                return files
         if not real and res:
             for path in files:   # Aufloesung in der Datei vermerken, damit PDF-Seiten ihre echte Groesse haben
                 with Image.open(path) as im:
@@ -6233,9 +6262,10 @@ class MainWindow(QtWidgets.QMainWindow):
                 self.scan_failed(problem or files)
                 QtCore.QTimer.singleShot(0, self.poll_adf)   # Grund sofort nachsehen statt erst in 3 s
                 return
-            self.scan_dpi = res or "300"
+            self.scan_dpi = str(self.scan_low_dpi or res or "300")
             self.add_page_files(files)
-            self.status.showMessage(tr("{0} Seite(n) gescannt.", len(files)))
+            msg = tr("{0} Seite(n) gescannt.", len(files))
+            self.status.showMessage(msg + "  " + self.low_dpi_text(res) if self.scan_low_dpi else msg)
         bg(work, done)
 
     # ----- Erweitert: Stapelbetrieb -----
@@ -6261,16 +6291,26 @@ class MainWindow(QtWidgets.QMainWindow):
             return
         if not self.leave_scan_ok(discard=True):   # ungespeicherte Seiten nicht still wegwerfen
             return
-        self.batch = {"args": (dev, mode, res, src, area, crop), "ip": ip, "n": 0, "first": True, "last": ""}
+        self.batch = {"args": (dev, mode, res, src, area, crop), "ip": ip, "first": True, "last": ""}
         self.batch_btn.setText(tr("Stapelbetrieb beenden"))
         self.scan_btn.setEnabled(False)   # kein zweiter Scan dazwischen; auch die Quellen-Umschaltung ruht
         self.batch_wait()
 
+    def batch_show(self, text):
+        """Stand direkt unter dem Knopf (und in der Statuszeile); darunter das Ergebnis des letzten Stapels."""
+        last = (self.batch or {}).get("last")
+        self.batch_state.setText(text + ("\n" + last if last else ""))
+        self.batch_state.setVisible(bool(text))
+        self.status.showMessage(text)
+
     def stop_batch(self, text):
+        last = (self.batch or {}).get("last")
         self.batch = None
         self.batch_btn.setText(tr("Stapelbetrieb starten"))
         self.batch_btn.setEnabled(True)
         self.scan_btn.setEnabled(bool(self.scanner_combo.currentData()))
+        self.batch_state.setText(text + ("\n" + last if last else ""))
+        self.batch_state.setVisible(True)
         self.status.showMessage(text)
 
     def batch_wait(self):
@@ -6279,8 +6319,7 @@ class MainWindow(QtWidgets.QMainWindow):
         b = self.batch
         if not b:
             return
-        wait = tr("Stapel {0} · wartet auf Papier im Vorlageneinzug …", b["n"] + 1)
-        self.status.showMessage(b["last"] + "  ·  " + wait if b["last"] else wait)
+        self.batch_show(tr("Wartet auf Papier im Vorlageneinzug …"))
 
         def done(ok, st):
             if self.batch is not b:
@@ -6298,15 +6337,14 @@ class MainWindow(QtWidgets.QMainWindow):
         if left <= 0:
             self.batch_scan(b)
             return
-        self.status.showMessage(tr("Papier erkannt – Stapel {0} startet in {1} s …", b["n"] + 1, left))
+        self.batch_show(tr("Papier erkannt – startet in {0} s …", left))
         QtCore.QTimer.singleShot(1000, lambda: self.batch_countdown(b, left - 1))
 
     def batch_scan(self, b):
         b["first"] = False
-        b["n"] += 1
-        n = b["n"]
         dev, mode, res, src, area, crop = b["args"]
         busy = BusyButton(self.scan_btn, tr("Scanne…"))
+        self.batch_show(tr("Scanne…"))
         url, token = self.settings.value("paperless/url", "") or "", secret_get("paperless/token")
         folder = self.settings.value("scan/folder", "") or \
             QtCore.QStandardPaths.writableLocation(QtCore.QStandardPaths.DocumentsLocation) or os.path.expanduser("~")
@@ -6316,16 +6354,18 @@ class MainWindow(QtWidgets.QMainWindow):
             if adf_state(b["ip"]) == "ScannerAdfEmpty":
                 return None
             files = self.scan_at(dev, mode, res, src, area, crop)
+            dpi = str(self.scan_low_dpi or res or "300")
             stamp = time.strftime("%Y-%m-%d %H-%M-%S")
             if url and token:
                 title = "Scan " + time.strftime("%Y-%m-%d %H:%M:%S")
                 pdf = os.path.join(tempfile.mkdtemp(prefix="dz-paperless-"), safe_file_title(title) + ".pdf")
-                save_pages(files, pdf, "pdf", res or "300")
+                save_pages(files, pdf, "pdf", dpi)
                 paperless_upload(url, token, pdf, title)
-                return files, tr("Stapel {0}: {1} Seite(n) an Paperless gesendet.", n, len(files))
+                return files, dpi, tr("Zuletzt ({0}): {1} Seite(n) an Paperless gesendet.", time.strftime("%H:%M"), len(files))
             path = scan_file_name(os.path.join(folder, f"Scan {stamp}.pdf"), "pdf")
-            saved = save_pages(files, path, "pdf", res or "300")
-            return files, tr("Stapel {0}: {1} Seite(n) gespeichert: {2}", n, len(files), ", ".join(saved))
+            save_pages(files, path, "pdf", dpi)
+            return files, dpi, tr("Zuletzt ({0}): {1} Seite(n) gespeichert als „{2}“.", time.strftime("%H:%M"),
+                                  len(files), os.path.basename(path))
 
         def done(ok, res_):
             busy.stop(tr("Scannen"), False)
@@ -6336,22 +6376,25 @@ class MainWindow(QtWidgets.QMainWindow):
                 self.scan_failed(res_)
                 return
             if res_ is None:
-                b["n"] -= 1
                 if self.batch is b:
                     self.batch_wait()
                 return
-            files, text = res_
+            files, dpi, text = res_
+            if self.scan_low_dpi:
+                text += "\n" + self.low_dpi_text(res)
             # die zuletzt abgelieferten Seiten zeigen – zum Nachsehen, sie sind schon abgelegt
             self.clear_pages(ask=False)
-            self.scan_dpi = res or "300"
+            self.scan_dpi = dpi
             self.add_page_files(files)
             self.scan_saved = True
             b["last"] = text
             notify(tr("Stapelbetrieb"), text)
-            self.status.showMessage(text)
             if self.batch is b:
                 QtCore.QTimer.singleShot(1500, self.batch_wait)
         bg(work, done)
+
+    def low_dpi_text(self, wanted):
+        return tr("⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.", self.scan_low_dpi, wanted)
 
     # ----- Erweitert: Ausweis / Karte -----
     def do_id_scan(self):

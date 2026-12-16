@@ -560,14 +560,16 @@
  "Stapelbetrieb starten": "バッチモードを開始",
  "Stapelbetrieb beenden": "バッチモードを終了",
  "Stapelbetrieb": "バッチモード",
- "Für viele Stapel über den Vorlageneinzug: Jeder Durchgang geht von selbst an Paperless (ohne Paperless als PDF in den Scan-Ordner), danach wartet PrintDock auf neues Papier im Einzug.": "原稿送り装置で多くの束をスキャンする場合：各回は自動的に Paperless へ送られ（Paperless がない場合は PDF としてスキャンフォルダーへ）、その後 PrintDock は送り装置に新しい用紙が置かれるのを待ちます。",
  "Wartezeit nach dem Einlegen": "用紙を置いた後の待ち時間",
  "Der Scanner hat keinen Vorlageneinzug.": "このスキャナーには原稿送り装置がありません。",
  "Der Stapelbetrieb braucht einen Scanner im Netzwerk – nur dort lässt sich sehen, ob Papier im Einzug liegt.": "バッチモードにはネットワークスキャナーが必要です。送り装置に用紙があるかを確認できるのはその場合だけです。",
  "Stapelbetrieb beendet.": "バッチモードを終了しました。",
- "Stapel {0} · wartet auf Papier im Vorlageneinzug …": "束 {0} · 原稿送り装置の用紙を待っています …",
- "Papier erkannt – Stapel {0} startet in {1} s …": "用紙を検出しました – 束 {0} は {1} 秒後に開始します …",
- "Stapel {0}: {1} Seite(n) an Paperless gesendet.": "束 {0}：{1} ページを Paperless に送信しました。",
- "Stapel {0}: {1} Seite(n) gespeichert: {2}": "束 {0}：{1} ページを保存しました：{2}",
- "Stapelbetrieb angehalten: {0}": "バッチモードを一時停止しました：{0}"
+ "Stapelbetrieb angehalten: {0}": "バッチモードを一時停止しました：{0}",
+ "Ausweis / Karte": "身分証 / カード",
+ "Scannt den Vorlageneinzug immer wieder: Jeder Stapel geht von selbst an Paperless (sonst als PDF in den Scan-Ordner), dann wartet PrintDock auf neues Papier. Läuft, bis du ihn beendest.": "原稿送り装置を繰り返しスキャンします：各束は自動的に Paperless へ送られ（それ以外は PDF としてスキャンフォルダーへ）、その後 PrintDock は新しい用紙を待ちます。終了するまで動き続けます。",
+ "Wartet auf Papier im Vorlageneinzug …": "原稿送り装置の用紙を待っています …",
+ "Papier erkannt – startet in {0} s …": "用紙を検出しました – {0} 秒後に開始します …",
+ "Zuletzt ({0}): {1} Seite(n) an Paperless gesendet.": "前回（{0}）：{1} ページを Paperless に送信しました。",
+ "Zuletzt ({0}): {1} Seite(n) gespeichert als „{2}“.": "前回（{0}）：{1} ページを「{2}」として保存しました。",
+ "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ スキャナーは {1} dpi ではなく {0} dpi でしかスキャンしませんでした。"
 }

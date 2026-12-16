@@ -560,14 +560,16 @@
  "Stapelbetrieb starten": "Iniciar modo por lotes",
  "Stapelbetrieb beenden": "Detener modo por lotes",
  "Stapelbetrieb": "Modo por lotes",
- "Für viele Stapel über den Vorlageneinzug: Jeder Durchgang geht von selbst an Paperless (ohne Paperless als PDF in den Scan-Ordner), danach wartet PrintDock auf neues Papier im Einzug.": "Para muchas pilas a través del alimentador de documentos: cada pasada se envía sola a Paperless (sin Paperless, como PDF a la carpeta de escaneos) y después PrintDock espera papel nuevo en el alimentador.",
  "Wartezeit nach dem Einlegen": "Espera tras cargar",
  "Der Scanner hat keinen Vorlageneinzug.": "El escáner no tiene alimentador de documentos.",
  "Der Stapelbetrieb braucht einen Scanner im Netzwerk – nur dort lässt sich sehen, ob Papier im Einzug liegt.": "El modo por lotes necesita un escáner en red: solo así se puede ver si hay papel en el alimentador.",
  "Stapelbetrieb beendet.": "Modo por lotes finalizado.",
- "Stapel {0} · wartet auf Papier im Vorlageneinzug …": "Pila {0} · esperando papel en el alimentador …",
- "Papier erkannt – Stapel {0} startet in {1} s …": "Papel detectado – la pila {0} empieza en {1} s …",
- "Stapel {0}: {1} Seite(n) an Paperless gesendet.": "Pila {0}: {1} página(s) enviada(s) a Paperless.",
- "Stapel {0}: {1} Seite(n) gespeichert: {2}": "Pila {0}: {1} página(s) guardada(s): {2}",
- "Stapelbetrieb angehalten: {0}": "Modo por lotes detenido: {0}"
+ "Stapelbetrieb angehalten: {0}": "Modo por lotes detenido: {0}",
+ "Ausweis / Karte": "Documento / tarjeta",
+ "Scannt den Vorlageneinzug immer wieder: Jeder Stapel geht von selbst an Paperless (sonst als PDF in den Scan-Ordner), dann wartet PrintDock auf neues Papier. Läuft, bis du ihn beendest.": "Escanea el alimentador de documentos una y otra vez: cada pila se envía sola a Paperless (si no, como PDF a la carpeta de escaneos) y después PrintDock espera papel nuevo. Funciona hasta que lo detengas.",
+ "Wartet auf Papier im Vorlageneinzug …": "Esperando papel en el alimentador …",
+ "Papier erkannt – startet in {0} s …": "Papel detectado – empieza en {0} s …",
+ "Zuletzt ({0}): {1} Seite(n) an Paperless gesendet.": "Último ({0}): {1} página(s) enviada(s) a Paperless.",
+ "Zuletzt ({0}): {1} Seite(n) gespeichert als „{2}“.": "Último ({0}): {1} página(s) guardada(s) como «{2}».",
+ "⚠ Der Scanner hat nur mit {0} dpi gescannt statt mit {1} dpi.": "⚠ El escáner solo escaneó a {0} ppp en lugar de {1} ppp."
 }
