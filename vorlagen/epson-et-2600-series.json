@@ -1,0 +1,87 @@
+{
+ "name": "Epson EcoTank ET-2600",
+ "version": "1.0.0",
+ "papier": "iso_a4_210x297mm",
+ "beidseitig": false,
+ "fax": false,
+ "hinweise": [
+  "Kein automatischer Beidseitendruck: Rückseiten von Hand neu einlegen.",
+  "Scannen nur über das Vorlagenglas, kein Einzug.",
+  "Kein LAN-Anschluss: verbinden per WLAN oder USB.",
+  "Vorlage noch nicht am echten Gerät geprüft."
+ ],
+ "hinweise_en": [
+  "No automatic two-sided printing: reload the back sides by hand.",
+  "Scanning only from the scanner glass, no feeder.",
+  "No LAN port: connect via Wi-Fi or USB.",
+  "Template not yet checked on a real device."
+ ],
+ "hinweise_fr": [
+  "Pas de recto verso automatique : remettez les versos à la main.",
+  "Numérisation uniquement sur la vitre, pas de chargeur.",
+  "Pas de port réseau filaire : connexion par Wi-Fi ou USB.",
+  "Modèle pas encore vérifié sur un appareil réel."
+ ],
+ "hinweise_es": [
+  "Sin impresión automática a doble cara: vuelve a colocar las caras traseras a mano.",
+  "Escaneo solo desde el cristal, sin alimentador.",
+  "Sin puerto LAN: conexión por Wi-Fi o USB.",
+  "Plantilla aún no comprobada en un equipo real."
+ ],
+ "hinweise_it": [
+  "Nessuna stampa fronte-retro automatica: reinserire i retri a mano.",
+  "Scansione solo dal vetro, nessun alimentatore.",
+  "Nessuna porta LAN: collegamento tramite Wi-Fi o USB.",
+  "Modello non ancora verificato su un dispositivo reale."
+ ],
+ "hinweise_pt": [
+  "Sem impressão automática em frente e verso: volte a colocar os versos à mão.",
+  "Digitalização só pelo vidro, sem alimentador.",
+  "Sem porta LAN: ligação por Wi-Fi ou USB.",
+  "Modelo ainda não verificado num equipamento real."
+ ],
+ "hinweise_nl": [
+  "Geen automatisch dubbelzijdig afdrukken: achterkanten met de hand opnieuw plaatsen.",
+  "Scannen alleen via de glasplaat, geen invoer.",
+  "Geen LAN-aansluiting: verbinden via wifi of USB.",
+  "Sjabloon nog niet op een echt apparaat gecontroleerd."
+ ],
+ "hinweise_pl": [
+  "Brak automatycznego druku dwustronnego: tylne strony włóż ręcznie.",
+  "Skanowanie tylko z szyby, bez podajnika.",
+  "Brak portu LAN: połączenie przez Wi-Fi lub USB.",
+  "Szablon nie został jeszcze sprawdzony na prawdziwym urządzeniu."
+ ],
+ "hinweise_tr": [
+  "Otomatik çift taraflı baskı yok: arka yüzleri elle yeniden yerleştirin.",
+  "Tarama yalnızca camdan, besleyici yok.",
+  "LAN bağlantı noktası yok: Wi-Fi veya USB ile bağlanın.",
+  "Şablon henüz gerçek bir cihazda denenmedi."
+ ],
+ "hinweise_ru": [
+  "Нет автоматической двусторонней печати: вкладывайте оборотные стороны вручную.",
+  "Сканирование только со стекла, без автоподатчика.",
+  "Нет порта LAN: подключение по Wi-Fi или USB.",
+  "Шаблон ещё не проверен на настоящем устройстве."
+ ],
+ "hinweise_uk": [
+  "Немає автоматичного двобічного друку: вкладайте зворотні сторони вручну.",
+  "Сканування лише зі скла, без автоподавача.",
+  "Немає порту LAN: під'єднання через Wi-Fi або USB.",
+  "Шаблон ще не перевірено на справжньому пристрої."
+ ],
+ "hinweise_zh": [
+  "不支持自动双面打印：需手动重新放入背面。",
+  "只能通过扫描玻璃板扫描，无输稿器。",
+  "无有线网口：通过 Wi-Fi 或 USB 连接。",
+  "此模板尚未在真实设备上验证。"
+ ],
+ "hinweise_ja": [
+  "自動両面印刷なし：裏面は手で入れ直してください。",
+  "スキャンは原稿台ガラスのみ、原稿送り装置なし。",
+  "有線LANポートなし：Wi-Fi または USB で接続してください。",
+  "このテンプレートはまだ実機で確認されていません。"
+ ],
+ "scan_max_dpi": 1200,
+ "scanner": "glas"
+}
