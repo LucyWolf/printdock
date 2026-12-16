@@ -46,7 +46,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.16"
+APP_VERSION = "1.1.17"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -3412,6 +3412,32 @@ QMenu::item:selected {{ background: {ACCENT}; color: {on_acc}; }}
 """ + extra
 
 
+class HeroImage(QtWidgets.QLabel):
+    """Druckerbild in der Kopfkarte: bis 300 × 170, schrumpft bei schmalem Fenster mit (und verschwindet ganz,
+    wenn kaum Platz ist). Fest 300 px breit schob es die Uebersicht ueber den Rand – rechts abgeschnitten."""
+    def __init__(self, pix):
+        super().__init__()
+        self._pix = pix
+        self.setAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+        self.setSizePolicy(QtWidgets.QSizePolicy.Maximum, QtWidgets.QSizePolicy.Preferred)
+        self._full = pix.scaled(300, 170, QtCore.Qt.KeepAspectRatio, QtCore.Qt.SmoothTransformation).size() \
+            if not pix.isNull() else QtCore.QSize(0, 0)
+
+    def sizeHint(self):
+        return self._full
+
+    def minimumSizeHint(self):
+        return QtCore.QSize(0, 0)
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        if self._pix.isNull() or self.width() < 90:
+            self.clear()
+        else:
+            self.setPixmap(self._pix.scaled(QtCore.QSize(min(self.width(), 300), min(self.height(), 170)),
+                                            QtCore.Qt.KeepAspectRatio, QtCore.Qt.SmoothTransformation))
+
+
 class ScaledImage(QtWidgets.QLabel):
     """Bild, das immer so gross wie moeglich in den Platz passt (wachst und schrumpft mit dem Fenster)."""
     def __init__(self):
@@ -3916,6 +3942,7 @@ class MainWindow(QtWidgets.QMainWindow):
         sc = QtWidgets.QScrollArea()
         sc.setWidgetResizable(True)
         sc.setFrameShape(QtWidgets.QFrame.NoFrame)
+        sc.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)   # Seiten passen sich der Breite an
         holder = QtWidgets.QWidget()
         body = QtWidgets.QVBoxLayout(holder)
         body.setContentsMargins(0, 0, 8, 0)
@@ -3975,6 +4002,7 @@ class MainWindow(QtWidgets.QMainWindow):
         col.addStretch(1)
         t = QtWidgets.QLabel(self.nickname(p))
         t.setObjectName("big")
+        t.setWordWrap(True)   # lange Namen umbrechen statt die Karte zu verbreitern
         col.addWidget(t)
         model = re.sub(r"\s+-\s+.*$", "", p.model or p.info or "")
         m = QtWidgets.QLabel(model)
@@ -3983,7 +4011,7 @@ class MainWindow(QtWidgets.QMainWindow):
         if norm(model) != norm(self.nickname(p)):   # nicht zweimal dasselbe
             col.addWidget(m)
         col.addSpacing(10)
-        chips = QtWidgets.QHBoxLayout()
+        chips = FlowLayout(spacing=8)   # bricht bei schmalem Fenster um statt die Karte zu verbreitern
         self.ov_state = QtWidgets.QLabel(tr("Status wird abgefragt …"))
         self.ov_state.setObjectName("chip_off")
         chips.addWidget(self.ov_state)
@@ -4001,7 +4029,6 @@ class MainWindow(QtWidgets.QMainWindow):
             upd.setToolTip(tr("Für diesen Drucker gibt es eine neuere Vorlage."))
             upd.clicked.connect(lambda: self.refresh_template(p))
             chips.addWidget(upd)
-        chips.addStretch(1)
         col.addLayout(chips)
         col.addStretch(1)   # Abzeichen nicht in die Hoehe ziehen, wenn das Druckerbild die Karte hoeher macht
         if p.preview_slug:
@@ -4016,14 +4043,11 @@ class MainWindow(QtWidgets.QMainWindow):
             b.clicked.connect(self.setup_current)
             col.addWidget(b, 0, QtCore.Qt.AlignLeft)
         head.addLayout(col, 1)
-        icon = QtWidgets.QLabel()
         own = printer_image_path(p)
         pix = QtGui.QPixmap(own) if own else QtGui.QPixmap()
-        if not pix.isNull():
-            icon.setPixmap(pix.scaled(300, 170, QtCore.Qt.KeepAspectRatio, QtCore.Qt.SmoothTransformation))
-        else:
-            icon.setPixmap(QtGui.QIcon.fromTheme("printer").pixmap(128, 128))
-        head.addWidget(icon)
+        if pix.isNull():
+            pix = QtGui.QIcon.fromTheme("printer").pixmap(128, 128)
+        head.addWidget(HeroImage(pix))
         self.ov_body.addWidget(hero_frame)
 
         grid = QtWidgets.QGridLayout()
