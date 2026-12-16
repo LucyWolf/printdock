@@ -556,5 +556,18 @@
  "Entfernt.": "Удалено.",
  "„{0}“ gibt es schon. Ersetzen?": "«{0}» уже существует. Заменить?",
  "„{0}“ aus der Liste entfernen?": "Убрать «{0}» из списка?",
- "Installiert – wirksam erst nach einem Neustart des Rechners.": "Установлено – вступит в силу только после перезагрузки компьютера."
+ "Installiert – wirksam erst nach einem Neustart des Rechners.": "Установлено – вступит в силу только после перезагрузки компьютера.",
+ "Stapelbetrieb starten": "Запустить пакетный режим",
+ "Stapelbetrieb beenden": "Остановить пакетный режим",
+ "Stapelbetrieb": "Пакетный режим",
+ "Für viele Stapel über den Vorlageneinzug: Jeder Durchgang geht von selbst an Paperless (ohne Paperless als PDF in den Scan-Ordner), danach wartet PrintDock auf neues Papier im Einzug.": "Для множества пачек через автоподатчик: каждый проход сам уходит в Paperless (без Paperless — как PDF в папку сканов), затем PrintDock ждёт новую бумагу в податчике.",
+ "Wartezeit nach dem Einlegen": "Пауза после загрузки",
+ "Der Scanner hat keinen Vorlageneinzug.": "У сканера нет автоподатчика.",
+ "Der Stapelbetrieb braucht einen Scanner im Netzwerk – nur dort lässt sich sehen, ob Papier im Einzug liegt.": "Для пакетного режима нужен сетевой сканер — только так видно, есть ли бумага в податчике.",
+ "Stapelbetrieb beendet.": "Пакетный режим завершён.",
+ "Stapel {0} · wartet auf Papier im Vorlageneinzug …": "Пачка {0} · ожидание бумаги в автоподатчике …",
+ "Papier erkannt – Stapel {0} startet in {1} s …": "Бумага обнаружена — пачка {0} начнётся через {1} с …",
+ "Stapel {0}: {1} Seite(n) an Paperless gesendet.": "Пачка {0}: {1} стр. отправлено в Paperless.",
+ "Stapel {0}: {1} Seite(n) gespeichert: {2}": "Пачка {0}: {1} стр. сохранено: {2}",
+ "Stapelbetrieb angehalten: {0}": "Пакетный режим остановлен: {0}"
 }

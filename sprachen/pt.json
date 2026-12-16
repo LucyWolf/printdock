@@ -556,5 +556,18 @@
  "Entfernt.": "Removido.",
  "„{0}“ gibt es schon. Ersetzen?": "«{0}» já existe. Substituir?",
  "„{0}“ aus der Liste entfernen?": "Remover «{0}» da lista?",
- "Installiert – wirksam erst nach einem Neustart des Rechners.": "Instalado – só fica ativo depois de reiniciar o computador."
+ "Installiert – wirksam erst nach einem Neustart des Rechners.": "Instalado – só fica ativo depois de reiniciar o computador.",
+ "Stapelbetrieb starten": "Iniciar modo em lote",
+ "Stapelbetrieb beenden": "Parar modo em lote",
+ "Stapelbetrieb": "Modo em lote",
+ "Für viele Stapel über den Vorlageneinzug: Jeder Durchgang geht von selbst an Paperless (ohne Paperless als PDF in den Scan-Ordner), danach wartet PrintDock auf neues Papier im Einzug.": "Para muitas pilhas pelo alimentador de documentos: cada passagem vai sozinha para o Paperless (sem Paperless, como PDF na pasta de digitalizações) e depois o PrintDock espera papel novo no alimentador.",
+ "Wartezeit nach dem Einlegen": "Espera após carregar",
+ "Der Scanner hat keinen Vorlageneinzug.": "O scanner não tem alimentador de documentos.",
+ "Der Stapelbetrieb braucht einen Scanner im Netzwerk – nur dort lässt sich sehen, ob Papier im Einzug liegt.": "O modo em lote precisa de um scanner em rede – só assim é possível ver se há papel no alimentador.",
+ "Stapelbetrieb beendet.": "Modo em lote terminado.",
+ "Stapel {0} · wartet auf Papier im Vorlageneinzug …": "Pilha {0} · à espera de papel no alimentador …",
+ "Papier erkannt – Stapel {0} startet in {1} s …": "Papel detetado – a pilha {0} começa em {1} s …",
+ "Stapel {0}: {1} Seite(n) an Paperless gesendet.": "Pilha {0}: {1} página(s) enviada(s) para o Paperless.",
+ "Stapel {0}: {1} Seite(n) gespeichert: {2}": "Pilha {0}: {1} página(s) guardada(s): {2}",
+ "Stapelbetrieb angehalten: {0}": "Modo em lote interrompido: {0}"
 }

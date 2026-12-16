@@ -556,5 +556,18 @@
  "Entfernt.": "Supprimé.",
  "„{0}“ gibt es schon. Ersetzen?": "« {0} » existe déjà. Le remplacer ?",
  "„{0}“ aus der Liste entfernen?": "Retirer « {0} » de la liste ?",
- "Installiert – wirksam erst nach einem Neustart des Rechners.": "Installé – effectif seulement après le redémarrage de l'ordinateur."
+ "Installiert – wirksam erst nach einem Neustart des Rechners.": "Installé – effectif seulement après le redémarrage de l'ordinateur.",
+ "Stapelbetrieb starten": "Démarrer le mode lot",
+ "Stapelbetrieb beenden": "Arrêter le mode lot",
+ "Stapelbetrieb": "Mode lot",
+ "Für viele Stapel über den Vorlageneinzug: Jeder Durchgang geht von selbst an Paperless (ohne Paperless als PDF in den Scan-Ordner), danach wartet PrintDock auf neues Papier im Einzug.": "Pour de nombreuses piles via le chargeur de documents : chaque passage part automatiquement vers Paperless (sans Paperless, en PDF dans le dossier de numérisation), puis PrintDock attend du nouveau papier dans le chargeur.",
+ "Wartezeit nach dem Einlegen": "Attente après le chargement",
+ "Der Scanner hat keinen Vorlageneinzug.": "Le scanner n'a pas de chargeur de documents.",
+ "Der Stapelbetrieb braucht einen Scanner im Netzwerk – nur dort lässt sich sehen, ob Papier im Einzug liegt.": "Le mode lot nécessite un scanner réseau – seul celui-ci permet de savoir si du papier est dans le chargeur.",
+ "Stapelbetrieb beendet.": "Mode lot arrêté.",
+ "Stapel {0} · wartet auf Papier im Vorlageneinzug …": "Pile {0} · en attente de papier dans le chargeur …",
+ "Papier erkannt – Stapel {0} startet in {1} s …": "Papier détecté – la pile {0} démarre dans {1} s …",
+ "Stapel {0}: {1} Seite(n) an Paperless gesendet.": "Pile {0} : {1} page(s) envoyée(s) à Paperless.",
+ "Stapel {0}: {1} Seite(n) gespeichert: {2}": "Pile {0} : {1} page(s) enregistrée(s) : {2}",
+ "Stapelbetrieb angehalten: {0}": "Mode lot interrompu : {0}"
 }

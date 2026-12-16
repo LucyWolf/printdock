@@ -556,5 +556,18 @@
  "Entfernt.": "Rimosso.",
  "„{0}“ gibt es schon. Ersetzen?": "«{0}» esiste già. Sostituirlo?",
  "„{0}“ aus der Liste entfernen?": "Rimuovere «{0}» dall'elenco?",
- "Installiert – wirksam erst nach einem Neustart des Rechners.": "Installato: diventa effettivo solo dopo il riavvio del computer."
+ "Installiert – wirksam erst nach einem Neustart des Rechners.": "Installato: diventa effettivo solo dopo il riavvio del computer.",
+ "Stapelbetrieb starten": "Avvia modalità batch",
+ "Stapelbetrieb beenden": "Termina modalità batch",
+ "Stapelbetrieb": "Modalità batch",
+ "Für viele Stapel über den Vorlageneinzug: Jeder Durchgang geht von selbst an Paperless (ohne Paperless als PDF in den Scan-Ordner), danach wartet PrintDock auf neues Papier im Einzug.": "Per molte pile tramite l'alimentatore documenti: ogni passata va da sola a Paperless (senza Paperless come PDF nella cartella delle scansioni), poi PrintDock attende nuova carta nell'alimentatore.",
+ "Wartezeit nach dem Einlegen": "Attesa dopo il caricamento",
+ "Der Scanner hat keinen Vorlageneinzug.": "Lo scanner non ha un alimentatore documenti.",
+ "Der Stapelbetrieb braucht einen Scanner im Netzwerk – nur dort lässt sich sehen, ob Papier im Einzug liegt.": "La modalità batch richiede uno scanner di rete: solo così si vede se c'è carta nell'alimentatore.",
+ "Stapelbetrieb beendet.": "Modalità batch terminata.",
+ "Stapel {0} · wartet auf Papier im Vorlageneinzug …": "Pila {0} · in attesa di carta nell'alimentatore …",
+ "Papier erkannt – Stapel {0} startet in {1} s …": "Carta rilevata – la pila {0} parte tra {1} s …",
+ "Stapel {0}: {1} Seite(n) an Paperless gesendet.": "Pila {0}: {1} pagina/e inviata/e a Paperless.",
+ "Stapel {0}: {1} Seite(n) gespeichert: {2}": "Pila {0}: {1} pagina/e salvata/e: {2}",
+ "Stapelbetrieb angehalten: {0}": "Modalità batch interrotta: {0}"
 }

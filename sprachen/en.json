@@ -556,5 +556,18 @@
  "Entfernt.": "Removed.",
  "„{0}“ gibt es schon. Ersetzen?": "“{0}” already exists. Replace it?",
  "„{0}“ aus der Liste entfernen?": "Remove “{0}” from the list?",
- "Installiert – wirksam erst nach einem Neustart des Rechners.": "Installed – takes effect only after restarting the computer."
+ "Installiert – wirksam erst nach einem Neustart des Rechners.": "Installed – takes effect only after restarting the computer.",
+ "Stapelbetrieb starten": "Start batch mode",
+ "Stapelbetrieb beenden": "Stop batch mode",
+ "Stapelbetrieb": "Batch mode",
+ "Für viele Stapel über den Vorlageneinzug: Jeder Durchgang geht von selbst an Paperless (ohne Paperless als PDF in den Scan-Ordner), danach wartet PrintDock auf neues Papier im Einzug.": "For many stacks through the document feeder: each run goes to Paperless on its own (without Paperless as a PDF into the scan folder), then PrintDock waits for new paper in the feeder.",
+ "Wartezeit nach dem Einlegen": "Wait after loading",
+ "Der Scanner hat keinen Vorlageneinzug.": "The scanner has no document feeder.",
+ "Der Stapelbetrieb braucht einen Scanner im Netzwerk – nur dort lässt sich sehen, ob Papier im Einzug liegt.": "Batch mode needs a network scanner – only there can PrintDock see whether paper is in the feeder.",
+ "Stapelbetrieb beendet.": "Batch mode stopped.",
+ "Stapel {0} · wartet auf Papier im Vorlageneinzug …": "Stack {0} · waiting for paper in the document feeder …",
+ "Papier erkannt – Stapel {0} startet in {1} s …": "Paper detected – stack {0} starts in {1} s …",
+ "Stapel {0}: {1} Seite(n) an Paperless gesendet.": "Stack {0}: {1} page(s) sent to Paperless.",
+ "Stapel {0}: {1} Seite(n) gespeichert: {2}": "Stack {0}: {1} page(s) saved: {2}",
+ "Stapelbetrieb angehalten: {0}": "Batch mode paused: {0}"
 }

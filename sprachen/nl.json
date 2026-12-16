@@ -556,5 +556,18 @@
  "Entfernt.": "Verwijderd.",
  "„{0}“ gibt es schon. Ersetzen?": "‘{0}’ bestaat al. Vervangen?",
  "„{0}“ aus der Liste entfernen?": "‘{0}’ uit de lijst verwijderen?",
- "Installiert – wirksam erst nach einem Neustart des Rechners.": "Geïnstalleerd – pas actief na een herstart van de computer."
+ "Installiert – wirksam erst nach einem Neustart des Rechners.": "Geïnstalleerd – pas actief na een herstart van de computer.",
+ "Stapelbetrieb starten": "Batchmodus starten",
+ "Stapelbetrieb beenden": "Batchmodus beëindigen",
+ "Stapelbetrieb": "Batchmodus",
+ "Für viele Stapel über den Vorlageneinzug: Jeder Durchgang geht von selbst an Paperless (ohne Paperless als PDF in den Scan-Ordner), danach wartet PrintDock auf neues Papier im Einzug.": "Voor veel stapels via de documentinvoer: elke ronde gaat vanzelf naar Paperless (zonder Paperless als pdf naar de scanmap), daarna wacht PrintDock op nieuw papier in de invoer.",
+ "Wartezeit nach dem Einlegen": "Wachttijd na het plaatsen",
+ "Der Scanner hat keinen Vorlageneinzug.": "De scanner heeft geen documentinvoer.",
+ "Der Stapelbetrieb braucht einen Scanner im Netzwerk – nur dort lässt sich sehen, ob Papier im Einzug liegt.": "De batchmodus heeft een netwerkscanner nodig – alleen daar is te zien of er papier in de invoer ligt.",
+ "Stapelbetrieb beendet.": "Batchmodus beëindigd.",
+ "Stapel {0} · wartet auf Papier im Vorlageneinzug …": "Stapel {0} · wacht op papier in de documentinvoer …",
+ "Papier erkannt – Stapel {0} startet in {1} s …": "Papier herkend – stapel {0} start over {1} s …",
+ "Stapel {0}: {1} Seite(n) an Paperless gesendet.": "Stapel {0}: {1} pagina('s) naar Paperless gestuurd.",
+ "Stapel {0}: {1} Seite(n) gespeichert: {2}": "Stapel {0}: {1} pagina('s) opgeslagen: {2}",
+ "Stapelbetrieb angehalten: {0}": "Batchmodus onderbroken: {0}"
 }
