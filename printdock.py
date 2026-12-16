@@ -48,7 +48,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.25"
+APP_VERSION = "1.1.26"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -6288,7 +6288,7 @@ class MainWindow(QtWidgets.QMainWindow):
             keep_src = self.scan_source.currentData()   # beim zweiten Lauf die schon gewaehlte Quelle behalten
             for c in (self.scan_mode, self.scan_res, self.scan_source):
                 c.clear()   # kann zweimal laufen (gemerkt, dann frisch) – nichts doppelt eintragen
-            opts = opts if ok else {}
+            opts = dict(opts) if ok else {}   # Kopie: sonst wich die gemerkte Fassung danach immer von der frischen ab
             names = {"Color": tr("Farbe"), "Gray": tr("Graustufen"), "Lineart": tr("Schwarzweiß"), "Flatbed": tr("Scannerglas"),
                      "ADF": tr("Vorlageneinzug")}
             # wie HP Smart: nur Vorlageneinzug und Scannerglas; beidseitig ist ein Haken beim Einzug
