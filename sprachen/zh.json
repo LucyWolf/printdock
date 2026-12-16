@@ -156,7 +156,7 @@
  "Name für diesen Drucker (leer lassen = Gerätename):": "此打印机的名称（留空 = 设备名称）：",
  "Suche nach Updates…": "正在检查更新…",
  "Lade Update…": "正在下载更新…",
- "Zum Drucken den Drucker erst einrichten (oben „Einrichten“).": "要打印，请先设置打印机（上方的“设置”）。",
+ "Zum Drucken den Drucker erst einrichten ({0} → „{1}“).": "要打印，请先设置打印机（{0} → “{1}”）。",
  "Dateien hinzufügen…": "添加文件…",
  "Liste leeren": "清空列表",
  "alle, oder z. B. 1-3,5": "全部，或例如 1-3,5",

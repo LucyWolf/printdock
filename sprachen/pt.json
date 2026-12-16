@@ -156,7 +156,7 @@
  "Name für diesen Drucker (leer lassen = Gerätename):": "Nome para esta impressora (vazio = nome do dispositivo):",
  "Suche nach Updates…": "A procurar atualizações…",
  "Lade Update…": "A transferir atualização…",
- "Zum Drucken den Drucker erst einrichten (oben „Einrichten“).": "Para imprimir, configure primeiro a impressora (“Configurar” em cima).",
+ "Zum Drucken den Drucker erst einrichten ({0} → „{1}“).": "Para imprimir, configure primeiro a impressora ({0} → «{1}»).",
  "Dateien hinzufügen…": "Adicionar ficheiros…",
  "Liste leeren": "Limpar lista",
  "alle, oder z. B. 1-3,5": "todas, ou p. ex. 1-3,5",

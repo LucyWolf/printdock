@@ -48,7 +48,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.22"
+APP_VERSION = "1.1.23"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -3268,7 +3268,7 @@ class FlowLayout(QtWidgets.QLayout):
 
     def takeAt(self, i):
         if 0 <= i < len(self.items):
-            self.right.discard(i)
+            self.right = {j - (j > i) for j in self.right if j != i}   # Nachfolger ruecken eins vor
             return self.items.pop(i)
         return None
 
@@ -3389,36 +3389,32 @@ def design_icon(icon_name, size=32):
     """Kachel-Symbol, selbst gezeichnet in der Akzentfarbe – in jedem Design und auch unter Windows."""
     # in den Bild-Designs immer selbst gezeichnet: Themen-Symbole sind teils volle Bilder (Scanner bei Breeze),
     # eingefaerbt wird daraus ein Quadrat
-    icon = QtGui.QIcon()   # alle Designs: eigene Symbole statt der uneinheitlichen aus dem Symbolthema
-    pix = QtGui.QPixmap(size * 2, size * 2)
+    pix = QtGui.QPixmap(size * 2, size * 2)   # alle Designs: eigene Symbole statt der aus dem Symbolthema
     pix.fill(QtCore.Qt.transparent)
     p = QtGui.QPainter(pix)
     p.setRenderHint(QtGui.QPainter.Antialiasing)
-    if not icon.isNull():
-        p.drawPixmap(0, 0, icon.pixmap(size * 2, size * 2))
-    else:
-        s = size * 2
-        p.setPen(QtGui.QPen(QtGui.QColor(ACCENT), s * 0.08, QtCore.Qt.SolidLine, QtCore.Qt.RoundCap, QtCore.Qt.RoundJoin))
-        p.setBrush(QtCore.Qt.NoBrush)
-        f = lambda *v: QtCore.QRectF(*(x * s for x in v))
-        if icon_name == "document-print":
-            p.drawRoundedRect(f(0.12, 0.38, 0.76, 0.34), s * 0.06, s * 0.06)
-            p.drawRect(f(0.28, 0.14, 0.44, 0.24))
-            p.drawRect(f(0.28, 0.60, 0.44, 0.28))
-        elif icon_name == "scanner":
-            p.drawRoundedRect(f(0.10, 0.40, 0.80, 0.36), s * 0.06, s * 0.06)
-            p.drawLine(QtCore.QPointF(s * 0.20, s * 0.56), QtCore.QPointF(s * 0.80, s * 0.56))
-            p.drawLine(QtCore.QPointF(s * 0.18, s * 0.38), QtCore.QPointF(s * 0.70, s * 0.16))
-        elif icon_name == "mail-send":
-            p.drawRoundedRect(f(0.12, 0.24, 0.76, 0.52), s * 0.05, s * 0.05)
-            p.drawPolyline(QtGui.QPolygonF([QtCore.QPointF(s * 0.14, s * 0.27), QtCore.QPointF(s * 0.5, s * 0.55),
-                                            QtCore.QPointF(s * 0.86, s * 0.27)]))
-        else:   # Wartung: Regler
-            for y, x in ((0.30, 0.62), (0.50, 0.36), (0.70, 0.56)):
-                p.drawLine(QtCore.QPointF(s * 0.14, s * y), QtCore.QPointF(s * 0.86, s * y))
-                p.setBrush(QtGui.QColor(ACCENT))
-                p.drawEllipse(QtCore.QPointF(s * x, s * y), s * 0.07, s * 0.07)
-                p.setBrush(QtCore.Qt.NoBrush)
+    s = size * 2
+    p.setPen(QtGui.QPen(QtGui.QColor(ACCENT), s * 0.08, QtCore.Qt.SolidLine, QtCore.Qt.RoundCap, QtCore.Qt.RoundJoin))
+    p.setBrush(QtCore.Qt.NoBrush)
+    f = lambda *v: QtCore.QRectF(*(x * s for x in v))
+    if icon_name == "document-print":
+        p.drawRoundedRect(f(0.12, 0.38, 0.76, 0.34), s * 0.06, s * 0.06)
+        p.drawRect(f(0.28, 0.14, 0.44, 0.24))
+        p.drawRect(f(0.28, 0.60, 0.44, 0.28))
+    elif icon_name == "scanner":
+        p.drawRoundedRect(f(0.10, 0.40, 0.80, 0.36), s * 0.06, s * 0.06)
+        p.drawLine(QtCore.QPointF(s * 0.20, s * 0.56), QtCore.QPointF(s * 0.80, s * 0.56))
+        p.drawLine(QtCore.QPointF(s * 0.18, s * 0.38), QtCore.QPointF(s * 0.70, s * 0.16))
+    elif icon_name == "mail-send":
+        p.drawRoundedRect(f(0.12, 0.24, 0.76, 0.52), s * 0.05, s * 0.05)
+        p.drawPolyline(QtGui.QPolygonF([QtCore.QPointF(s * 0.14, s * 0.27), QtCore.QPointF(s * 0.5, s * 0.55),
+                                        QtCore.QPointF(s * 0.86, s * 0.27)]))
+    else:   # Wartung: Regler
+        for y, x in ((0.30, 0.62), (0.50, 0.36), (0.70, 0.56)):
+            p.drawLine(QtCore.QPointF(s * 0.14, s * y), QtCore.QPointF(s * 0.86, s * y))
+            p.setBrush(QtGui.QColor(ACCENT))
+            p.drawEllipse(QtCore.QPointF(s * x, s * y), s * 0.07, s * 0.07)
+            p.setBrush(QtCore.Qt.NoBrush)
     p.end()
     pix.setDevicePixelRatio(2)
     return pix
@@ -3777,11 +3773,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.status_cache = {}   # Drucker-Schluessel -> letzter Status
         self.settings = QtCore.QSettings("printdock", "printdock")
 
-        self.act_search = QtGui.QAction(tr("Drucker suchen"), self, triggered=self.search)
-        self.act_setup = QtGui.QAction(tr("Einrichten"), self, triggered=self.setup_current)
-        self.act_test = QtGui.QAction(tr("Testseite"), self, triggered=self.test_page)
-        self.act_web = QtGui.QAction(tr("Weboberfläche"), self, triggered=self.open_web)
-        self.act_remove = QtGui.QAction(tr("Entfernen"), self, triggered=self.remove_current)
+        self.searching = self.search_again = False
         self.update_tag = None
 
         central = QtWidgets.QWidget()
@@ -4858,11 +4850,20 @@ class MainWindow(QtWidgets.QMainWindow):
         return [(printer_key(p), p.queue, sorted(p.uris), p.host) for p in printers]
 
     def search(self):
-        self.act_search.setEnabled(False)
+        if self.searching:   # laeuft schon: danach noch einmal, statt zwei Suchen gegeneinander
+            self.search_again = True
+            return
+        self.searching = True
         self.status.showMessage(tr("Suche Drucker (USB und Netzwerk)…"))
 
+        def finished():
+            self.searching = False
+            if self.search_again:
+                self.search_again = False
+                QtCore.QTimer.singleShot(0, self.search)
+
         def done(ok, res):
-            self.act_search.setEnabled(True)
+            finished()
             if not ok:
                 self.status.showMessage(tr("Suche fehlgeschlagen: {0}", res))
                 return
@@ -5218,10 +5219,6 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def update_actions(self):
         p = self.current
-        self.act_setup.setEnabled(bool(p and not p.queue and not p.preview_slug))
-        self.act_test.setEnabled(bool(p and p.queue))
-        self.act_remove.setEnabled(bool(p and not p.preview_slug))
-        self.act_web.setEnabled(bool(p and p.host))
         self.print_btn.setEnabled(bool(p and p.queue))
         self.print_hint.setVisible(bool(p and not p.queue))
         self.sync_tiles()
@@ -5318,16 +5315,6 @@ class MainWindow(QtWidgets.QMainWindow):
             if p.model:   # ohne Modellangabe noch nicht festschreiben (sonst bliebe „Drucker“ stehen)
                 self.settings.setValue(key, name)
         return name
-
-    def open_print(self, photos):
-        self.photo_mode = photos
-        if photos:
-            i = self.media.findData("na_index-4x6_4x6in")
-            if i < 0:
-                i = self.media.findData("om_small-photo_100x150mm")
-            if i >= 0:
-                self.media.setCurrentIndex(i)
-        self.go(self.PRINT)
 
     def choose_printer_image(self):
         """Eigenes Bild je Druckertyp (Modell). Liegt nur auf diesem PC, wird nie mit der App verteilt."""
@@ -5507,7 +5494,7 @@ class MainWindow(QtWidgets.QMainWindow):
     def build_print_tab(self):
         w = QtWidgets.QWidget()
         lay = QtWidgets.QVBoxLayout(w)
-        self.print_hint = QtWidgets.QLabel(tr("Zum Drucken den Drucker erst einrichten (oben „Einrichten“)."))
+        self.print_hint = QtWidgets.QLabel(tr("Zum Drucken den Drucker erst einrichten ({0} → „{1}“).", tr("Übersicht"), tr("Drucker einrichten")))
         self.print_hint.setStyleSheet("color: #d97706;")
         lay.addWidget(self.print_hint)
         self.print_files = QtWidgets.QListWidget()
@@ -6552,7 +6539,7 @@ class MainWindow(QtWidgets.QMainWindow):
         """Ausweis wie am Kopierer: Vorderseite, umdrehen, Rueckseite – beide nebeneinander auf einer A4-Seite in
         echter Groesse (Scheckkartenformat 85,6 × 54 mm). Immer vom Scannerglas, nur die Ecke mit der Karte."""
         dev, mode, res, src, area, crop = self.scan_args()
-        if not dev:
+        if not dev or self.batch:   # der Stapelbetrieb hat den Scanner
             return
         flat = next((self.scan_source.itemData(i) for i in range(self.scan_source.count())
                      if not self.is_feeder(self.scan_source.itemData(i))), None)

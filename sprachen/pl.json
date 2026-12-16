@@ -156,7 +156,7 @@
  "Name für diesen Drucker (leer lassen = Gerätename):": "Nazwa tej drukarki (puste = nazwa urządzenia):",
  "Suche nach Updates…": "Szukanie aktualizacji…",
  "Lade Update…": "Pobieranie aktualizacji…",
- "Zum Drucken den Drucker erst einrichten (oben „Einrichten“).": "Aby drukować, najpierw skonfiguruj drukarkę („Skonfiguruj” u góry).",
+ "Zum Drucken den Drucker erst einrichten ({0} → „{1}“).": "Aby drukować, najpierw skonfiguruj drukarkę ({0} → „{1}”).",
  "Dateien hinzufügen…": "Dodaj pliki…",
  "Liste leeren": "Wyczyść listę",
  "alle, oder z. B. 1-3,5": "wszystkie lub np. 1-3,5",

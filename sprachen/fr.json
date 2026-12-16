@@ -156,7 +156,7 @@
  "Name für diesen Drucker (leer lassen = Gerätename):": "Nom de cette imprimante (vide = nom de l'appareil) :",
  "Suche nach Updates…": "Recherche de mises à jour…",
  "Lade Update…": "Téléchargement de la mise à jour…",
- "Zum Drucken den Drucker erst einrichten (oben „Einrichten“).": "Pour imprimer, installez d'abord l'imprimante (« Installer » en haut).",
+ "Zum Drucken den Drucker erst einrichten ({0} → „{1}“).": "Pour imprimer, installez d'abord l'imprimante ({0} → « {1} »).",
  "Dateien hinzufügen…": "Ajouter des fichiers…",
  "Liste leeren": "Vider la liste",
  "alle, oder z. B. 1-3,5": "toutes, ou p. ex. 1-3,5",

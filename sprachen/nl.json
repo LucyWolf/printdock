@@ -156,7 +156,7 @@
  "Name für diesen Drucker (leer lassen = Gerätename):": "Naam voor deze printer (leeg = apparaatnaam):",
  "Suche nach Updates…": "Zoeken naar updates…",
  "Lade Update…": "Update downloaden…",
- "Zum Drucken den Drucker erst einrichten (oben „Einrichten“).": "Stel de printer eerst in om af te drukken („Instellen” bovenaan).",
+ "Zum Drucken den Drucker erst einrichten ({0} → „{1}“).": "Stel de printer eerst in om af te drukken ({0} → ‘{1}’).",
  "Dateien hinzufügen…": "Bestanden toevoegen…",
  "Liste leeren": "Lijst leegmaken",
  "alle, oder z. B. 1-3,5": "alle, of bijv. 1-3,5",
