@@ -48,7 +48,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.23"
+APP_VERSION = "1.1.24"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -4612,7 +4612,7 @@ class MainWindow(QtWidgets.QMainWindow):
             lab.setObjectName("dim")
             self.mt_q.addWidget(lab)
         f2, fl2 = group(tr("Einrichtung"))
-        r = QtWidgets.QHBoxLayout()
+        r = FlowLayout(spacing=8)   # vier Knoepfe in fester Reihe machten die Seite ueber 1200 px breit
         a = QtWidgets.QPushButton(QtGui.QIcon.fromTheme("tools-wizard"), tr("Einrichtungs-Assistent"))
         a.clicked.connect(self.run_wizard)
         r.addWidget(a)
@@ -4627,7 +4627,6 @@ class MainWindow(QtWidgets.QMainWindow):
             rm = QtWidgets.QPushButton(QtGui.QIcon.fromTheme("list-remove"), tr("Drucker von diesem PC entfernen"))
             rm.clicked.connect(self.remove_current)
             r.addWidget(rm)
-        r.addStretch(1)
         fl2.addLayout(r)
         self.mt_body.addWidget(f2)
         self.mt_body.addStretch(1)
@@ -4639,10 +4638,13 @@ class MainWindow(QtWidgets.QMainWindow):
         ic.setPixmap(QtGui.QIcon.fromTheme(icon_name).pixmap(22, 22))
         r.addWidget(ic)
         col = QtWidgets.QVBoxLayout()
-        col.addWidget(QtWidgets.QLabel(text))
+        t = QtWidgets.QLabel(text)
+        t.setWordWrap(True)   # lange Beschreibungen umbrechen statt die Seite zu verbreitern
+        col.addWidget(t)
         if desc:
             d = QtWidgets.QLabel(desc)
             d.setObjectName("dim")
+            d.setWordWrap(True)
             col.addWidget(d)
         r.addLayout(col, 1)
         b = QtWidgets.QPushButton(button)
