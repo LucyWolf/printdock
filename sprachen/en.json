@@ -589,5 +589,6 @@
  "gestoppt": "stopped",
  "Netzwerk/IPP": "Network/IPP",
  "Treiber": "Driver",
- "Bild nicht lesbar: {0}": "Image not readable: {0}"
+ "Bild nicht lesbar: {0}": "Image not readable: {0}",
+ "Patrone fehlt": "Cartridge missing"
 }

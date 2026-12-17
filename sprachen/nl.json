@@ -589,5 +589,6 @@
  "gestoppt": "gestopt",
  "Netzwerk/IPP": "Netwerk/IPP",
  "Treiber": "Stuurprogramma",
- "Bild nicht lesbar: {0}": "Afbeelding niet leesbaar: {0}"
+ "Bild nicht lesbar: {0}": "Afbeelding niet leesbaar: {0}",
+ "Patrone fehlt": "Cartridge ontbreekt"
 }

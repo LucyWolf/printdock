@@ -589,5 +589,6 @@
  "gestoppt": "停止",
  "Netzwerk/IPP": "ネットワーク/IPP",
  "Treiber": "ドライバー",
- "Bild nicht lesbar: {0}": "画像を読み込めません: {0}"
+ "Bild nicht lesbar: {0}": "画像を読み込めません: {0}",
+ "Patrone fehlt": "カートリッジがありません"
 }

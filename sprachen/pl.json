@@ -589,5 +589,6 @@
  "gestoppt": "zatrzymane",
  "Netzwerk/IPP": "Sieć/IPP",
  "Treiber": "Sterownik",
- "Bild nicht lesbar: {0}": "Nie można odczytać obrazu: {0}"
+ "Bild nicht lesbar: {0}": "Nie można odczytać obrazu: {0}",
+ "Patrone fehlt": "Brak kasety"
 }

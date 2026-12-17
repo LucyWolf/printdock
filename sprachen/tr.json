@@ -589,5 +589,6 @@
  "gestoppt": "durduruldu",
  "Netzwerk/IPP": "Ağ/IPP",
  "Treiber": "Sürücü",
- "Bild nicht lesbar: {0}": "Görüntü okunamıyor: {0}"
+ "Bild nicht lesbar: {0}": "Görüntü okunamıyor: {0}",
+ "Patrone fehlt": "Kartuş takılı değil"
 }

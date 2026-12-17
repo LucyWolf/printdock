@@ -589,5 +589,6 @@
  "gestoppt": "parado",
  "Netzwerk/IPP": "Rede/IPP",
  "Treiber": "Controlador",
- "Bild nicht lesbar: {0}": "Imagem ilegível: {0}"
+ "Bild nicht lesbar: {0}": "Imagem ilegível: {0}",
+ "Patrone fehlt": "Falta o tinteiro"
 }

@@ -589,5 +589,6 @@
  "gestoppt": "detenido",
  "Netzwerk/IPP": "Red/IPP",
  "Treiber": "Controlador",
- "Bild nicht lesbar: {0}": "Imagen no legible: {0}"
+ "Bild nicht lesbar: {0}": "Imagen no legible: {0}",
+ "Patrone fehlt": "Falta el cartucho"
 }

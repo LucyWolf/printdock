@@ -589,5 +589,6 @@
  "gestoppt": "arrêté",
  "Netzwerk/IPP": "Réseau/IPP",
  "Treiber": "Pilote",
- "Bild nicht lesbar: {0}": "Image illisible : {0}"
+ "Bild nicht lesbar: {0}": "Image illisible : {0}",
+ "Patrone fehlt": "Cartouche manquante"
 }

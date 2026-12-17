@@ -589,5 +589,6 @@
  "gestoppt": "interrotto",
  "Netzwerk/IPP": "Rete/IPP",
  "Treiber": "Driver",
- "Bild nicht lesbar: {0}": "Immagine non leggibile: {0}"
+ "Bild nicht lesbar: {0}": "Immagine non leggibile: {0}",
+ "Patrone fehlt": "Cartuccia mancante"
 }

@@ -48,7 +48,7 @@ except ImportError:
     Image = None
 
 APP_NAME = "PrintDock"
-APP_VERSION = "1.1.27"
+APP_VERSION = "1.1.28"
 # Frueher „HP Druckzentrale“, dann „Druckzentrale“; migrate_old_install() zieht alte Installationen um.
 UPDATE_REPO = "LucyWolf/printdock"
 # Mit echten Geraeten ausprobiert (Modell, Verbindung, was geprueft wurde)
@@ -1242,7 +1242,7 @@ def _list(v):
 REASONS_DE = {
     "media-empty": tr("Papier leer"), "media-jam": tr("Papierstau"), "media-needed": tr("Papier einlegen"),
     "door-open": tr("Klappe offen"), "cover-open": tr("Deckel offen"), "marker-supply-low": tr("Tinte fast leer"),
-    "marker-supply-empty": tr("Tinte leer"), "toner-low": tr("Toner fast leer"), "toner-empty": tr("Toner leer"),
+    "marker-supply-empty": tr("Tinte leer"), "marker-supply-missing": tr("Patrone fehlt"), "toner-low": tr("Toner fast leer"), "toner-empty": tr("Toner leer"),
     "offline": tr("Drucker ist ausgeschaltet oder nicht im Netz"), "paused": tr("Angehalten"), "connecting-to-device": tr("Verbindet…"),
     "input-tray-missing": tr("Papierfach fehlt"), "output-area-full": tr("Ausgabefach voll"),
     # weitere Standardmeldungen (IPP/PWG), die Drucker melden koennen
@@ -1259,7 +1259,7 @@ REASONS_DE = {
 }
 # Diese Meldungen sind so wichtig, dass PrintDock beim ersten Auftreten zusaetzlich eine Desktop-Mitteilung zeigt
 REASONS_URGENT = {"media-jam", "media-empty", "media-needed", "door-open", "cover-open", "interlock-open",
-                  "input-tray-missing", "output-area-full", "marker-supply-empty", "toner-empty", "ink-empty",
+                  "input-tray-missing", "output-area-full", "marker-supply-empty", "marker-supply-missing", "toner-empty", "ink-empty",
                   "marker-waste-full", "opc-life-over"}
 
 

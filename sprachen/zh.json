@@ -589,5 +589,6 @@
  "gestoppt": "已停止",
  "Netzwerk/IPP": "网络/IPP",
  "Treiber": "驱动程序",
- "Bild nicht lesbar: {0}": "无法读取图片：{0}"
+ "Bild nicht lesbar: {0}": "无法读取图片：{0}",
+ "Patrone fehlt": "缺少墨盒"
 }
